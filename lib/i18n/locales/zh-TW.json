@@ -2503,7 +2503,9 @@
         "desc": "聊天僅支援 OpenAI 相容介面。選擇一個起始位址，或輸入你自己的。",
         "presetUrls": "預設位址"
       }
-    }
+    },
+    "focusRings": "焦點高亮",
+    "focusRingsDesc": "在輸入或按 Tab 時為目前元素顯示環形邊框。關閉後僅顯示普通邊框。"
   },
   "workspace": {
     "knowledgeBase": {

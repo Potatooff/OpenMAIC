@@ -9,6 +9,7 @@ import '@openmaic/renderer/fonts.css';
 import 'animate.css';
 import 'katex/dist/katex.min.css';
 import { ThemeProvider } from '@/lib/hooks/use-theme';
+import { FocusRingsInit } from '@/lib/hooks/use-focus-rings';
 import { I18nProvider } from '@/lib/hooks/use-i18n';
 import { Toaster } from '@/components/ui/sonner';
 import { AgentRegistryInit } from '@/components/agent-registry-init';
@@ -102,6 +103,7 @@ export default async function RootLayout({
       >
         <AdaptiveProvider initialMobileLayout={initialMobileLayout}>
           <ThemeProvider>
+            <FocusRingsInit />
             <I18nProvider
               initialLocale={locale}
               initialResources={resources}

@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useI18n } from '@/lib/hooks/use-i18n';
 import { useTheme } from '@/lib/hooks/use-theme';
+import { useFocusRings } from '@/lib/hooks/use-focus-rings';
 import { supportedLocales } from '@/lib/i18n';
 import { useSettingsStore } from '@/lib/store/settings';
 import { cn } from '@/lib/utils';
@@ -26,6 +27,7 @@ export function AppearancePage() {
   const { theme, setTheme } = useTheme();
   const autoConfirm = useSettingsStore((s) => s.autoConfirmRecommendedAnswer);
   const setAutoConfirm = useSettingsStore((s) => s.setAutoConfirmRecommendedAnswer);
+  const [focusRings, setFocusRings] = useFocusRings();
   const [dataOpen, setDataOpen] = useState(false);
 
   return (
@@ -90,6 +92,26 @@ export function AppearancePage() {
             </button>
           ))}
         </div>
+      </section>
+
+      <section
+        className="flex items-center justify-between gap-4"
+        aria-label={t('settings.focusRings')}
+      >
+        <div className="min-w-0 flex-1">
+          <Label htmlFor="settings-focus-rings" className="text-sm font-medium">
+            {t('settings.focusRings')}
+          </Label>
+          <p className="mt-0.5 text-[13px] leading-relaxed text-n-ink-2">
+            {t('settings.focusRingsDesc')}
+          </p>
+        </div>
+        <Switch
+          id="settings-focus-rings"
+          data-testid="settings-focus-rings"
+          checked={focusRings}
+          onCheckedChange={setFocusRings}
+        />
       </section>
 
       <section

@@ -2503,7 +2503,9 @@
         "desc": "Chat is OpenAI-compatible only. Pick a starting address, or type your own.",
         "presetUrls": "Preset addresses"
       }
-    }
+    },
+    "focusRings": "Focus highlights",
+    "focusRingsDesc": "Show a ring around the element you are typing in or tabbing to. Turn off for a plain border only."
   },
   "workspace": {
     "knowledgeBase": {

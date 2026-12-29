@@ -152,6 +152,15 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  /* Focus highlights off (Settings → Appearance and language): no ring
+     shadows and no outlines on focused elements. Only focus states are
+     affected — resting shadows and borders are untouched. */
+  html[data-focus-rings='off'] :focus,
+  html[data-focus-rings='off'] :focus-visible,
+  html[data-focus-rings='off'] :focus-within {
+    outline: none !important;
+    box-shadow: none !important;
+  }
   html {
     /* Always render the vertical scrollbar so layout doesn't horizontally
        shift when content grows/shrinks across the viewport-height threshold

@@ -2503,7 +2503,9 @@
         "desc": "聊天仅支持 OpenAI 兼容接口。选择一个起始地址，或输入你自己的。",
         "presetUrls": "预设地址"
       }
-    }
+    },
+    "focusRings": "焦点高亮",
+    "focusRingsDesc": "在输入或按 Tab 时为当前元素显示环形边框。关闭后仅显示普通边框。"
   },
   "workspace": {
     "knowledgeBase": {
