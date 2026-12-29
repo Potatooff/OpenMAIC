@@ -1157,22 +1157,22 @@ function FolderTile({
       className={cn(
         FOLDER_TILE_FRAME,
         nameField || dropActive
-          ? 'ring-2 ring-violet-500'
-          : 'ring-violet-200/50 dark:ring-violet-800/40',
+          ? 'ring-2 ring-ring'
+          : 'ring-border dark:ring-gray-700/60',
         dropActive && 'scale-[1.03]',
       )}
     >
       <FolderTileCover covers={covers} courseCount={courseCount} live={near} />
       {dropActive ? (
         // The classic tile's drop state: the whole card lights up.
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-violet-500/20">
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/25">
           <FolderInput className="size-8 text-white drop-shadow" aria-hidden="true" />
         </div>
       ) : null}
     </div>
   );
   const badge = (
-    <span className="shrink-0 inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium text-violet-600 dark:bg-violet-900/30 dark:text-violet-400">
+    <span className="shrink-0 inline-flex items-center rounded-full bg-n-gray-bg px-2 py-0.5 text-[13px] font-medium text-n-ink-2">
       {t('classroom.folderBadge')}
     </span>
   );

@@ -60,7 +60,7 @@ function OptionRow<T extends string | number>({
 }) {
   return (
     <div>
-      <div className="text-[11px] text-gray-400 dark:text-gray-500 mb-1">{label}</div>
+      <div className="text-[13px] text-gray-400 dark:text-gray-500 mb-1">{label}</div>
       <div className="flex gap-1.5">
         {options.map((opt) => (
           <button
@@ -68,7 +68,7 @@ function OptionRow<T extends string | number>({
             onClick={() => onChange(opt)}
             disabled={disabled}
             className={cn(
-              'flex-1 px-2 py-1.5 text-xs rounded-md border transition-colors disabled:opacity-50',
+              'flex-1 px-2 py-2 text-[13px] rounded-md border transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
               opt === value
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700',
@@ -147,7 +147,7 @@ export function VideoExportDialog({
               <label className="border-t border-gray-200 dark:border-gray-700 pt-3 flex items-center justify-between gap-3">
                 <span>
                   <span className="block text-sm">{t('export.videoBurnSubtitles')}</span>
-                  <span className="block text-[11px] text-gray-400 dark:text-gray-500">
+                  <span className="block text-[13px] text-gray-400 dark:text-gray-500">
                     {t('export.videoBurnSubtitlesDesc')}
                   </span>
                 </span>
@@ -163,7 +163,7 @@ export function VideoExportDialog({
           {busy && (
             <div>
               {percent > 0 && <Progress value={percent} />}
-              <div className="mt-1 text-[11px] text-gray-400 dark:text-gray-500" role="status">
+              <div className="mt-1 text-[13px] text-gray-400 dark:text-gray-500" role="status">
                 {percent === 0
                   ? job
                     ? progressText(job, t)
@@ -176,7 +176,7 @@ export function VideoExportDialog({
                     : t('export.videoProgress', { percent })}
               </div>
               {job && (
-                <div className="mt-2 flex items-start justify-between gap-3 text-xs text-muted-foreground">
+                <div className="mt-2 flex items-start justify-between gap-3 text-[13px] text-muted-foreground">
                   <span>{t('export.videoKeepsRendering')}</span>
                   <button
                     onClick={() => cancelExport(job.id)}
@@ -196,7 +196,7 @@ export function VideoExportDialog({
                   {ready.name}
                 </div>
                 {ready.expiresAt && (
-                  <div className="text-[11px] text-gray-400 dark:text-gray-500">
+                  <div className="text-[13px] text-gray-400 dark:text-gray-500">
                     {t('export.videoAvailableUntil', {
                       time: new Date(ready.expiresAt).toLocaleTimeString(locale, {
                         hour: '2-digit',

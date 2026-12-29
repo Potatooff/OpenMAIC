@@ -55,8 +55,8 @@ const TYPE_ACCENT: Record<QuizQuestionType, { badge: string; rail: string }> = {
   },
 };
 
-/** Brand-violet focus treatment shared by every text input in the form. */
-const FOCUS = 'focus-visible:border-violet-400 focus-visible:ring-violet-400/25';
+/** Ink focus treatment shared by every text input in the form. */
+const FOCUS = 'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-2';
 
 /** Stop a pointer event from reaching the Reorder.Item drag listener. */
 const stopDrag = (e: React.PointerEvent) => e.stopPropagation();

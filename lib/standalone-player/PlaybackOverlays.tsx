@@ -97,7 +97,7 @@ export function StartOverlay({
       <button
         type="button"
         onClick={onPlay}
-        className="inline-flex items-center gap-2 rounded-full bg-violet-600 px-6 py-3 text-base font-semibold text-white shadow-xl hover:bg-violet-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-300"
+        className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-xl hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         data-testid="start-playback"
         autoFocus
       >

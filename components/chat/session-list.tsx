@@ -26,9 +26,9 @@ interface SessionListProps {
 }
 
 const sessionBadgeStyles = {
-  qa: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-  discussion: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-  lecture: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+  qa: 'bg-n-blue-bg text-n-blue',
+  discussion: 'bg-n-yellow-bg text-n-yellow',
+  lecture: 'bg-n-purple-bg text-n-purple',
 };
 
 // Labels are provided via i18n in the component
@@ -38,7 +38,7 @@ function getStatusIcon(status: SessionStatus) {
     case 'active':
       return <Circle className="size-2.5 fill-green-500 text-green-500" />;
     case 'soft-closing':
-      return <Circle className="size-2.5 fill-amber-500 text-amber-500 animate-pulse" />;
+      return <Circle className="size-2.5 fill-amber-500 text-amber-500 motion-safe:animate-pulse" />;
     case 'interrupted':
       return <Clock className="size-2.5 text-yellow-500" />;
     case 'completed':
@@ -84,10 +84,10 @@ export function SessionList({
             : undefined;
         const dotColor =
           session.type === 'lecture'
-            ? 'bg-purple-500'
+            ? 'bg-n-purple'
             : session.type === 'qa'
-              ? 'bg-blue-500'
-              : 'bg-amber-500';
+              ? 'bg-n-blue'
+              : 'bg-n-yellow';
 
         return (
           <div
@@ -96,7 +96,7 @@ export function SessionList({
             className={cn(
               'rounded-xl border transition-all duration-500 overflow-hidden',
               isActive
-                ? 'border-purple-200 dark:border-purple-700 bg-purple-50/30 dark:bg-purple-900/20'
+                ? 'border-n-line bg-n-gray-bg/50 dark:bg-gray-800/60'
                 : 'border-gray-100 dark:border-gray-800 bg-white/50 dark:bg-gray-800/50',
             )}
           >
@@ -104,7 +104,7 @@ export function SessionList({
             <button
               aria-expanded={isExpanded}
               onClick={() => onToggleExpand(session.id)}
-              className="w-full flex items-center gap-1.5 px-3 py-2 text-left hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition-colors"
+              className="w-full flex items-center gap-1.5 px-3 py-2 text-left hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
             >
               {!mobile && (
                 <span className="relative flex h-2.5 w-2.5 shrink-0">
@@ -113,7 +113,7 @@ export function SessionList({
                     <span
                       className={cn(
                         dotColor,
-                        'animate-ping absolute inline-flex h-full w-full rounded-full opacity-75',
+                        'motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full opacity-75',
                       )}
                     />
                   )}
@@ -122,7 +122,7 @@ export function SessionList({
               {(!mobile || firstQuestion) && (
                 <span
                   className={cn(
-                    'text-[8px] font-extrabold uppercase tracking-wider px-1.5 py-px rounded shrink-0',
+                    'text-[12px] font-extrabold uppercase tracking-wider px-1.5 py-px rounded shrink-0',
                     sessionBadgeStyles[session.type],
                   )}
                 >
@@ -132,15 +132,15 @@ export function SessionList({
               <span
                 className={cn(
                   'flex-1 font-semibold text-gray-700 dark:text-gray-300 truncate',
-                  mobile ? 'text-sm' : 'text-[11px]',
+                  mobile ? 'text-sm' : 'text-[13px]',
                 )}
               >
                 {firstQuestion || session.title}
               </span>
-              <div className="flex items-center gap-1 text-[9px] text-gray-400 dark:text-gray-500">
+              <div className="flex items-center gap-1 text-[12px] text-gray-400 dark:text-gray-500">
                 {getStatusIcon(session.status)}
               </div>
-              <span className="text-[9px] text-gray-400 dark:text-gray-500 font-medium tabular-nums shrink-0">
+              <span className="text-[12px] text-gray-400 dark:text-gray-500 font-medium tabular-nums shrink-0">
                 {session.messages.length}
               </span>
               <ChevronDown

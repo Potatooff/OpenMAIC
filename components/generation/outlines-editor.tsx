@@ -276,9 +276,9 @@ export function OutlinesEditor({
             disabled={isLoading}
             aria-label={t('generation.collapseEditor')}
             className={cn(
-              'mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium',
+              'mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium',
               'text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
               'disabled:cursor-not-allowed disabled:opacity-50',
             )}
           >
@@ -531,7 +531,7 @@ function SceneRow({
         'hover:bg-slate-50/60 dark:hover:bg-slate-800/30',
         'focus-within:bg-slate-50/80 dark:focus-within:bg-slate-800/40',
         isDragging && 'opacity-40',
-        isDragTarget && 'bg-blue-500/[0.04] ring-1 ring-blue-400/40',
+        isDragTarget && 'bg-muted/50 ring-1 ring-border',
       )}
     >
       <div className="flex items-start gap-2.5">
@@ -570,7 +570,7 @@ function SceneRow({
               'hover:bg-muted hover:text-foreground/80',
               'group-hover/scene:text-muted-foreground/70',
               'active:cursor-grabbing',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
               disabled && 'pointer-events-none opacity-30',
             )}
           >
@@ -1004,7 +1004,7 @@ function KeyPointInput({
           'inline-block rounded-full bg-transparent px-2.5 py-1 text-xs',
           'text-foreground placeholder:text-muted-foreground/50',
           'border border-dashed border-transparent transition-colors',
-          'hover:border-muted-foreground/20 focus:border-blue-400/50 focus:bg-blue-500/[0.03]',
+          'hover:border-muted-foreground/20 focus-visible:border-ring focus-visible:bg-muted/40',
           'focus:outline-none focus:ring-0',
         )}
       />

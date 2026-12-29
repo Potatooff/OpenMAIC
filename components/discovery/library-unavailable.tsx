@@ -16,14 +16,14 @@ function UnavailableCourses() {
       <div
         className={cn(
           card,
-          'left-2 top-3.5 -rotate-3 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04),0_10px_24px_-10px_rgb(76_29_149/0.22)]',
+          'left-2 top-3.5 -rotate-3 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04),0_10px_24px_-10px_rgb(15_23_42/0.18)]',
           'dark:bg-slate-800 dark:shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)]',
         )}
       >
         {/* Drawn at twice the size, so the corners and lines shrink with the card. */}
         <SlideOutline
           className="size-[200%] origin-top-left scale-50 p-[18%]"
-          titleClassName="bg-violet-200 dark:bg-violet-400/50"
+          titleClassName="bg-n-gray-bg dark:bg-gray-600/60"
         />
       </div>
       <span className="absolute bottom-0 right-1 grid size-6 place-items-center rounded-full border border-rose-500/20 bg-white text-rose-500 shadow-[0_3px_8px_-2px_rgb(244_63_94/0.28)] dark:border-rose-400/30 dark:bg-slate-900 dark:text-rose-400">
@@ -92,9 +92,9 @@ export function LibraryUnavailable({
           'mt-4 inline-flex h-9 cursor-pointer items-center gap-[7px] rounded-full border px-4.5 text-[13.5px] transition-colors',
           'max-md:h-11 max-md:px-6 pointer-coarse:h-11 pointer-coarse:px-6',
           'border-primary/20 bg-primary/8 text-primary hover:border-primary/35 hover:bg-primary/12',
-          'dark:border-violet-400/25 dark:bg-violet-400/12 dark:text-violet-300 dark:hover:border-violet-400/45 dark:hover:bg-violet-400/20',
-          'outline-primary focus-visible:outline-2 focus-visible:outline-offset-2 dark:outline-violet-400',
-          'disabled:pointer-events-none disabled:border-transparent disabled:bg-primary/5 dark:disabled:border-transparent dark:disabled:bg-violet-400/8',
+          'dark:border-white/20 dark:bg-white/10 dark:text-foreground dark:hover:border-white/35 dark:hover:bg-white/15',
+          'outline-ring focus-visible:outline-2 focus-visible:outline-offset-2',
+          'disabled:pointer-events-none disabled:border-transparent disabled:bg-primary/5 dark:disabled:border-transparent dark:disabled:bg-white/5',
         )}
       >
         <RotateCw

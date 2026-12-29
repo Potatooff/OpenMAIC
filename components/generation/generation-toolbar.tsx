@@ -226,7 +226,7 @@ export function GenerationToolbar({
 
   // ─── Pill button helper ─────────────────────────────
   const pillCls =
-    'inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm transition-colors cursor-pointer select-none whitespace-nowrap';
+    'inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-sm transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
   const pillMuted = `${pillCls} text-n-ink-2 hover:text-n-ink hover:bg-n-hover`;
   const pillActive = `${pillCls} bg-n-gray-bg text-n-ink`;
 
@@ -270,7 +270,7 @@ export function GenerationToolbar({
               where the user may change it (not when the deployment locks it). */}
       {documentEditable && (
         <div className="flex items-center gap-2 px-3 pt-3 pb-2">
-          <span className="text-xs font-medium text-muted-foreground shrink-0">
+          <span className="text-[13px] font-medium text-muted-foreground shrink-0">
             {t('toolbar.documentExtractor')}
           </span>
           <Select
@@ -278,7 +278,7 @@ export function GenerationToolbar({
             onValueChange={(v) => void selectExtractor(v)}
             disabled={materialsLocked}
           >
-            <SelectTrigger className="h-7 text-xs flex-1 min-w-0">
+            <SelectTrigger className="h-9 text-[13px] flex-1 min-w-0">
               <SelectValue placeholder={PDF_PROVIDERS.unpdf?.name ?? 'unpdf'} />
             </SelectTrigger>
             <SelectContent>
@@ -292,7 +292,7 @@ export function GenerationToolbar({
                       )}
                       {provider?.name ?? entry.id}
                       {entry.state === 'deployment' && (
-                        <span className="text-[9px] px-1 py-0 rounded border text-muted-foreground">
+                        <span className="text-[12px] px-1 py-0 rounded border text-muted-foreground">
                           {t('settings.serverConfigured')}
                         </span>
                       )}
@@ -325,8 +325,8 @@ export function GenerationToolbar({
             className={cn(
               'flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-4 transition-colors',
               isDragging
-                ? 'border-violet-400 bg-violet-50 dark:bg-violet-950/20'
-                : 'border-muted-foreground/20 hover:border-violet-300',
+                ? 'border-gray-400 bg-gray-100 dark:bg-gray-800/50'
+                : 'border-muted-foreground/20 hover:border-gray-300 dark:hover:border-gray-600',
               materialsLocked ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
             )}
             onClick={() => {
@@ -346,18 +346,18 @@ export function GenerationToolbar({
             }}
           >
             <Paperclip className="size-5 text-muted-foreground/50 mb-1.5" />
-            <p className="text-xs font-medium">{t('toolbar.courseMaterialUpload')}</p>
-            <p className="text-[10px] text-muted-foreground/70 mt-0.5 text-center">
+            <p className="text-[13px] font-medium">{t('toolbar.courseMaterialUpload')}</p>
+            <p className="text-[13px] text-muted-foreground/70 mt-0.5 text-center">
               {t('upload.courseMaterialFormats', {
                 formats: courseMaterialFormatList(t, activeDocumentProviderIds),
               })}
             </p>
-            <p className="text-[10px] text-muted-foreground/70 text-center">
+            <p className="text-[13px] text-muted-foreground/70 text-center">
               {t('upload.courseMaterialDocumentLimit', {
                 size: formatBytes(maxDocumentBytes, locale),
               })}
             </p>
-            <p className="text-[10px] text-muted-foreground/70 text-center">
+            <p className="text-[13px] text-muted-foreground/70 text-center">
               {t('upload.courseMaterialBundleLimit', {
                 count: MAX_DOCUMENT_BUNDLE_FILES,
                 size: formatBytes(MAX_DOCUMENT_BUNDLE_TOTAL_SIZE_BYTES, locale),
@@ -369,14 +369,14 @@ export function GenerationToolbar({
             <p
               role="status"
               data-testid="course-material-notice"
-              className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-950/30 dark:text-amber-300"
+              className="rounded-lg bg-amber-50 px-3 py-2 text-[13px] text-amber-700 dark:bg-amber-950/30 dark:text-amber-300"
             >
               {materialNotice}
             </p>
           )}
           {courseMaterials.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-[10px] text-muted-foreground/70">
+              <p className="text-[13px] text-muted-foreground/70">
                 {t('toolbar.courseMaterialMergeOrder')}
               </p>
               <div
@@ -400,7 +400,7 @@ export function GenerationToolbar({
               {combined && (
                 <div className="space-y-0.5" data-testid="course-material-combined-truncation">
                   {truncationNotices(t, combined).map((notice) => (
-                    <p key={notice} className="text-[10px] text-amber-600 dark:text-amber-400">
+                    <p key={notice} className="text-[13px] text-amber-600 dark:text-amber-400">
                       {notice}
                     </p>
                   ))}
@@ -437,7 +437,7 @@ export function GenerationToolbar({
           }
           placeholder={t('toolbar.pickModel')}
           ariaLabel={llm ? `${currentProviderName} / ${modelId}` : t('toolbar.pickModel')}
-          className="h-8 w-auto max-w-[260px] gap-1.5 rounded-md px-2 text-sm"
+          className="h-9 w-auto max-w-[260px] gap-1.5 rounded-md px-2 text-sm"
           t={t}
         />
       ) : (
@@ -583,20 +583,20 @@ export function CourseMaterialChip({
             'size-6 shrink-0 rounded-md flex items-center justify-center',
             failed
               ? 'bg-destructive/10 text-destructive'
-              : 'bg-violet-100/70 text-violet-600 dark:bg-violet-900/30 dark:text-violet-300',
+              : 'bg-muted text-n-ink-2',
           )}
         >
           <MaterialTypeIcon material={material} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-medium leading-tight" title={material.name}>
+          <p className="truncate text-[13px] font-medium leading-tight" title={material.name}>
             <span className="text-muted-foreground tabular-nums">{material.order}.</span>{' '}
             {material.name}
           </p>
           {failed ? (
             <p
               className={cn(
-                'mt-0.5 break-words text-[10px] leading-snug text-destructive',
+                'mt-0.5 break-words text-[13px] leading-snug text-destructive',
                 !material.failure?.key?.startsWith('workspace.knowledgeBase.failure.') &&
                   !hostErrorText(t, material.failure?.code) &&
                   'line-clamp-2',
@@ -607,9 +607,9 @@ export function CourseMaterialChip({
               {failureText && failureText !== t('toolbar.materialFailed') && ` · ${failureText}`}
             </p>
           ) : (
-            <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[10px] leading-tight text-muted-foreground">
+            <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[13px] leading-tight text-muted-foreground">
               {media && (
-                <span className="shrink-0 rounded-sm border border-border/70 px-1 text-[9px] leading-[13px]">
+                <span className="shrink-0 rounded-sm border border-border/70 px-1 text-[12px] leading-[16px]">
                   {t('toolbar.materialMediaLabel')}
                 </span>
               )}
@@ -662,21 +662,21 @@ export function CourseMaterialChip({
       {notices.map((notice) => (
         <p
           key={notice}
-          className="mt-1 pl-8 text-[10px] leading-snug text-amber-600/90 dark:text-amber-400/90"
+          className="mt-1 pl-8 text-[13px] leading-snug text-amber-600/90 dark:text-amber-400/90"
         >
           {notice}
         </p>
       ))}
       {material.status === 'uploading' && (
-        <div className="absolute inset-x-0 bottom-0 h-0.5 bg-violet-500/10">
+        <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary/10">
           <div
-            className="h-full bg-violet-500 transition-[width]"
+            className="h-full bg-primary transition-[width] motion-reduce:transition-none"
             style={{ width: `${percent}%` }}
           />
         </div>
       )}
       {material.status === 'extracting' && (
-        <div className="absolute inset-x-0 bottom-0 h-0.5 animate-pulse bg-violet-500/40" />
+        <div className="absolute inset-x-0 bottom-0 h-0.5 motion-safe:animate-pulse bg-primary/40" />
       )}
     </div>
   );
