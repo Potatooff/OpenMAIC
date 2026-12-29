@@ -259,7 +259,8 @@ export type BuiltInASRProviderId =
   | 'lemonade-asr'
   | 'azure-asr'
   | 'xiaomi-asr'
-  | 'deepseek-asr';
+  | 'deepseek-asr'
+  | 'cohere-asr';
 
 export type ASRProviderId = BuiltInASRProviderId | `custom-asr-${string}`;
 

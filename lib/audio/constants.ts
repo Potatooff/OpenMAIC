@@ -1693,6 +1693,40 @@ export const ASR_PROVIDERS: Record<BuiltInASRProviderId, ASRProviderConfig> = {
     // stays under the duration cap with headroom for segment rounding.
     maxChunkSeconds: 110,
   },
+
+  // Local vLLM server (see services/cohere-asr): Cohere Transcribe 2.0 Nano,
+  // 450M parameters, served behind the OpenAI-compatible
+  // /audio/transcriptions endpoint. No API key; the server runs on the
+  // operator's own machine.
+  'cohere-asr': {
+    id: 'cohere-asr',
+    name: 'Cohere Transcribe',
+    requiresApiKey: false,
+    defaultBaseUrl: 'http://localhost:8000/v1',
+    models: [{ id: 'cohere', name: 'Cohere Transcribe 2.0 Nano' }],
+    defaultModelId: 'cohere',
+    // The 14 languages the model was trained on, plus auto-detection.
+    // Short clips (< 4 s) should pass an explicit language when known.
+    supportedLanguages: [
+      'auto',
+      'ar',
+      'de',
+      'el',
+      'en',
+      'es',
+      'fr',
+      'it',
+      'ja',
+      'ko',
+      'nl',
+      'pl',
+      'pt',
+      'vi',
+      'zh',
+    ],
+    supportedFormats: ['wav', 'mp3', 'webm', 'ogg', 'flac', 'm4a'],
+    endpointPath: '/audio/transcriptions',
+  },
 };
 
 /**
