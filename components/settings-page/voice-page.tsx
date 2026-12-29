@@ -7,14 +7,16 @@
  * page is spoken narration and voice input only.
  */
 import { useMemo, useState } from 'react';
+import { Plus } from 'lucide-react';
 
 import { useI18n } from '@/lib/hooks/use-i18n';
 import { findSlot, type ApplyChange, type ModelSettingsView } from '@/lib/model-settings/client';
-import { serviceEntries, type ServiceEntry } from '@/lib/model-settings/services';
+import type { ServiceEntry } from '@/lib/model-settings/services';
 import { cn } from '@/lib/utils';
 import { ASRSettings } from '@/components/settings/asr-settings';
 import { ServerSettingsGate } from '@/components/settings/server-settings';
-import { entryName, registryIdsFor } from '@/components/settings/service-display';
+import { entryName } from '@/components/settings/service-display';
+import { addableEntries, configuredEntries } from './configured-entries';
 import { TTSSettings } from '@/components/settings/tts-settings';
 
 function CapabilitySection({
@@ -33,13 +35,13 @@ function CapabilitySection({
   Panel: typeof TTSSettings;
 }) {
   const { t } = useI18n();
-  const entries = useMemo(
-    () => serviceEntries(view, capability, registryIdsFor(view, capability)),
-    [view, capability],
-  );
+  const entries = useMemo(() => configuredEntries(view, capability), [view, capability]);
+  const addable = useMemo(() => addableEntries(view, capability), [view, capability]);
+  const all = useMemo(() => [...entries, ...addable], [entries, addable]);
   const [selected, setSelected] = useState<string | undefined>(undefined);
+  const [showAdd, setShowAdd] = useState(false);
   const entry: ServiceEntry | undefined =
-    entries.find((item) => item.id === selected) ??
+    all.find((item) => item.id === selected) ??
     entries.find(
       (item) =>
         item.provider &&
@@ -51,7 +53,7 @@ function CapabilitySection({
     <section aria-label={t(titleKey)}>
       <h2 className="text-sm font-semibold text-n-ink">{t(titleKey)}</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-n-ink-2">{t(descKey)}</p>
-      <div className="mt-3 flex flex-wrap gap-1" role="tablist" aria-label={t(titleKey)}>
+      <div className="mt-3 flex flex-wrap items-center gap-1" role="tablist" aria-label={t(titleKey)}>
         {entries.map((item) => (
           <button
             key={item.id}
@@ -69,7 +71,40 @@ function CapabilitySection({
             {entryName(item, capability, t)}
           </button>
         ))}
+        {addable.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={showAdd}
+            data-testid={`settings-voice-add-${capability}`}
+            onClick={() => setShowAdd((value) => !value)}
+            className="inline-flex items-center gap-1 rounded-full border border-n-line px-3 py-1.5 text-[13px] text-n-ink-2 transition-colors hover:bg-n-hover hover:text-n-ink"
+          >
+            <Plus className="size-3.5" />
+            {t('settings.page.voice.addProvider')}
+          </button>
+        )}
       </div>
+      {showAdd && addable.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1" aria-label={t('settings.page.voice.addProvider')}>
+          {addable.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              data-testid={`settings-voice-add-entry-${capability}-${item.id}`}
+              onClick={() => {
+                setSelected(item.id);
+                setShowAdd(false);
+              }}
+              className="rounded-full px-3 py-1.5 text-[13px] text-n-ink-2 transition-colors hover:bg-n-hover hover:text-n-ink"
+            >
+              {entryName(item, capability, t)}
+            </button>
+          ))}
+        </div>
+      )}
+      {entries.length === 0 && !entry && (
+        <p className="mt-3 text-[13px] text-n-ink-2">{t('settings.page.voice.empty')}</p>
+      )}
       {entry && (
         <div className="mt-4 rounded-lg border border-n-line p-4">
           <Panel view={view} apply={apply} entry={entry} />

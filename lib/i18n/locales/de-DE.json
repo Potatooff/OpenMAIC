@@ -2473,20 +2473,26 @@
         "narration": "Narration",
         "narrationDesc": "Reads the lectures aloud.",
         "voiceInput": "Voice input",
-        "voiceInputDesc": "Turns spoken questions into text."
+        "voiceInputDesc": "Turns spoken questions into text.",
+        "empty": "No service yet — use Add to set one up.",
+        "addProvider": "Add a provider"
       },
       "documents": {
         "title": "Documents",
         "subtitle": "How uploaded documents are read before a course is built.",
         "chaptersTitle": "Chapter recognition",
         "chaptersNote": "Chapter recognition follows the Course writer unless Advanced gives it its own model.",
-        "chaptersCurrent": "Now: {{value}}."
+        "chaptersCurrent": "Now: {{value}}.",
+        "empty": "No document service yet — use Add to set one up.",
+        "addProvider": "Add a provider"
       },
       "webResearch": {
         "subtitle": "Web search while generating a course, and reading web pages approved in a session.",
         "search": "Web search",
         "fetch": "Web fetch",
-        "sharedAccount": "One account for both — {{name}}."
+        "sharedAccount": "One account for both — {{name}}.",
+        "empty": "No web research service yet — use Add to set one up.",
+        "addProvider": "Add a provider"
       },
       "appearance": {
         "subtitle": "How OpenMAIC looks and reads for you.",

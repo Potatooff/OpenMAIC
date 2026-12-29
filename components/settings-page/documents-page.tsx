@@ -7,26 +7,27 @@
  * it its own model.
  */
 import { useMemo, useState } from 'react';
+import { Plus } from 'lucide-react';
 
 import { useI18n } from '@/lib/hooks/use-i18n';
 import { findSlot, type ApplyChange, type ModelSettingsView } from '@/lib/model-settings/client';
 import { modelName, providerLabel } from '@/lib/model-settings/edit';
-import { serviceEntries } from '@/lib/model-settings/services';
 import { cn } from '@/lib/utils';
 import { PDFSettings } from '@/components/settings/pdf-settings';
 import { ServerSettingsGate } from '@/components/settings/server-settings';
-import { entryName, registryIdsFor } from '@/components/settings/service-display';
+import { entryName } from '@/components/settings/service-display';
+import { addableEntries, configuredEntries } from './configured-entries';
 import { slotEffectiveRef } from './status';
 
 function DocumentsContent({ view, apply }: { view: ModelSettingsView; apply: ApplyChange }) {
   const { t } = useI18n();
-  const entries = useMemo(
-    () => serviceEntries(view, 'document', registryIdsFor(view, 'document')),
-    [view],
-  );
+  const entries = useMemo(() => configuredEntries(view, 'document'), [view]);
+  const addable = useMemo(() => addableEntries(view, 'document'), [view]);
+  const all = useMemo(() => [...entries, ...addable], [entries, addable]);
   const [selected, setSelected] = useState<string | undefined>(undefined);
+  const [showAdd, setShowAdd] = useState(false);
   const entry =
-    entries.find((item) => item.id === selected) ??
+    all.find((item) => item.id === selected) ??
     entries.find(
       (item) =>
         item.provider &&
@@ -47,7 +48,7 @@ function DocumentsContent({ view, apply }: { view: ModelSettingsView; apply: App
         {t('settings.page.documents.subtitle')}
       </p>
       <section aria-label={t('settings.page.documents.title')}>
-        <div className="flex flex-wrap gap-1" role="tablist">
+        <div className="flex flex-wrap items-center gap-1" role="tablist">
           {entries.map((item) => (
             <button
               key={item.id}
@@ -65,7 +66,40 @@ function DocumentsContent({ view, apply }: { view: ModelSettingsView; apply: App
               {entryName(item, 'document', t)}
             </button>
           ))}
+          {addable.length > 0 && (
+            <button
+              type="button"
+              aria-expanded={showAdd}
+              data-testid="settings-document-add"
+              onClick={() => setShowAdd((value) => !value)}
+              className="inline-flex items-center gap-1 rounded-full border border-n-line px-3 py-1.5 text-[13px] text-n-ink-2 transition-colors hover:bg-n-hover hover:text-n-ink"
+            >
+              <Plus className="size-3.5" />
+              {t('settings.page.documents.addProvider')}
+            </button>
+          )}
         </div>
+        {showAdd && addable.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1" aria-label={t('settings.page.documents.addProvider')}>
+            {addable.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                data-testid={`settings-document-add-entry-${item.id}`}
+                onClick={() => {
+                  setSelected(item.id);
+                  setShowAdd(false);
+                }}
+                className="rounded-full px-3 py-1.5 text-[13px] text-n-ink-2 transition-colors hover:bg-n-hover hover:text-n-ink"
+              >
+                {entryName(item, 'document', t)}
+              </button>
+            ))}
+          </div>
+        )}
+        {entries.length === 0 && !entry && (
+          <p className="mt-3 text-[13px] text-n-ink-2">{t('settings.page.documents.empty')}</p>
+        )}
         {entry && (
           <div className="mt-4 rounded-lg border border-n-line p-4">
             <PDFSettings view={view} apply={apply} entry={entry} />
