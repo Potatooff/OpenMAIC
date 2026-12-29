@@ -2442,7 +2442,8 @@
           "modelCount": "{{count}} models",
           "noModels": "No models listed yet",
           "serverAddress": "Server address",
-          "getModelList": "Get model list"
+          "getModelList": "Get model list",
+          "empty": "No servers yet — add one above."
         },
         "advanced": {
           "title": "Advanced",

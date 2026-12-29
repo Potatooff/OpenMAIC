@@ -2442,7 +2442,8 @@
           "modelCount": "{{count}} 個模型",
           "noModels": "尚未列出模型",
           "serverAddress": "伺服器位址",
-          "getModelList": "取得模型清單"
+          "getModelList": "取得模型清單",
+          "empty": "還沒有伺服器 — 在上方新增一個。"
         },
         "advanced": {
           "title": "進階",

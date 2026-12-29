@@ -2442,7 +2442,8 @@
           "modelCount": "{{count}} 个模型",
           "noModels": "尚未列出模型",
           "serverAddress": "服务器地址",
-          "getModelList": "获取模型列表"
+          "getModelList": "获取模型列表",
+          "empty": "还没有服务器 — 在上方添加一个。"
         },
         "advanced": {
           "title": "高级",

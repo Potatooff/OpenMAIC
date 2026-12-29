@@ -6,7 +6,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/hooks/use-i18n';
 import type { ApplyChange, ModelSettingsView } from '@/lib/model-settings/client';
-import { serviceEntries } from '@/lib/model-settings/services';
+import { serviceEntries, type ServiceEntry } from '@/lib/model-settings/services';
 import { canAddService } from '@/lib/model-settings/shape';
 import { AddProviderDialog } from '@/components/settings/add-provider-dialog';
 import { ServerSettingsGate } from '@/components/settings/server-settings';
@@ -21,6 +21,17 @@ import { llmChildrenDiverge } from './status';
  * Role pickers write only their own slot; provider cards save keys and
  * server addresses as you go.
  */
+/**
+ * Providers that actually exist (deployment or workspace). Unconfigured
+ * preset templates (states 'available' and 'server-only') are not cards —
+ * they are reachable through Add a server, so listing them here is bloat.
+ */
+export function configuredChatEntries(view: ModelSettingsView): ServiceEntry[] {
+  return serviceEntries(view, 'chat', registryIdsFor(view, 'chat')).filter(
+    (entry) => entry.state === 'deployment' || entry.state === 'workspace',
+  );
+}
+
 export function ModelsPage({ openAdvanced = false }: { openAdvanced?: boolean }) {
   return (
     <ServerSettingsGate>
@@ -39,7 +50,7 @@ function ModelsContent({
   openAdvanced: boolean;
 }) {
   const { t } = useI18n();
-  const entries = useMemo(() => serviceEntries(view, 'chat', registryIdsFor(view, 'chat')), [view]);
+  const entries = useMemo(() => configuredChatEntries(view), [view]);
   const childrenDiverge = llmChildrenDiverge(view);
   const [showAdd, setShowAdd] = useState(false);
   const [addedId, setAddedId] = useState<string | null>(null);
@@ -79,6 +90,11 @@ function ModelsContent({
             </Button>
           )}
         </div>
+        {entries.length === 0 && (
+          <p className="text-[13px] text-n-ink-2">
+            {t('settings.page.models.providers.empty')}
+          </p>
+        )}
         <div className="space-y-3">
           {entries.map((entry) => (
             <ProviderAccordionCard
