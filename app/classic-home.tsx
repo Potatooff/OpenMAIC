@@ -969,7 +969,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
                 onClick={handleGenerate}
                 disabled={!canGenerate || preparingGenerate}
                 className={cn(
-                  'home-send shrink-0 h-8 rounded-lg flex items-center justify-center gap-1.5 transition-all px-3',
+                  'home-send shrink-0 h-8 rounded-full flex items-center justify-center gap-1.5 transition-all px-3.5',
                   canGenerate && !preparingGenerate
                     ? 'bg-primary text-primary-foreground hover:opacity-90 cursor-pointer'
                     : 'bg-muted text-muted-foreground/40 cursor-not-allowed',

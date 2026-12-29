@@ -308,8 +308,9 @@
   --n-orange-bg: #fbecdd;
   --n-yellow: #cb912f;
   --n-yellow-bg: #fbf3db;
-  --n-green: #448361;
-  --n-green-bg: #edf3ec;
+  /* Brilliant mix: bright green is the success/CTA accent on the ink palette. */
+  --n-green: #00c853;
+  --n-green-bg: #e2f5e9;
   --n-blue: #337ea9;
   --n-blue-bg: #e7f3f8;
   --n-purple: #9065b0;
@@ -336,8 +337,8 @@
   --n-orange-bg: #5c3b23;
   --n-yellow: #ca9849;
   --n-yellow-bg: #564328;
-  --n-green: #529e72;
-  --n-green-bg: #243d30;
+  --n-green: #00c853;
+  --n-green-bg: #1d3528;
   --n-blue: #529cca;
   --n-blue-bg: #143a4e;
   --n-purple: #9d68d3;

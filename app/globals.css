@@ -69,6 +69,8 @@
      a single latin-only file, which left Cyrillic and Vietnamese text to OS
      fallback fonts. */
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Brilliant mix: serif display headings over the Notion ink palette. */
+  --font-display: 'Lora Variable', Georgia, serif;
   --background: #ffffff;
   --foreground: #37352f;
   --card: #ffffff;
@@ -143,6 +145,15 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  /* Headings take the serif display face (Brilliant); body stays Inter. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
   }
   /* Keyboard focus is always a 2px ink ring. Components that draw their own
      ring (inputs, buttons) keep their `outline-none` + ring utilities, which
