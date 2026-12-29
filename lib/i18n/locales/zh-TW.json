@@ -2473,20 +2473,26 @@
         "narration": "朗讀",
         "narrationDesc": "將講課內容讀出來。",
         "voiceInput": "語音輸入",
-        "voiceInputDesc": "將說出的問題轉為文字。"
+        "voiceInputDesc": "將說出的問題轉為文字。",
+        "empty": "還沒有服務——使用「新增」來設定一個。",
+        "addProvider": "新增服務"
       },
       "documents": {
         "title": "文件",
         "subtitle": "上傳的文件在建立課程前如何被讀取。",
         "chaptersTitle": "章節辨識",
         "chaptersNote": "章節辨識跟隨課程撰寫者，除非在進階設定中單獨指定模型。",
-        "chaptersCurrent": "目前：{{value}}。"
+        "chaptersCurrent": "目前：{{value}}。",
+        "empty": "還沒有文件服務——使用「新增」來設定一個。",
+        "addProvider": "新增服務"
       },
       "webResearch": {
         "subtitle": "生成課程時的網路搜尋，以及讀取工作階段核准的網頁。",
         "search": "網路搜尋",
         "fetch": "網頁讀取",
-        "sharedAccount": "一個帳號同時用於兩項 — {{name}}。"
+        "sharedAccount": "一個帳號同時用於兩項 — {{name}}。",
+        "empty": "還沒有網路研究服務——使用「新增」來設定一個。",
+        "addProvider": "新增服務"
       },
       "appearance": {
         "subtitle": "OpenMAIC 對你的外觀與語言。",

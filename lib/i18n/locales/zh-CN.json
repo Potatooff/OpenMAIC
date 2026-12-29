@@ -2473,20 +2473,26 @@
         "narration": "朗读",
         "narrationDesc": "把讲课内容读出来。",
         "voiceInput": "语音输入",
-        "voiceInputDesc": "把说出的问题转为文字。"
+        "voiceInputDesc": "把说出的问题转为文字。",
+        "empty": "还没有服务——使用「添加」来设置一个。",
+        "addProvider": "添加服务"
       },
       "documents": {
         "title": "文档",
         "subtitle": "上传的文档在生成课程前如何被读取。",
         "chaptersTitle": "章节识别",
         "chaptersNote": "章节识别跟随课程撰写者，除非在高级设置中单独指定模型。",
-        "chaptersCurrent": "当前：{{value}}。"
+        "chaptersCurrent": "当前：{{value}}。",
+        "empty": "还没有文档服务——使用「添加」来设置一个。",
+        "addProvider": "添加服务"
       },
       "webResearch": {
         "subtitle": "生成课程时的网络搜索，以及读取会话中批准的网页。",
         "search": "网络搜索",
         "fetch": "网页读取",
-        "sharedAccount": "一个账号同时用于两项 — {{name}}。"
+        "sharedAccount": "一个账号同时用于两项 — {{name}}。",
+        "empty": "还没有网络研究服务——使用「添加」来设置一个。",
+        "addProvider": "添加服务"
       },
       "appearance": {
         "subtitle": "OpenMAIC 对你的外观和语言。",
