@@ -24,16 +24,7 @@ vi.mock('sonner', () => ({
   toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn(), warning: vi.fn() }),
 }));
 
-// The dialog's panels are stubbed where a test only looks at what is listed.
-vi.mock('@/components/settings/general-settings', () => ({
-  GeneralSettings: () => createElement('div', { 'data-testid': 'panel-general' }),
-}));
-vi.mock('@/components/settings/skill-settings', () => ({
-  SkillSettings: () => createElement('div', { 'data-testid': 'panel-skills' }),
-}));
-
 import { GenerationToolbar } from '@/components/generation/generation-toolbar';
-import { SettingsDialog } from '@/components/settings';
 import { CourseModelMap } from '@/components/settings/models';
 import { ModelMap } from '@/components/settings/models/model-map';
 import { SlotPicker } from '@/components/settings/models/slot-picker';
@@ -157,128 +148,6 @@ function recordingApply(view: ModelSettingsView) {
   return { apply, changes };
 }
 
-async function openDialog(view: ModelSettingsView) {
-  served = view;
-  modelSettingsClient.adopt(view);
-  mount(createElement(SettingsDialog, { open: true, onOpenChange: () => {} }));
-  await flush();
-  return [...document.body.querySelectorAll('[data-testid^="settings-nav-"]')].map((item) =>
-    item.getAttribute('data-testid')!.replace('settings-nav-', ''),
-  );
-}
-
-describe('the settings sections', () => {
-  it('lists Model Services and Course Model when users may set things up', async () => {
-    const nav = await openDialog(viewFor({ providers, slots: { llm: 'operator:gpt-5.6' } }));
-    expect(nav).toEqual(['model-services', 'course-models', 'general']);
-  });
-
-  it('lists only Course Model without user keys', async () => {
-    const nav = await openDialog(
-      viewFor({
-        providers,
-        slots: { llm: 'operator:gpt-5.6', document: null },
-        allowUserKeys: false,
-        lock: ['document'],
-      }),
-    );
-    expect(nav).toEqual(['course-models', 'general']);
-    // Opened on its default section (Token Plan), it lands on Course Model.
-    expect(document.body.textContent).toContain('settings.courseModels.nav');
-  });
-
-  it('keeps the Text-to-Speech tab for user voices without user keys', async () => {
-    const nav = await openDialog(
-      viewFor({
-        providers: {
-          ...providers,
-          qwen: { preset: 'qwen-tts', apiKey: 'sk-operator-secret-0003' },
-        },
-        slots: { llm: 'operator:gpt-5.6', tts: 'qwen:qwen3-tts-flash' },
-        allowUserKeys: false,
-      }),
-    );
-    expect(nav).toEqual(['model-services', 'course-models', 'general']);
-    click(document.body.querySelector<HTMLElement>('[data-testid="settings-nav-model-services"]')!);
-    await flush();
-    const tabs = [...document.body.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent);
-    expect(tabs).toEqual(['settings.ttsSettings']);
-    // The service in use is the server's, read-only, with no "add your own" to it.
-    const notice = document.body.querySelector('[data-server-configured-notice]');
-    expect(notice?.textContent).toContain('settings.serverConfiguredNotice');
-    expect(notice?.textContent).not.toContain('settings.serverConfiguredAddOwn');
-    expect(document.body.textContent).not.toContain('settings.modelServices.notConfiguredHint');
-    expect(document.body.textContent).not.toContain('settings.modelServices.pending');
-  });
-
-  it('suggests adding a provider of your own only where that can change something', async () => {
-    await openDialog(
-      viewFor({
-        providers: {
-          ...providers,
-          qwen: { preset: 'qwen-tts', apiKey: 'sk-operator-secret-0003' },
-        },
-        slots: { llm: 'operator:gpt-5.6', tts: 'qwen:qwen3-tts-flash' },
-      }),
-    );
-    click(document.body.querySelector<HTMLElement>('[data-testid="settings-nav-model-services"]')!);
-    await flush();
-    click(byText('settings.ttsSettings', '[role="tab"]'));
-    await flush();
-    expect(document.body.querySelector('[data-server-configured-notice]')?.textContent).toContain(
-      'settings.serverConfiguredAddOwn',
-    );
-  });
-
-  it('hides Token Plan when no plan can fill a slot that is not locked', async () => {
-    const nav = await openDialog(
-      viewFor({
-        providers,
-        slots: {
-          llm: 'operator:gpt-5.6',
-          tts: 'voice:speech-2.8-turbo',
-          webSearch: null,
-        },
-        lock: ['llm', 'tts', 'asr', 'webSearch', 'webFetch', 'document'],
-      }),
-    );
-    // Every slot a service can fill is locked, so no service is left to set.
-    expect(nav).not.toContain('model-services');
-  });
-
-  it('shows Model Services tabs only for capabilities that still have a slot to set', async () => {
-    await openDialog(viewFor({ providers, slots: { llm: 'operator:gpt-5.6' }, lock: ['llm'] }));
-    click(document.body.querySelector<HTMLElement>('[data-testid="settings-nav-model-services"]')!);
-    await flush();
-    const tabs = [...document.body.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent);
-    expect(tabs).not.toContain('settings.providers');
-    expect(tabs).toContain('settings.ttsSettings');
-    // AI image and video generation were removed: no tabs for them.
-    expect(tabs).not.toContain('settings.imageSettings');
-    expect(tabs).not.toContain('settings.videoSettings');
-    // Only chat takes a custom OpenAI-compatible provider, and chat is locked.
-    expect(document.body.textContent).not.toContain('settings.addProviderButton');
-  });
-
-  it('shows the diagram with every card read-only when the administrator fixed everything', async () => {
-    const nav = await openDialog(
-      viewFor({ providers, slots: { llm: 'operator:gpt-5.6' }, lock: 'all' }),
-    );
-    expect(nav).toEqual(['course-models', 'general']);
-    expect(document.body.querySelector('[data-admin-notice]')?.textContent).toContain(
-      'settings.modelSettings.adminNotice',
-    );
-    expect(document.body.querySelector('[data-locked-slot="llm"]')?.textContent).toMatch(
-      /GPT-5.6 Sol/,
-    );
-    expect(document.body.querySelector('[data-locked-slot="tts"]')?.textContent).toContain(
-      'settings.modelSettings.card.unassigned',
-    );
-    expect(document.body.querySelector('[data-slot-id]')).toBeNull();
-    expect(document.body.querySelector('[role="switch"]')).toBeNull();
-  });
-});
-
 describe('labels without user keys or with everything locked', () => {
   // The preset catalogue is not served then; provider names must still show.
   const labelled = {
@@ -311,8 +180,10 @@ describe('labels without user keys or with everything locked', () => {
     ).toBe('OpenAI');
   });
 
-  it('names them on the read-only diagram', async () => {
-    await openDialog(viewFor({ ...labelled, lock: 'all' }));
+  it('names them on the read-only diagram', () => {
+    const view = viewFor({ ...labelled, lock: 'all' });
+    const { apply } = recordingApply(view);
+    mount(createElement(ModelMap, { view, apply, t: T }));
     const line = (slot: string) =>
       document.body.querySelector(`[data-locked-slot="${slot}"]`)?.textContent;
     expect(line('document')).toContain('MinerU');

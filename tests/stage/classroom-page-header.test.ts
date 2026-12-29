@@ -32,7 +32,6 @@ vi.mock('@/lib/export/export-course', () => ({
 vi.mock('@/components/language-switcher', () => ({
   LanguageSwitcher: () => createElement('span', { 'data-testid': 'language-switcher' }),
 }));
-vi.mock('@/components/settings', () => ({ SettingsDialog: () => null }));
 vi.mock('@/components/stage/video-export-dialog', () => ({ VideoExportDialog: () => null }));
 
 import { Header } from '@/components/header';

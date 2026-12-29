@@ -1,5 +1,13 @@
 'use client';
 
+/**
+ * Add a language-model server. Chat is OpenAI-compatible only: every
+ * user-added provider is the `openai-compatible` preset, and the preset
+ * base URLs below (Moonshot, OpenRouter, …) are just starting points for
+ * its address — OpenRouter is one such endpoint, not a different kind.
+ * There are no Anthropic or Google modes: no such presets exist, and a
+ * mode that can never submit must not be offered.
+ */
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -12,14 +20,16 @@ import type { ApplyChange, ModelSettingsView } from '@/lib/model-settings/client
 import { newProviderId } from '@/lib/model-settings/edit';
 import { reportApply } from './server-settings';
 
-/** The API dialects a custom endpoint can speak, and the preset each one is. */
-const API_MODE_PRESETS = {
-  openai: 'openai-compatible',
-  anthropic: 'anthropic',
-  google: 'google',
-} as const;
+export const OPENAI_COMPATIBLE_BASE_URLS: readonly { label: string; url: string }[] = [
+  { label: 'OpenRouter', url: 'https://openrouter.ai/api/v1' },
+  { label: 'Moonshot', url: 'https://api.moonshot.ai/v1' },
+  { label: 'DeepSeek', url: 'https://api.deepseek.com/v1' },
+  { label: 'Qwen', url: 'https://dashscope.aliyuncs.com/compatible-mode/v1' },
+  { label: 'OpenAI', url: 'https://api.openai.com/v1' },
+  { label: 'Ollama', url: 'http://localhost:11434/v1' },
+];
 
-type ApiMode = keyof typeof API_MODE_PRESETS;
+const PRESET = 'openai-compatible';
 
 interface AddProviderDialogProps {
   open: boolean;
@@ -30,10 +40,6 @@ interface AddProviderDialogProps {
   onAdded: (providerId: string) => void;
 }
 
-/**
- * Add a language model at an endpoint of the workspace's own. Its key and additional models can be
- * edited in its panel afterwards.
- */
 export function AddProviderDialog({
   open,
   onOpenChange,
@@ -42,9 +48,7 @@ export function AddProviderDialog({
   onAdded,
 }: AddProviderDialogProps) {
   const { t } = useI18n();
-
   const [name, setName] = useState('');
-  const [type, setType] = useState<ApiMode>('openai');
   const [baseUrl, setBaseUrl] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -54,13 +58,11 @@ export function AddProviderDialog({
     setPrevOpen(open);
     if (!open) {
       setName('');
-      setType('openai');
       setBaseUrl('');
     }
   }
 
-  const preset = API_MODE_PRESETS[type];
-  const available = view.presets.some((entry) => entry.id === preset);
+  const available = view.presets.some((entry) => entry.id === PRESET);
   const id = name.trim() && newProviderId(view, name);
   const canSubmit = Boolean(id && baseUrl.trim() && available);
 
@@ -73,7 +75,7 @@ export function AddProviderDialog({
           kind: 'provider',
           id,
           name: name.trim(),
-          preset,
+          preset: PRESET,
           baseUrl: baseUrl.trim(),
         },
         view,
@@ -92,11 +94,13 @@ export function AddProviderDialog({
           {t('settings.addProviderDescription')}
         </DialogDescription>
         <div className="space-y-4">
-          <div className="pb-3 border-b">
+          <div className="border-b pb-3">
             <h2 className="text-lg font-semibold">{t('settings.addProviderDialog')}</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+              {t('settings.page.addServer.desc')}
+            </p>
           </div>
 
-          {/* Provider Name */}
           <div className="space-y-2">
             <Label>{t('settings.providerName')}</Label>
             <Input
@@ -105,42 +109,12 @@ export function AddProviderDialog({
               onChange={(e) => setName(e.target.value)}
             />
             {id && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[13px] text-muted-foreground">
                 {t('settings.serverConfig.providerIdHint', { id })}
               </p>
             )}
           </div>
 
-          {/* API Mode */}
-          {
-            <div className="space-y-2">
-              <Label>{t('settings.providerApiMode')}</Label>
-              <div className="grid grid-cols-3 gap-2">
-                {(Object.keys(API_MODE_PRESETS) as ApiMode[]).map((mode) => (
-                  <button
-                    key={mode}
-                    onClick={() => setType(mode)}
-                    className={cn(
-                      'p-2 rounded-lg border text-left text-sm transition-colors',
-                      type === mode
-                        ? 'bg-primary/5 border-primary/50'
-                        : 'hover:bg-muted/50 border-transparent',
-                    )}
-                  >
-                    {t(
-                      mode === 'openai'
-                        ? 'settings.apiModeOpenAI'
-                        : mode === 'anthropic'
-                          ? 'settings.apiModeAnthropic'
-                          : 'settings.apiModeGoogle',
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-          }
-
-          {/* Base URL */}
           <div className="space-y-2">
             <Label>{t('settings.defaultBaseUrl')}</Label>
             <Input
@@ -149,16 +123,35 @@ export function AddProviderDialog({
               value={baseUrl}
               onChange={(e) => setBaseUrl(e.target.value)}
             />
+            <div
+              className="flex flex-wrap gap-1.5"
+              aria-label={t('settings.page.addServer.presetUrls')}
+            >
+              {OPENAI_COMPATIBLE_BASE_URLS.map((preset) => (
+                <button
+                  key={preset.url}
+                  type="button"
+                  onClick={() => setBaseUrl(preset.url)}
+                  className={cn(
+                    'rounded-md border px-2 py-1 text-[13px] transition-colors',
+                    baseUrl === preset.url
+                      ? 'border-n-ink bg-n-gray-bg font-medium text-n-ink'
+                      : 'border-n-line text-n-ink-2 hover:bg-n-hover hover:text-n-ink',
+                  )}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {!available && (
-            <p className="text-xs text-amber-600 dark:text-amber-400">
+            <p className="text-[13px] text-amber-600 dark:text-amber-400">
               {t('settings.serverConfig.serverOnlyPolicy')}
             </p>
           )}
 
-          {/* Footer */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t">
+          <div className="flex items-center justify-end gap-2 border-t pt-3">
             <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
               {t('settings.cancelEdit')}
             </Button>

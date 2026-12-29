@@ -1,48 +1,48 @@
 // @vitest-environment jsdom
 
 /**
- * The settings dialog offers the Skills section only when the agent runtime
- * can serve it. `/api/v1/skills` answers 501 without the runtime, so showing the
- * item there would only ever show a load error.
- *
- *  1. runtime off (`enabled: false` from `/api/agent/runtime`): no Skills item;
- *  2. runtime on: the Skills item is listed;
- *  3. while the probe is unanswered the item stays hidden (no error flash);
- *  4. opening the dialog on `skills` with the runtime off lands on the first
- *     section instead of the skills panel.
- *
- * The section panels are stubbed; the dialog and the runtime probe are real.
+ * The full-page Settings shell offers Skills only when the agent runtime
+ * can serve it, and Sandbox only when the server's sandbox-settings probe
+ * allows it. The panels are stubbed; the shell and the probes are real.
  */
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SettingsSection } from '@/lib/types/settings';
 
 vi.mock('@/lib/hooks/use-i18n', () => ({
   useI18n: () => ({ t: (key: string) => key, locale: 'en-US', setLocale: () => {} }),
 }));
-vi.mock('@/components/settings/sandbox-settings', () => ({
-  SandboxSettings: () => createElement('div', { 'data-testid': 'panel-sandbox' }),
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(currentQuery),
 }));
-vi.mock('@/components/settings/general-settings', () => ({
-  GeneralSettings: () => createElement('div', { 'data-testid': 'panel-general' }),
+
+let currentQuery = '';
+vi.mock('@/lib/model-settings/use-model-settings', () => ({
+  useModelSettingsView: () => null,
+}));
+
+vi.mock('@/components/settings-page/models-page', () => ({
+  ModelsPage: () => createElement('div', { 'data-testid': 'panel-models' }),
+}));
+vi.mock('@/components/settings-page/voice-page', () => ({
+  VoicePage: () => createElement('div', { 'data-testid': 'panel-voice' }),
+}));
+vi.mock('@/components/settings-page/documents-page', () => ({
+  DocumentsPage: () => createElement('div', { 'data-testid': 'panel-documents' }),
+}));
+vi.mock('@/components/settings-page/web-research-page', () => ({
+  WebResearchPage: () => createElement('div', { 'data-testid': 'panel-web-research' }),
+}));
+vi.mock('@/components/settings-page/appearance-page', () => ({
+  AppearancePage: () => createElement('div', { 'data-testid': 'panel-appearance' }),
 }));
 vi.mock('@/components/settings/skill-settings', () => ({
   SkillSettings: () => createElement('div', { 'data-testid': 'panel-skills' }),
 }));
-vi.mock('@/components/settings/models', () => ({
-  CourseModelMap: () => createElement('div', { 'data-testid': 'panel-course-models' }),
-}));
-vi.mock('@/components/settings/model-services', () => ({
-  ModelServicesPanel: () => createElement('div', { 'data-testid': 'panel-model-services' }),
-  SERVICE_TABS: ['providers'],
-  SERVICE_TAB_DESCRIPTIONS: { providers: 'providers' },
-  SERVICE_TAB_LABELS: { providers: 'providers' },
-  TAB_CAPABILITY: { providers: 'chat' },
-}));
-vi.mock('@/components/settings/server-settings', () => ({
-  ServerSettingsGate: ({ children }: { children: (view: null, apply: null) => unknown }) =>
-    children(null, null),
+vi.mock('@/components/settings/sandbox-settings', () => ({
+  SandboxSettings: () => createElement('div', { 'data-testid': 'panel-sandbox' }),
 }));
 
 (
@@ -52,8 +52,8 @@ vi.mock('@/components/settings/server-settings', () => ({
 const roots: Root[] = [];
 
 beforeEach(() => {
-  // The runtime probe caches per module instance; start every case fresh.
   vi.resetModules();
+  currentQuery = '';
 });
 
 afterEach(() => {
@@ -62,57 +62,53 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function stubRuntime(enabled: boolean) {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
-    // The model and sandbox settings are served only where a test says so.
-    String(input).includes('/api/v1/')
-      ? new Response('Not found', { status: 404 })
-      : Response.json({ enabled, runtimeEnabled: enabled, persistence: true }),
+function stubProbes({
+  runtime = false,
+  sandboxStatus = 403,
+}: {
+  runtime?: boolean;
+  sandboxStatus?: number;
+}) {
+  return vi.fn(async (input: RequestInfo | URL) =>
+    String(input).includes('/sandbox-settings')
+      ? sandboxStatus === 200
+        ? Response.json({})
+        : Response.json({ error: { code: 'SANDBOX_SETTINGS_DISABLED' } }, { status: sandboxStatus })
+      : Response.json({ enabled: runtime, runtimeEnabled: runtime, persistence: true }),
   );
-  vi.stubGlobal('fetch', fetchMock);
-  return fetchMock;
 }
 
-async function mountDialog(initialSection?: SettingsSection) {
-  const { SettingsDialog } = await import('@/components/settings');
+async function mountShell(query = '') {
+  currentQuery = query;
+  const { SettingsShell } = await import('@/components/settings-page/settings-shell');
   const host = document.createElement('div');
   document.body.appendChild(host);
   const root = createRoot(host);
   roots.push(root);
-  act(() =>
-    root.render(
-      createElement(SettingsDialog, { open: true, onOpenChange: () => {}, initialSection }),
-    ),
-  );
-}
-
-async function flush() {
+  act(() => root.render(createElement(SettingsShell)));
   await act(async () => {
     await new Promise((settle) => setTimeout(settle, 0));
   });
 }
 
 const skillsNav = () => document.querySelector('[data-testid="settings-nav-skills"]');
+const sandboxNav = () => document.querySelector('[data-testid="settings-nav-sandbox"]');
 const panel = (id: string) => document.querySelector(`[data-testid="panel-${id}"]`);
 
 describe('the Skills section follows the agent runtime', () => {
   it('hides the Skills item when the runtime is off', async () => {
-    const fetchMock = stubRuntime(false);
-    await mountDialog();
-    await flush();
-
+    const fetchMock = stubProbes({ runtime: false });
+    vi.stubGlobal('fetch', fetchMock);
+    await mountShell();
     expect(fetchMock).toHaveBeenCalledWith('/api/agent/runtime');
-    expect(document.querySelector('[data-testid="settings-nav-model-services"]')).not.toBeNull();
+    expect(document.querySelector('[data-testid="settings-nav-models"]')).not.toBeNull();
     expect(skillsNav()).toBeNull();
   });
 
   it('shows the Skills item when the runtime is on', async () => {
-    stubRuntime(true);
-    await mountDialog();
-    await flush();
-
+    vi.stubGlobal('fetch', stubProbes({ runtime: true }));
+    await mountShell('section=skills');
     expect(skillsNav()).not.toBeNull();
-    act(() => (skillsNav() as HTMLButtonElement).click());
     expect(panel('skills')).not.toBeNull();
   });
 
@@ -121,64 +117,33 @@ describe('the Skills section follows the agent runtime', () => {
       'fetch',
       vi.fn(() => new Promise<Response>(() => {})),
     );
-    await mountDialog('skills');
-    await flush();
-
+    await mountShell('section=skills');
     expect(skillsNav()).toBeNull();
     expect(panel('skills')).toBeNull();
-    expect(panel('model-services')).not.toBeNull();
+    expect(panel('models')).not.toBeNull();
   });
 
   it('opens on the first section when asked for skills with the runtime off', async () => {
-    stubRuntime(false);
-    await mountDialog('skills');
-    await flush();
-
+    vi.stubGlobal('fetch', stubProbes({ runtime: false }));
+    await mountShell('section=skills');
     expect(panel('skills')).toBeNull();
-    expect(panel('model-services')).not.toBeNull();
-  });
-
-  it('opens on skills when asked for it with the runtime on', async () => {
-    stubRuntime(true);
-    await mountDialog('skills');
-    await flush();
-
-    expect(panel('skills')).not.toBeNull();
+    expect(panel('models')).not.toBeNull();
   });
 });
 
 describe('the Sandbox section follows the deployment and administrator gate', () => {
   it.each([403, 404, 500])('hides the entry and panel when settings return %s', async (status) => {
-    const fallback = stubRuntime(true);
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (input: RequestInfo | URL) =>
-        String(input).includes('/api/v1/sandbox-settings')
-          ? Response.json(
-              { error: { code: 'SANDBOX_SETTINGS_DISABLED', message: 'Disabled' } },
-              { status },
-            )
-          : fallback(input),
-      ),
-    );
-    await mountDialog('sandbox');
-    await flush();
-    expect(document.querySelector('[data-testid="settings-nav-sandbox"]')).toBeNull();
+    vi.stubGlobal('fetch', stubProbes({ runtime: true, sandboxStatus: status }));
+    await mountShell('section=sandbox');
+    expect(sandboxNav()).toBeNull();
     expect(panel('sandbox')).toBeNull();
-    expect(panel('model-services')).not.toBeNull();
+    expect(panel('models')).not.toBeNull();
   });
 
   it('shows the entry and requested panel only after the server allows settings', async () => {
-    const fallback = stubRuntime(true);
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (input: RequestInfo | URL) =>
-        String(input).includes('/api/v1/sandbox-settings') ? Response.json({}) : fallback(input),
-      ),
-    );
-    await mountDialog('sandbox');
-    await flush();
-    expect(document.querySelector('[data-testid="settings-nav-sandbox"]')).not.toBeNull();
+    vi.stubGlobal('fetch', stubProbes({ runtime: true, sandboxStatus: 200 }));
+    await mountShell('section=sandbox');
+    expect(sandboxNav()).not.toBeNull();
     expect(panel('sandbox')).not.toBeNull();
   });
 });

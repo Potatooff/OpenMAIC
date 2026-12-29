@@ -83,10 +83,6 @@ vi.mock('@/components/language-switcher', () => ({
   LanguageSwitcher: () => null,
 }));
 
-vi.mock('@/components/settings', () => ({
-  SettingsDialog: () => null,
-}));
-
 vi.mock('@/components/ui/dropdown-menu', () => ({
   DropdownMenu: ({ children }: { children?: ReactNode }) =>
     createElement('div', { 'data-mock-dropdown': 'root' }, children),

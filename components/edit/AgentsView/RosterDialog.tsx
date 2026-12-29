@@ -15,7 +15,7 @@ interface RosterDialogProps {
  * The classroom roster, as a dialog.
  *
  * The roster is course-level content, not an app-level setting, so it does not
- * live in the global SettingsDialog; and it is not a rail either — the Pro right
+ * live in the full-page Settings; and it is not a rail either — the Pro right
  * rail it used to occupy is gone. Its entry is the edit dock's global bar, beside
  * the other course-level controls.
  *

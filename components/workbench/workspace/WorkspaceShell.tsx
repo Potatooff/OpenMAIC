@@ -176,7 +176,6 @@ import { useResizeDragOwner } from './resize-drag-owner';
 import { MaterialLibraryPage } from './MaterialLibraryPage';
 import { WorkspaceCoursesPage } from './WorkspaceCoursesPage';
 import { WorkspaceSearchPalette } from './WorkspaceSearchPalette';
-import { SettingsDialog } from '@/components/settings';
 import { isMacPlatform, isNewChatShortcut, isSearchShortcut } from '@/lib/workbench/shortcuts';
 import type { LibraryMaterial } from '@/lib/workbench/material-library-client';
 import {
@@ -891,7 +890,6 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
    * opens from its header pill. The shell owns it: the account menu and the
    * search's Settings action both open it.
    */
-  const [settingsOpen, setSettingsOpen] = useState(false);
   /** The phone's navigation sheet (`WorkspaceMobileDrawer`): the rail, below `md`. */
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   useEffect(() => {
@@ -2290,7 +2288,7 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
               }}
               onOpenSettings={() => {
                 setMobileNavOpen(false);
-                setSettingsOpen(true);
+                router.push('/settings?section=models');
               }}
               onOpenGuide={
                 newSessionView
@@ -2314,8 +2312,6 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
       <div className="ws-pane-row flex min-h-0 w-full flex-1 overflow-hidden">
         {courses.importInput}
 
-        <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
-
         {/* Mounted only while open, so every opening starts from an empty query. */}
         {searchOpen ? (
           <WorkspaceSearchPalette
@@ -2329,7 +2325,7 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
             onOpenMaterial={openMaterial}
             onNewSession={openNewSession}
             onOpenView={openView}
-            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenSettings={() => router.push('/settings?section=models')}
             coursesView={WORKSPACE_COURSES_VIEW}
             libraryView={WORKSPACE_LIBRARY_VIEW}
           />
@@ -2352,7 +2348,7 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
             onSessionDeleted={handleSessionDeleted}
             onRenameSession={renameSession}
             onOpenSearch={() => setSearchOpen(true)}
-            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenSettings={() => router.push('/settings?section=models')}
             onOpenGuide={
               newSessionView
                 ? undefined
@@ -2546,7 +2542,7 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
         ) : phone && render.view === WORKSPACE_MY_VIEW ? (
           <WorkspaceMobileMy
             onOpenCourses={() => openView(WORKSPACE_COURSES_VIEW)}
-            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenSettings={() => router.push('/settings?section=models')}
           />
         ) : render.view ? (
           <main
