@@ -122,7 +122,7 @@ export function AgentRevealCard({
                   className="flex size-[50px] items-center justify-center rounded-full border-[2.5px] shadow-lg shadow-black/40"
                   style={{
                     borderColor: agent.color,
-                    backgroundColor: '#f8f8fc',
+                    backgroundColor: '#f7f7f5',
                   }}
                 >
                   {isUrl(agent.avatar) ? (
@@ -207,13 +207,13 @@ export function AgentRevealCard({
           <div
             className="absolute inset-0 rounded-2xl p-[2px]"
             style={{
-              background: 'linear-gradient(160deg, #6366f1, #a855f7, #6366f1)',
+              background: 'linear-gradient(160deg, #37352f, #787774, #37352f)',
             }}
           >
             <div
               className="relative flex size-full flex-col items-center justify-center rounded-[14px]"
               style={{
-                background: 'linear-gradient(145deg, #1e1b4b 0%, #312e81 40%, #1e1b4b 100%)',
+                background: 'linear-gradient(145deg, #191919 0%, #2f2d29 40%, #191919 100%)',
               }}
             >
               {/* Decorative inner border */}

@@ -10,9 +10,9 @@ body:has([data-pbl-workspace][data-expanded='true']) .ce-scene-portal {
 
 /* The course-end state. Its own tokens, since it also shows outside the workspace. */
 .ce-root {
-  --ce-ink: #0f172a;
-  --ce-mute: #64748b;
-  --ce-line: rgba(15, 23, 42, 0.1);
+  --ce-ink: #37352f;
+  --ce-mute: #787774;
+  --ce-line: rgba(55, 53, 47, 0.1);
   --ce-tint: color-mix(in srgb, var(--om-accent) 6%, transparent);
   --ce-raised: #fff;
   --ce-accent: var(--om-accent);
@@ -27,7 +27,7 @@ body:has([data-pbl-workspace][data-expanded='true']) .ce-scene-portal {
     transparent
   );
   --ce-card-sh:
-    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 1px 2px rgba(55, 53, 47, 0.05),
     0 24px 56px -16px
       color-mix(in srgb, color-mix(in srgb, var(--om-accent-solid) 63%, black) 34%, transparent);
   --ce-medal-shadow: color-mix(
@@ -49,14 +49,14 @@ body:has([data-pbl-workspace][data-expanded='true']) .ce-scene-portal {
   backdrop-filter: blur(3px);
 }
 .dark .ce-root {
-  --ce-ink: #f8fafc;
-  --ce-mute: #94a3b8;
+  --ce-ink: #e3e2e0;
+  --ce-mute: #a5a29a;
   --ce-line: rgba(255, 255, 255, 0.12);
   --ce-tint: color-mix(in srgb, var(--om-accent) 9%, transparent);
-  --ce-raised: #1b2336;
+  --ce-raised: #2f2d29;
   --ce-accent: var(--om-accent);
   --ce-pri: linear-gradient(180deg, var(--om-accent-2), var(--om-accent-solid));
-  --ce-scrim: rgba(5, 6, 20, 0.7);
+  --ce-scrim: rgba(25, 25, 25, 0.7);
   --ce-card-sh:
     0 1px 2px rgba(0, 0, 0, 0.3), 0 28px 64px -16px rgba(0, 0, 0, 0.72),
     0 0 0 1px color-mix(in srgb, var(--om-accent) 8%, transparent);
