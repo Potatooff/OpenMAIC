@@ -207,7 +207,7 @@ function AgentVoicePill({
       <div
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
-        className="flex items-center gap-1.5 h-6 w-[100px] rounded-md bg-n-gray-bg/60 px-2.5 text-[11px] text-n-ink-3 shrink-0 cursor-not-allowed"
+        className="flex items-center gap-1.5 h-8 w-[100px] rounded-md bg-n-gray-bg/60 px-2.5 text-[13px] text-n-ink-3 shrink-0 cursor-not-allowed"
       >
         <VolumeX className="size-3 shrink-0" />
         <span className="truncate flex-1 text-left">{displayName}</span>
@@ -231,7 +231,7 @@ function AgentVoicePill({
           type="button"
           onClick={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
-          className="flex items-center gap-1.5 h-6 w-[100px] rounded-md bg-n-gray-bg hover:bg-n-hover px-2.5 text-[11px] text-n-ink-2 hover:text-n-ink transition-colors shrink-0 cursor-pointer"
+          className="flex items-center gap-1.5 h-8 w-[100px] rounded-md bg-n-gray-bg hover:bg-n-hover px-2.5 text-[13px] text-n-ink-2 hover:text-n-ink transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <Volume2 className="size-3 shrink-0" />
           <span className="truncate flex-1 text-left">{displayName}</span>
@@ -255,7 +255,7 @@ function AgentVoicePill({
               autoFocus
               aria-label={t('agentBar.searchVoice')}
               placeholder={t('agentBar.searchVoice')}
-              className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-primary/50 focus:ring-2 focus:ring-primary/10"
+              className="h-9 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-2"
             />
           </div>
         </div>
@@ -268,7 +268,7 @@ function AgentVoicePill({
           {visibleProviderGroups.map(({ provider, groups }) =>
             groups.map((group) => (
               <div key={`${provider.providerId}::${group.modelId}`}>
-                <div className="sticky top-0 bg-popover px-2 py-1 text-[11px] font-medium text-muted-foreground/60">
+                <div className="sticky top-0 bg-popover px-2 py-1 text-[13px] font-medium text-muted-foreground/60">
                   {group.modelId
                     ? `${provider.providerName} · ${group.modelName}`
                     : provider.providerName}
@@ -465,7 +465,7 @@ function TeacherVoicePill({
       <div
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
-        className="flex items-center gap-1.5 h-6 w-[100px] rounded-md bg-n-gray-bg/60 px-2.5 text-[11px] text-n-ink-3 shrink-0 cursor-not-allowed"
+        className="flex items-center gap-1.5 h-8 w-[100px] rounded-md bg-n-gray-bg/60 px-2.5 text-[13px] text-n-ink-3 shrink-0 cursor-not-allowed"
       >
         <VolumeX className="size-3 shrink-0" />
         <span className="truncate flex-1 text-left">{displayName}</span>
@@ -489,7 +489,7 @@ function TeacherVoicePill({
           type="button"
           onClick={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
-          className="flex items-center gap-1.5 h-6 w-[100px] rounded-md bg-n-gray-bg hover:bg-n-hover px-2.5 text-[11px] text-n-ink-2 hover:text-n-ink transition-colors shrink-0 cursor-pointer"
+          className="flex items-center gap-1.5 h-8 w-[100px] rounded-md bg-n-gray-bg hover:bg-n-hover px-2.5 text-[13px] text-n-ink-2 hover:text-n-ink transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <Volume2 className="size-3 shrink-0" />
           <span className="truncate flex-1 text-left">{displayName}</span>
@@ -513,7 +513,7 @@ function TeacherVoicePill({
               autoFocus
               aria-label={t('agentBar.searchVoice')}
               placeholder={t('agentBar.searchVoice')}
-              className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-primary/50 focus:ring-2 focus:ring-primary/10"
+              className="h-9 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-2"
             />
           </div>
         </div>
@@ -526,7 +526,7 @@ function TeacherVoicePill({
           {visibleProviderGroups.map(({ provider, groups }) =>
             groups.map((group) => (
               <div key={`${provider.providerId}::${group.modelId}`}>
-                <div className="sticky top-0 bg-popover px-2 py-1 text-[11px] font-medium text-muted-foreground/60">
+                <div className="sticky top-0 bg-popover px-2 py-1 text-[13px] font-medium text-muted-foreground/60">
                   {group.modelId
                     ? `${provider.providerName} · ${group.modelName}`
                     : provider.providerName}
@@ -716,7 +716,7 @@ export function AgentBar() {
               </div>
             )}
           </div>
-          <Shuffle className="size-4 text-violet-400 dark:text-violet-500" />
+          <Shuffle className="size-4 text-n-ink-2" />
         </>
       ) : (
         <>
@@ -736,7 +736,7 @@ export function AgentBar() {
               ))}
               {nonTeacherSelected.length > 4 && (
                 <div className="size-6 rounded-full bg-muted ring-[1.5px] ring-background flex items-center justify-center">
-                  <span className="text-[9px] font-bold text-muted-foreground">
+                  <span className="text-[12px] font-bold text-muted-foreground">
                     +{nonTeacherSelected.length - 4}
                   </span>
                 </div>
@@ -780,7 +780,7 @@ export function AgentBar() {
         <span className="text-[13px] font-medium truncate min-w-0 flex-1">
           {getAgentName(agent)}
         </span>
-        <span className="text-[10px] text-muted-foreground/50 shrink-0 w-[52px] text-right">
+        <span className="text-[12px] text-muted-foreground/50 shrink-0 w-[60px] text-right">
           {getAgentRole(agent)}
         </span>
         <AgentVoicePill
@@ -804,7 +804,7 @@ export function AgentBar() {
             )}
             onClick={() => setOpen(!open)}
           >
-            <span className="text-xs text-muted-foreground/60 group-hover:text-muted-foreground transition-colors hidden sm:block font-medium flex-1 text-left truncate">
+            <span className="text-[13px] text-muted-foreground/60 group-hover:text-muted-foreground transition-colors hidden sm:block font-medium flex-1 text-left truncate">
               {open ? t('agentBar.expandedTitle') : t('agentBar.readyToLearn')}
             </span>
             {avatarRow}
@@ -860,7 +860,7 @@ export function AgentBar() {
                 <button
                   onClick={() => handleModeChange('preset')}
                   className={cn(
-                    'flex-1 py-1.5 text-xs font-medium rounded-md transition-all text-center',
+                    'flex-1 py-2 text-[13px] font-medium rounded-md transition-all text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                     agentMode === 'preset'
                       ? 'bg-background text-n-ink'
                       : 'text-muted-foreground hover:text-foreground',
@@ -871,7 +871,7 @@ export function AgentBar() {
                 <button
                   onClick={() => handleModeChange('auto')}
                   className={cn(
-                    'flex-1 py-1.5 text-xs font-medium rounded-md transition-all text-center flex items-center justify-center gap-1',
+                    'flex-1 py-2 text-[13px] font-medium rounded-md transition-all text-center flex items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                     agentMode === 'auto'
                       ? 'bg-background text-n-ink'
                       : 'text-muted-foreground hover:text-foreground',
@@ -897,10 +897,10 @@ export function AgentBar() {
                   </div>
                   <div className="flex-1" />
                   <div className="text-center space-y-1">
-                    <p className="text-[11px] text-muted-foreground/60">
+                    <p className="text-[13px] text-muted-foreground/60">
                       {t('settings.agentModeAutoDesc')}
                     </p>
-                    <p className="text-[10px] text-muted-foreground/40">
+                    <p className="text-[12px] text-muted-foreground/40">
                       {t('agentBar.voiceAutoAssign')}
                     </p>
                   </div>

@@ -119,10 +119,10 @@ export function SceneTypeChoice({
         data-testid={`scene-type-${type}`}
         className={cn(
           'flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm',
-          'text-zinc-700 outline-none transition-colors hover:bg-violet-50 hover:text-violet-700',
-          'focus-visible:bg-violet-50 focus-visible:text-violet-700',
-          'dark:text-zinc-200 dark:hover:bg-violet-500/10 dark:hover:text-violet-300',
-          'dark:focus-visible:bg-violet-500/10 dark:focus-visible:text-violet-300',
+          'text-zinc-700 outline-none transition-colors hover:bg-muted hover:text-foreground',
+          'focus-visible:bg-muted focus-visible:text-foreground',
+          'dark:text-zinc-200 dark:hover:bg-white/10 dark:hover:text-zinc-100',
+          'dark:focus-visible:bg-white/10 dark:focus-visible:text-zinc-100',
         )}
       >
         <Icon className="h-4 w-4 text-violet-500" strokeWidth={1.8} aria-hidden="true" />

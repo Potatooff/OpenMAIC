@@ -652,7 +652,7 @@ function SpeechClip({
     <div
       data-cue-card=""
       className={cn(
-        'relative flex h-full w-[340px] shrink-0 flex-col overflow-hidden rounded-xl border border-border/85 bg-white/75 shadow-sm transition-colors focus-within:border-violet-400 hover:border-violet-300/70 dark:bg-slate-800/50 dark:hover:border-violet-500/40',
+        'relative flex h-full w-[340px] shrink-0 flex-col overflow-hidden rounded-xl border border-border/85 bg-white/75 shadow-sm transition-colors focus-within:border-ring hover:border-gray-300/80 dark:bg-slate-800/50 dark:hover:border-gray-500/50',
         needsText && INCOMPLETE_CLIP,
       )}
     >
@@ -853,7 +853,7 @@ function DiscussionClip({
     <div
       data-cue-card=""
       className={cn(
-        'relative flex h-full w-[240px] shrink-0 flex-col overflow-hidden rounded-xl border border-gray-200/80 bg-white/70 shadow-sm transition-colors focus-within:border-violet-400 hover:border-violet-300/70 dark:border-gray-700/60 dark:bg-slate-800/50 dark:hover:border-violet-500/40',
+        'relative flex h-full w-[240px] shrink-0 flex-col overflow-hidden rounded-xl border border-gray-200/80 bg-white/70 shadow-sm transition-colors focus-within:border-ring hover:border-gray-300/80 dark:border-gray-700/60 dark:bg-slate-800/50 dark:hover:border-gray-500/50',
         needsTopic && INCOMPLETE_CLIP,
       )}
     >

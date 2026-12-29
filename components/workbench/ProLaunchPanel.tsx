@@ -516,7 +516,7 @@ export function ProLaunchPanel({
             : [
                 'rounded-2xl border backdrop-blur-xl transition-colors',
                 'bg-white/80 shadow-xl shadow-violet-500/[0.07] dark:bg-slate-900/80',
-                'border-violet-300/50 focus-within:border-violet-400/70 dark:border-violet-400/25',
+                'border-gray-300/60 focus-within:border-ring dark:border-gray-600/60',
               ],
         )}
         data-attach-dragging={drop.dragging ? 'true' : undefined}

@@ -394,7 +394,7 @@ export function StreamingOutlineVisualizer({
         'bg-white/90',
         'dark:bg-slate-900/80',
         isInteractive
-          ? 'cursor-pointer border-blue-400/40 transition-shadow hover:border-blue-500/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 dark:border-blue-400/30 dark:hover:border-blue-400/50'
+          ? 'cursor-pointer border-gray-300/80 transition-shadow hover:border-gray-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 dark:border-gray-600/70 dark:hover:border-gray-500'
           : 'border-slate-200/70 dark:border-white/10',
       )}
     >
@@ -468,7 +468,7 @@ export function StreamingOutlineVisualizer({
       {isInteractive && (
         <div className="pointer-events-none absolute inset-x-0 bottom-2 z-20 flex items-center justify-center px-2">
           <motion.span
-            className="inline-flex items-center gap-1 rounded-full bg-blue-500 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white"
+            className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[12px] font-semibold tracking-wide text-primary-foreground"
             animate={{ y: [0, -1.5, 0] }}
             transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
           >

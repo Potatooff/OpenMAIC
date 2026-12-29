@@ -404,11 +404,11 @@ export const ChatArea = forwardRef<ChatAreaRef, ChatAreaProps>(
             {/* Tab header row */}
             <div className="h-11 flex items-center gap-1 shrink-0 px-3 border-b border-n-line">
               <TabsList variant="line" className="h-full flex-1 w-0">
-                <TabsTrigger value="lecture" className="text-xs gap-1 flex-1">
+                <TabsTrigger value="lecture" className="text-[13px] gap-1 flex-1">
                   <BookOpen className="w-3.5 h-3.5" />
                   {t(mobile ? 'mobileClassroom.lecture' : 'chat.tabs.lecture')}
                 </TabsTrigger>
-                <TabsTrigger value="chat" className="text-xs gap-1 flex-1 relative">
+                <TabsTrigger value="chat" className="text-[13px] gap-1 flex-1 relative">
                   <MessageSquare className="w-3.5 h-3.5" />
                   {t(mobile ? 'mobileClassroom.chat' : 'chat.tabs.chat')}
                   {/* Amber pulse dot when there's an active chat session and user is on Notes tab */}
@@ -423,7 +423,7 @@ export const ChatArea = forwardRef<ChatAreaRef, ChatAreaProps>(
               {onCollapseChange && (
                 <button
                   onClick={() => onCollapseChange(true)}
-                  className="size-7 shrink-0 rounded-md flex items-center justify-center text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors"
+                  className="size-9 shrink-0 rounded-md flex items-center justify-center text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   <PanelRightClose className="w-4 h-4" />
                 </button>
@@ -469,7 +469,7 @@ export const ChatArea = forwardRef<ChatAreaRef, ChatAreaProps>(
                 {chatSessions.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center p-6">
                     <p className="text-sm font-medium text-n-ink">{t('chat.noConversations')}</p>
-                    <p className="text-xs text-n-ink-2 mt-1">{t('chat.startConversation')}</p>
+                    <p className="text-[13px] text-n-ink-2 mt-1">{t('chat.startConversation')}</p>
                   </div>
                 ) : (
                   <>

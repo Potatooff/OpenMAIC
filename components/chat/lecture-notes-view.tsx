@@ -100,7 +100,7 @@ export function LectureNotesView({
     return (
       <div className="h-full flex flex-col items-center justify-center text-center p-6">
         <p className="text-sm font-medium text-n-ink">{t('chat.lectureNotes.empty')}</p>
-        <p className="text-xs text-n-ink-2 mt-1">{t('chat.lectureNotes.emptyHint')}</p>
+        <p className="text-[13px] text-n-ink-2 mt-1">{t('chat.lectureNotes.emptyHint')}</p>
       </div>
     );
   }
@@ -128,12 +128,12 @@ export function LectureNotesView({
             {/* Page label row */}
             <div className="flex items-center gap-2 mb-1.5">
               <span
-                className={cn('text-xs font-medium', isCurrent ? 'text-n-blue' : 'text-n-ink-2')}
+                className={cn('text-[13px] font-medium', isCurrent ? 'text-n-blue' : 'text-n-ink-2')}
               >
                 {pageLabel}
               </span>
               {isCurrent && (
-                <span className="text-xs px-1.5 rounded bg-n-blue-bg text-n-ink">
+                <span className="text-[13px] px-1.5 rounded bg-n-blue-bg text-n-ink">
                   {t('chat.lectureNotes.currentPage')}
                 </span>
               )}
@@ -244,7 +244,7 @@ export function LectureNotesView({
                         title={jumpTitle}
                         onClick={() => onJumpToAction?.(note.sceneId, row.actionIndex)}
                         className={cn(
-                          'block w-full text-left rounded px-1.5 -mx-1.5 py-0.5 text-[15px] leading-6 text-n-ink transition-colors',
+                          'block w-full text-left rounded px-1.5 -mx-1.5 py-0.5 text-[15px] leading-6 text-n-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                           isActiveSpeech && 'bg-n-sel',
                           canJump ? 'cursor-pointer hover:bg-n-hover' : 'cursor-default',
                         )}

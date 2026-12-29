@@ -97,7 +97,7 @@ function ExportMenuItem({
       {description ? (
         <div>
           <div>{label}</div>
-          <div className="text-[11px] text-gray-400 dark:text-gray-500">{description}</div>
+          <div className="text-[13px] text-gray-400 dark:text-gray-500">{description}</div>
         </div>
       ) : (
         <span>{label}</span>
@@ -321,7 +321,7 @@ export function HeaderControls({
             className={cn(
               'inline-flex shrink-0 items-center justify-center rounded-lg border shadow-sm transition-colors',
               'bg-white/80 dark:bg-gray-800/70 border-gray-200/70 dark:border-gray-700/60',
-              'text-violet-600 dark:text-violet-300 hover:border-violet-300 dark:hover:border-violet-500/50',
+              'text-n-ink hover:border-gray-300 dark:hover:border-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
               compact ? 'size-8' : 'size-9',
             )}
           >
@@ -342,7 +342,7 @@ export function HeaderControls({
           disabled={!canOpenExportMenu || exporting}
           title={exporting ? t('export.exporting') : exportLabel}
           className={cn(
-            'shrink-0 p-1.5 rounded-md transition-colors',
+            'shrink-0 p-1.5 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
             canOpenExportMenu && !exporting
               ? 'text-n-ink-2 hover:bg-n-hover hover:text-n-ink'
               : 'text-n-ink-3 cursor-not-allowed opacity-50',
@@ -402,7 +402,7 @@ export function HeaderControls({
             <Package className="w-4 h-4 text-gray-400 shrink-0" aria-hidden="true" />
             <div>
               <div>{t('export.resourcePack')}</div>
-              <div className="text-[11px] text-gray-400 dark:text-gray-500">
+              <div className="text-[13px] text-gray-400 dark:text-gray-500">
                 {t('export.resourcePackDesc')}
               </div>
             </div>
@@ -444,7 +444,7 @@ export function HeaderControls({
             <FileCode className="w-4 h-4 text-gray-400 shrink-0" aria-hidden="true" />
             <div>
               <div>{t('export.html')}</div>
-              <div className="text-[11px] text-gray-400 dark:text-gray-500">
+              <div className="text-[13px] text-gray-400 dark:text-gray-500">
                 {t('export.htmlDesc')}
               </div>
             </div>
@@ -542,7 +542,7 @@ export function HeaderControls({
           // Someone else's course: how to make an editable copy of their own.
           <p
             data-testid="export-viewer-copy-hint"
-            className="mx-2 mt-1 mb-1 max-w-[260px] border-t border-gray-200 pt-2 text-[11px] leading-snug text-gray-400 dark:border-gray-700 dark:text-gray-500"
+            className="mx-2 mt-1 mb-1 max-w-[260px] border-t border-gray-200 pt-2 text-[13px] leading-snug text-gray-400 dark:border-gray-700 dark:text-gray-500"
           >
             {t('export.viewerCopyHint', {
               zip: t('export.classroomZip'),
@@ -592,7 +592,7 @@ export function HeaderControls({
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <button
-                className="p-1.5 rounded-md text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors"
+                className="p-1.5 rounded-md text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 aria-label={t('settings.theme')}
               >
                 {theme === 'light' && <Sun className="w-4 h-4" />}
@@ -642,7 +642,7 @@ export function HeaderControls({
                   ? router.push('/settings?section=models')
                   : (window.location.href = '/settings?section=models')
               }
-              className="p-1.5 rounded-md text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors"
+              className="p-1.5 rounded-md text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               aria-label={t('settings.title')}
             >
               <Settings className="w-4 h-4" />
@@ -669,11 +669,11 @@ export function HeaderControls({
               title={copying ? t('classroom.copying') : t('stage.makeOwnCourseHint')}
               aria-label={copying ? t('classroom.copying') : t('stage.makeOwnCourse')}
               className={cn(
-                'inline-flex shrink-0 items-center gap-1.5 rounded-lg border text-[13px] font-medium transition-colors',
-                'border-violet-300/70 dark:border-violet-500/40 text-violet-600 dark:text-violet-300',
+                'inline-flex shrink-0 items-center gap-1.5 rounded-lg border text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                'border-gray-300/80 dark:border-gray-600/70 text-n-ink',
                 copying
                   ? 'opacity-60 cursor-not-allowed'
-                  : 'hover:bg-violet-50 dark:hover:bg-violet-500/10 hover:border-violet-400 dark:hover:border-violet-400/70',
+                  : 'hover:bg-n-hover hover:border-gray-400 dark:hover:border-gray-500',
                 compact ? 'h-8 px-2 sm:px-2.5' : 'h-9 px-2 sm:px-3',
               )}
             >
@@ -702,12 +702,12 @@ export function HeaderControls({
             >
               {copying ? (
                 <Loader2
-                  className="mt-0.5 size-4 shrink-0 animate-spin text-violet-500"
+                  className="mt-0.5 size-4 shrink-0 animate-spin text-n-ink-2"
                   aria-hidden="true"
                 />
               ) : (
                 <Copy
-                  className="mt-0.5 size-4 shrink-0 text-violet-600 dark:text-violet-400"
+                  className="mt-0.5 size-4 shrink-0 text-n-ink-2"
                   aria-hidden="true"
                 />
               )}
@@ -715,7 +715,7 @@ export function HeaderControls({
                 <div className="text-[13px] font-medium leading-snug text-gray-900 dark:text-gray-100">
                   {copying ? t('classroom.copying') : t('classroom.copyToMyCourses')}
                 </div>
-                <div className="mt-0.5 text-[11px] leading-snug text-gray-500 dark:text-gray-400">
+                <div className="mt-0.5 text-[13px] leading-snug text-gray-500 dark:text-gray-400">
                   {t('classroom.copyToMyCoursesDesc')}
                 </div>
               </div>
@@ -726,14 +726,14 @@ export function HeaderControls({
             >
               <Link href={makeOwnCourseHref} data-testid="classroom-create-new-course">
                 <Sparkles
-                  className="mt-0.5 size-4 shrink-0 text-violet-600 dark:text-violet-400"
+                  className="mt-0.5 size-4 shrink-0 text-n-ink-2"
                   aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="text-[13px] font-medium leading-snug text-gray-900 dark:text-gray-100">
                     {t('stage.createNewCourse')}
                   </div>
-                  <div className="mt-0.5 text-[11px] leading-snug text-gray-500 dark:text-gray-400">
+                  <div className="mt-0.5 text-[13px] leading-snug text-gray-500 dark:text-gray-400">
                     {t('stage.createNewCourseDesc')}
                   </div>
                 </div>
@@ -748,9 +748,9 @@ export function HeaderControls({
           title={t('stage.makeOwnCourseHint')}
           aria-label={t('stage.makeOwnCourse')}
           className={cn(
-            'inline-flex shrink-0 items-center gap-1.5 rounded-lg border text-[13px] font-medium transition-colors',
-            'border-violet-300/70 dark:border-violet-500/40 text-violet-600 dark:text-violet-300',
-            'hover:bg-violet-50 dark:hover:bg-violet-500/10 hover:border-violet-400 dark:hover:border-violet-400/70',
+            'inline-flex shrink-0 items-center gap-1.5 rounded-lg border text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+            'border-gray-300/80 dark:border-gray-600/70 text-n-ink',
+            'hover:bg-n-hover hover:border-gray-400 dark:hover:border-gray-500',
             compact ? 'h-8 px-2 sm:px-2.5' : 'h-9 px-2 sm:px-3',
           )}
         >
@@ -775,7 +775,7 @@ export function HeaderControls({
           aria-label={copying ? t('classroom.copying') : t('classroom.copyToMyCourses')}
         >
           {copying ? (
-            <Loader2 className="size-4 animate-spin text-violet-500 shrink-0" aria-hidden="true" />
+            <Loader2 className="size-4 animate-spin text-gray-500 shrink-0" aria-hidden="true" />
           ) : (
             <Copy className="size-4 text-gray-500 dark:text-gray-400 shrink-0" aria-hidden="true" />
           )}
@@ -793,11 +793,11 @@ export function HeaderControls({
             'bg-white/60 dark:bg-gray-800/60 backdrop-blur-md',
             compact ? 'h-8 px-2.5' : 'h-9 px-3',
             editChecked
-              ? 'border-violet-500/60 dark:border-violet-400/60'
+              ? 'border-gray-400 dark:border-gray-500'
               : 'border-gray-100/50 dark:border-gray-700/50',
             editDisabled
               ? 'opacity-60 cursor-not-allowed'
-              : 'cursor-pointer hover:border-violet-400/60 dark:hover:border-violet-500/50',
+              : 'cursor-pointer hover:border-gray-400/60 dark:hover:border-gray-500/50',
           )}
           // When disabled (e.g. the course-complete placeholder), explain why
           // on hover and point the user to a real scene instead of a bare
@@ -812,9 +812,9 @@ export function HeaderControls({
         >
           <span
             className={cn(
-              'text-[11px] font-bold uppercase tracking-[0.14em] tabular-nums select-none transition-colors duration-200',
+              'text-[13px] font-bold uppercase tracking-[0.14em] tabular-nums select-none transition-colors duration-200',
               editChecked
-                ? 'text-violet-600 dark:text-violet-300'
+                ? 'text-n-ink'
                 : 'text-gray-500 dark:text-gray-400',
             )}
           >
@@ -825,7 +825,7 @@ export function HeaderControls({
             onCheckedChange={onToggleEditMode}
             disabled={editDisabled}
             aria-label={editChecked ? t('stage.doneEditing') : t('stage.editCourse')}
-            className="data-[state=checked]:bg-violet-600 dark:data-[state=checked]:bg-violet-500"
+            className="data-[state=checked]:bg-primary"
           />
         </label>
       )}

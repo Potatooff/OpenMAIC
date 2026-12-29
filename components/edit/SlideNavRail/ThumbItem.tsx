@@ -137,7 +137,7 @@ function ThumbItemComponent({
           <div className="flex min-w-0 items-center gap-2">
             <span
               className={cn(
-                'flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-black leading-none tabular-nums',
+                'flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[12px] font-black leading-none tabular-nums',
                 active
                   ? 'bg-violet-600 text-white shadow-sm shadow-violet-500/30 dark:bg-violet-500'
                   : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400',
@@ -166,9 +166,9 @@ function ThumbItemComponent({
                 onPointerDown={(e) => e.stopPropagation()}
                 aria-label={t('edit.nav.rename')}
                 className={cn(
-                  'min-w-0 flex-1 truncate rounded-sm bg-white px-1 py-0 text-xs font-bold outline-none',
-                  'ring-1 ring-violet-400 focus:ring-violet-500',
-                  'text-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-violet-500',
+                  'min-w-0 flex-1 truncate rounded-sm bg-white px-1 py-0 text-[13px] font-bold outline-none',
+                  'ring-1 ring-ring focus-visible:ring-2 focus-visible:ring-ring/50',
+                  'text-zinc-800 dark:bg-zinc-900 dark:text-zinc-100',
                 )}
               />
             ) : (
@@ -179,7 +179,7 @@ function ThumbItemComponent({
                   startRename();
                 }}
                 className={cn(
-                  'truncate text-xs font-bold transition-colors',
+                  'truncate text-[13px] font-bold transition-colors',
                   active
                     ? 'text-violet-700 dark:text-violet-300'
                     : 'text-zinc-600 group-hover/thumb:text-zinc-900 dark:text-zinc-300 dark:group-hover/thumb:text-zinc-100',

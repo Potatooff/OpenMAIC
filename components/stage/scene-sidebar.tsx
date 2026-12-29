@@ -106,14 +106,14 @@ export function SceneSidebar({
                 isActive ? 'bg-n-sel text-n-ink' : 'text-n-ink hover:bg-n-hover',
               )}
             >
-              <span className="w-4 shrink-0 text-xs text-n-ink-2 tabular-nums">{index + 1}</span>
+              <span className="w-4 shrink-0 text-[13px] text-n-ink-2 tabular-nums">{index + 1}</span>
               <span
                 data-testid="scene-title"
                 className={cn('min-w-0 flex-1 truncate', isActive && 'font-medium')}
               >
                 {scene.title}
               </span>
-              <span className="shrink-0 text-xs text-n-ink-2">{sceneTypeLabel(scene.type)}</span>
+              <span className="shrink-0 text-[13px] text-n-ink-2">{sceneTypeLabel(scene.type)}</span>
             </button>
           );
         })}
@@ -146,20 +146,20 @@ export function SceneSidebar({
                 )}
               >
                 <div className="flex items-center gap-2">
-                  <span className="w-4 shrink-0 text-xs text-n-ink-2 tabular-nums">
+                  <span className="w-4 shrink-0 text-[13px] text-n-ink-2 tabular-nums">
                     {scenes.length + 1}
                   </span>
                   <span className={cn('min-w-0 flex-1 truncate', !isFailed && 'text-n-ink-2')}>
                     {outline.title}
                   </span>
                   {!isFailed ? (
-                    <span className="shrink-0 text-xs text-n-blue">
+                    <span className="shrink-0 text-[13px] text-n-blue">
                       {isPaused ? t('stage.paused') : t('stage.generating')}
                     </span>
                   ) : null}
                 </div>
                 {isFailed ? (
-                  <div className="flex items-center gap-1 pl-6 text-xs text-n-red">
+                  <div className="flex items-center gap-1 pl-6 text-[13px] text-n-red">
                     {onRetryOutline && !generationInterrupted ? (
                       <button
                         onClick={(e) => {
