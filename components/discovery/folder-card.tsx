@@ -249,7 +249,7 @@ export function FolderCard({
                   <Folder size={16} />
                   <span className="flex flex-col">
                     <span>{t('classroom.deleteFolderOnly')}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-[13px] text-muted-foreground">
                       {t('classroom.deleteFolderUngroupDesc')}
                     </span>
                   </span>
@@ -397,7 +397,7 @@ export function FolderCard({
                       <Folder className="size-3.5 shrink-0 mt-0.5" />
                       <span className="flex flex-col">
                         <span>{t('classroom.deleteFolderOnly')}</span>
-                        <span className="text-[11px] text-muted-foreground">
+                        <span className="text-[13px] text-muted-foreground">
                           {t('classroom.deleteFolderUngroupDesc')}
                         </span>
                       </span>
@@ -442,7 +442,7 @@ export function FolderCard({
               {courseCount > 0 && (
                 <div className="flex items-center gap-1.5 text-amber-300">
                   <AlertTriangle className="size-3.5" />
-                  <span className="text-[11px] font-medium">
+                  <span className="text-[13px] font-medium">
                     {t('classroom.deleteFolderConfirmRemove')}
                   </span>
                 </div>
@@ -454,13 +454,13 @@ export function FolderCard({
               </span>
               <div className="flex gap-2">
                 <button
-                  className="px-3.5 py-1 rounded-lg text-[12px] font-medium bg-white/15 text-white/80 hover:bg-white/25 backdrop-blur-sm transition-colors"
+                  className="px-3.5 py-1 rounded-lg text-[13px] font-medium bg-white/15 text-white/80 hover:bg-white/25 backdrop-blur-sm transition-colors"
                   onClick={() => setConfirmingDelete(false)}
                 >
                   {t('common.cancel')}
                 </button>
                 <button
-                  className="px-3.5 py-1 rounded-lg text-[12px] font-medium bg-red-500/90 text-white hover:bg-red-500 transition-colors"
+                  className="px-3.5 py-1 rounded-lg text-[13px] font-medium bg-red-500/90 text-white hover:bg-red-500 transition-colors"
                   onClick={() => {
                     // Close the overlay before the async delete: on success the
                     // card unmounts; on failure the user sees the error toast
@@ -479,7 +479,7 @@ export function FolderCard({
       </div>
 
       <div className="mt-2.5 px-1 flex items-center gap-2">
-        <span className="shrink-0 inline-flex items-center rounded-full bg-violet-100 dark:bg-violet-900/30 px-2 py-0.5 text-[11px] font-medium text-violet-600 dark:text-violet-400">
+        <span className="shrink-0 inline-flex items-center rounded-full bg-violet-100 dark:bg-violet-900/30 px-2 py-0.5 text-[13px] font-medium text-violet-600 dark:text-violet-400">
           {t('classroom.folderBadge')}
         </span>
         {editing ? (
@@ -498,9 +498,9 @@ export function FolderCard({
               onBlur={commit}
               disabled={submitting}
               maxLength={80}
-              className="w-full bg-transparent border-b border-violet-400/60 text-[15px] font-medium text-foreground/90 outline-none disabled:opacity-50"
+              className="w-full bg-transparent border-b border-n-ink text-[15px] font-medium text-foreground/90 outline-none disabled:opacity-50"
             />
-            {error && <p className="mt-1 text-[11px] text-destructive">{error}</p>}
+            {error && <p className="mt-1 text-[13px] text-destructive">{error}</p>}
           </div>
         ) : (
           <p className="font-medium text-[15px] truncate text-foreground/90 min-w-0">
@@ -568,7 +568,7 @@ export function FolderTileCover({
       )}
 
       {/* Course count badge — always visible (bottom-right). */}
-      <span className="absolute bottom-2 right-2 z-10 inline-flex items-center rounded-full bg-black/40 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+      <span className="absolute bottom-2 right-2 z-10 inline-flex items-center rounded-full bg-black/40 px-2 py-0.5 text-[13px] font-medium text-white backdrop-blur-sm">
         {courseCount} {t('classroom.folderCourseCountUnit')}
       </span>
     </>

@@ -120,9 +120,9 @@ export function NewFolderDialog({
             }}
             placeholder={t('classroom.folderNamePlaceholder')}
             maxLength={80}
-            className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-[14px] outline-none focus:ring-2 focus:ring-violet-400/40 focus:border-violet-400"
+            className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-[14px] outline-none focus:ring-2 focus:ring-ring/40 focus:border-ring"
           />
-          <div className="mt-1.5 text-[11px]">
+          <div className="mt-1.5 text-[13px]">
             <span className={error ? 'text-destructive' : 'text-muted-foreground/70'}>
               {error ?? t('classroom.folderNameHint')}
             </span>
