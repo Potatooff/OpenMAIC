@@ -384,9 +384,9 @@
   --ws-accent-thread: rgba(124, 58, 237, 0.32);
   --ws-accent-wash: rgba(124, 58, 237, 0.08);
   --ws-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ws-ink: #0f172a;
-  --ws-ink-mute: #64748b;
-  --ws-ink-soft: #334155;
+  --ws-ink: #191919;
+  --ws-ink-mute: #787774;
+  --ws-ink-soft: #2f2d29;
   --ws-line: rgba(15, 23, 42, 0.11);
   --ws-line-soft: rgba(15, 23, 42, 0.065);
   --ws-raised: #ffffff;
@@ -409,7 +409,7 @@
   --ws-ink-soft: #a5a29a;
   --ws-line: rgba(255, 255, 255, 0.12);
   --ws-line-soft: rgba(255, 255, 255, 0.07);
-  --ws-raised: #1e293b;
+  --ws-raised: #252421;
   --ws-surface: rgba(15, 23, 42, 0.78);
   --ws-tint: rgba(255, 255, 255, 0.06);
 }
