@@ -43,7 +43,7 @@ export const Suggestion = ({
       type="button"
       onClick={handleClick}
       className={cn(
-        'flex h-8 max-w-full items-center gap-2 rounded-md px-2 text-left text-sm text-n-ink-2 transition-colors hover:bg-n-hover hover:text-n-ink',
+        'flex h-9 max-w-full items-center gap-2 rounded-md px-2 text-left text-sm text-n-ink-2 transition-colors hover:bg-n-hover hover:text-n-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
         className,
       )}
       {...props}
