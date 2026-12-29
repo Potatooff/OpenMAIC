@@ -31,7 +31,6 @@ vi.mock('@/lib/hooks/use-theme', () => ({
 vi.mock('@/lib/brand/brand-context', () => ({
   useBrand: () => ({ markSrc: '/mark.svg', logoSrc: '/logo.svg' }),
 }));
-vi.mock('@/components/settings', () => ({ SettingsDialog: () => null }));
 vi.mock('@/lib/workbench/session-client', () => ({
   workbenchSessions: { deleteSession: vi.fn(async () => {}) },
 }));

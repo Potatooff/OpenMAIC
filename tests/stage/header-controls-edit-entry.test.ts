@@ -13,7 +13,6 @@ vi.mock('@/lib/export/export-course', () => ({
   resumeExports: vi.fn(),
 }));
 vi.mock('@/components/language-switcher', () => ({ LanguageSwitcher: () => null }));
-vi.mock('@/components/settings', () => ({ SettingsDialog: () => null }));
 vi.mock('@/components/stage/video-export-dialog', () => ({ VideoExportDialog: () => null }));
 
 import { HeaderControls } from '@/components/stage/header-controls';

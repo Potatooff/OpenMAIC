@@ -21,3 +21,17 @@ export type SettingsSection =
 
 /** The settings sections where users manage their model providers. */
 export type ProviderSettingsSection = 'model-services';
+
+/**
+ * The full-page Settings sections (the `/settings?section=` values).
+ * Legacy `SettingsSection` values map onto these in
+ * `components/settings-page/sections.ts`.
+ */
+export type SettingsPageSection =
+  | 'models'
+  | 'voice'
+  | 'documents'
+  | 'web-research'
+  | 'skills'
+  | 'sandbox'
+  | 'appearance';

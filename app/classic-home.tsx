@@ -56,7 +56,7 @@ import { Button } from '@/components/ui/button';
 import { InputGroup, InputGroupInput, InputGroupButton } from '@/components/ui/input-group';
 import { Textarea as UITextarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import { SettingsDialog } from '@/components/settings';
+import { legacySectionToPage, settingsPageHref } from '@/components/settings-page/sections';
 import { GenerationToolbar } from '@/components/generation/generation-toolbar';
 import { AgentBar } from '@/components/agent/agent-bar';
 import { useTheme } from '@/lib/hooks/use-theme';
@@ -210,10 +210,6 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
         .slice(0, 3),
     [t],
   );
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settingsSection, setSettingsSection] = useState<
-    import('@/lib/types/settings').SettingsSection | undefined
-  >(undefined);
 
   // Generation needs the course slots it resolves (outline, content, actions)
   // to name a model, whether or not the llm root does (the server's view;
@@ -707,8 +703,8 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
         settingsHidden
           ? undefined
           : (section) => {
-              setSettingsSection(section);
-              setSettingsOpen(true);
+              const resolved = legacySectionToPage(section);
+              router.push(settingsPageHref(resolved.section, resolved.advanced));
             }
       }
     />
@@ -819,7 +815,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
             <div className="home-desktop-settings relative">
               <button
                 aria-label={t('settings.title')}
-                onClick={() => setSettingsOpen(true)}
+                onClick={() => router.push('/settings?section=models')}
                 className="p-1.5 rounded-md text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors"
               >
                 <Settings className="w-4 h-4" />
@@ -831,14 +827,6 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
       {slots?.corner && !mobile ? (
         <div className="fixed top-4 left-4 z-50">{slots.corner}</div>
       ) : null}
-      <SettingsDialog
-        open={settingsOpen}
-        onOpenChange={(open) => {
-          setSettingsOpen(open);
-          if (!open) setSettingsSection(undefined);
-        }}
-        initialSection={settingsSection}
-      />
 
       {/* ═══ Hero section: title + input (centered, wider) ═══ */}
       <div
@@ -1613,7 +1601,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
                         className="flex h-11 items-center gap-2 text-sm"
                         onClick={() => {
                           setMobileOptionsOpen(false);
-                          setSettingsOpen(true);
+                          router.push('/settings?section=models');
                         }}
                       >
                         <Settings size={18} />

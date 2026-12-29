@@ -38,7 +38,6 @@ import { isVideoExportReady } from '@/lib/video-export-app/export-ready';
 import { CircularProgress } from '@/components/ui/circular-progress';
 import { VideoExportDialog } from './video-export-dialog';
 import { LanguageSwitcher } from '../language-switcher';
-import { SettingsDialog } from '../settings';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -174,7 +173,6 @@ export function HeaderControls({
   const router = useSafeRouter();
   const { courseActions } = useWorkbenchShellExtensions();
   const settingsHidden = useIsHidden('settings');
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [videoDialogOpen, setVideoDialogOpen] = useState(false);
   const [copying, setCopying] = useState(false);
 
@@ -639,7 +637,11 @@ export function HeaderControls({
           {/* Settings */}
           {!settingsHidden ? (
             <button
-              onClick={() => setSettingsOpen(true)}
+              onClick={() =>
+                router
+                  ? router.push('/settings?section=models')
+                  : (window.location.href = '/settings?section=models')
+              }
               className="p-1.5 rounded-md text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors"
               aria-label={t('settings.title')}
             >
@@ -830,7 +832,6 @@ export function HeaderControls({
 
       {workbenchControls ? null : exportMenu}
 
-      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       {videoOffered && (
         <VideoExportDialog
           open={videoDialogOpen}

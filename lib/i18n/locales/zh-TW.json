@@ -2397,7 +2397,101 @@
     "webFetchApiKey": "API 金鑰",
     "webFetchSharedKeyHint": "此金鑰也用於與同一供應商進行對話。修改或移除金鑰也會影響對話。",
     "autoConfirmRecommended": "自動確認推薦選項",
-    "autoConfirmRecommendedDesc": "Agent 提問並給出推薦選項時，若你一段時間內沒有操作，倒數結束後自動選擇推薦項。任何操作都會停止倒數。"
+    "autoConfirmRecommendedDesc": "Agent 提問並給出推薦選項時，若你一段時間內沒有操作，倒數結束後自動選擇推薦項。任何操作都會停止倒數。",
+    "page": {
+      "nav": {
+        "home": "首頁",
+        "models": "模型",
+        "voice": "聲音",
+        "documents": "文件",
+        "webResearch": "網路研究",
+        "skills": "技能",
+        "sandbox": "沙盒",
+        "appearance": "外觀與語言"
+      },
+      "models": {
+        "subtitle": "選擇撰寫課程的模型與課堂對話的模型。金鑰會加密存放在此伺服器上。",
+        "roles": {
+          "label": "角色",
+          "current": "目前：",
+          "notSet": "未設定",
+          "change": "變更",
+          "sameAsWriter": "與課程撰寫者相同",
+          "childrenHint": "某些部分使用自己的模型 — 請參見進階設定。",
+          "courseWriter": {
+            "title": "課程撰寫者",
+            "desc": "大綱、投影片、測驗與模擬。"
+          },
+          "classroomVoice": {
+            "title": "課堂聲音",
+            "desc": "聊天中的老師與同學。這是聊天，不是語音朗讀 — 朗讀在「聲音」中。"
+          },
+          "quickHelper": {
+            "title": "快速助手",
+            "desc": "將課程主題轉為網路搜尋。"
+          }
+        },
+        "providers": {
+          "title": "服務供應商",
+          "subtitle": "新增伺服器，然後填入金鑰。金鑰會隨輸入自動儲存。",
+          "addServer": "新增伺服器",
+          "modelCount": "{{count}} 個模型",
+          "noModels": "尚未列出模型",
+          "serverAddress": "伺服器位址",
+          "getModelList": "取得模型清單"
+        },
+        "advanced": {
+          "title": "進階",
+          "desc": "課程的每一部分都可個別設定。",
+          "hint": "除非有自己的模型，每個部分都跟隨上層設定。",
+          "showMap": "顯示模型圖",
+          "hideMap": "隱藏模型圖",
+          "configOnly": "只能在 openmaic.yml 中設定。",
+          "groups": {
+            "writing": "課程撰寫",
+            "classroomAgent": "課堂與代理",
+            "researchDocuments": "研究與文件",
+            "voice": "聲音"
+          }
+        }
+      },
+      "status": {
+        "setByServer": "由本伺服器設定",
+        "connected": "已連接",
+        "needsKey": "需要金鑰",
+        "notSetUp": "未設定",
+        "serverOnly": "僅限伺服器",
+        "needsAttention": "需要處理"
+      },
+      "voice": {
+        "subtitle": "語音朗讀與語音輸入。課堂聲音（聊天模型）在「模型」頁面。",
+        "narration": "朗讀",
+        "narrationDesc": "將講課內容讀出來。",
+        "voiceInput": "語音輸入",
+        "voiceInputDesc": "將說出的問題轉為文字。"
+      },
+      "documents": {
+        "subtitle": "上傳的文件在建立課程前如何被讀取。",
+        "chaptersTitle": "章節辨識",
+        "chaptersNote": "章節辨識跟隨課程撰寫者，除非在進階設定中單獨指定模型。",
+        "chaptersCurrent": "目前：{{value}}。"
+      },
+      "webResearch": {
+        "subtitle": "生成課程時的網路搜尋，以及讀取工作階段核准的網頁。",
+        "search": "網路搜尋",
+        "fetch": "網頁讀取",
+        "sharedAccount": "一個帳號同時用於兩項 — {{name}}。"
+      },
+      "appearance": {
+        "subtitle": "OpenMAIC 對你的外觀與語言。",
+        "dataTitle": "資料",
+        "dataDesc": "用量與此瀏覽器儲存的資料。"
+      },
+      "addServer": {
+        "desc": "聊天僅支援 OpenAI 相容介面。選擇一個起始位址，或輸入你自己的。",
+        "presetUrls": "預設位址"
+      }
+    }
   },
   "workspace": {
     "knowledgeBase": {

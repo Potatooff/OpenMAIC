@@ -366,11 +366,13 @@ describe('the settings surface mounts the section', () => {
   });
 
   it('renders SkillSettings when the skills section is active', () => {
-    const dialog = read('components/settings/index.tsx');
-    expect(dialog).toContain("import { SkillSettings } from './skill-settings'");
-    expect(dialog).toContain("{activeSection === 'skills' && <SkillSettings />}");
-    // The nav lists the sections as data.
-    expect(dialog).toContain("{ id: 'skills', icon: Sparkles, label: 'settings.skills.nav' }");
-    expect(dialog).toContain("t('settings.skills.title')");
+    const shell = read('components/settings-page/settings-shell.tsx');
+    expect(shell).toContain("import { SkillSettings } from '@/components/settings/skill-settings'");
+    expect(shell).toContain("{section === 'skills' && <SkillSettings />}");
+    // The nav lists the sections as data, and Skills is gated on the runtime probe.
+    expect(shell).toContain(
+      "{ id: 'skills', icon: Sparkles, labelKey: 'settings.page.nav.skills' }",
+    );
+    expect(shell).toContain("skills: 'settings.skills.title'");
   });
 });

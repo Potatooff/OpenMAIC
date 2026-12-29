@@ -2397,7 +2397,101 @@
     "webFetchApiKey": "Ключ API",
     "webFetchSharedKeyHint": "Этот ключ также используется для чата с этим провайдером. Его изменение или удаление влияет на чат.",
     "autoConfirmRecommended": "Автоматически подтверждать рекомендуемые ответы",
-    "autoConfirmRecommendedDesc": "Если агент задаёт вопрос с рекомендуемым вариантом и вы не отвечаете, он выбирается после короткого отсчёта. Любое действие останавливает отсчёт."
+    "autoConfirmRecommendedDesc": "Если агент задаёт вопрос с рекомендуемым вариантом и вы не отвечаете, он выбирается после короткого отсчёта. Любое действие останавливает отсчёт.",
+    "page": {
+      "nav": {
+        "home": "Home",
+        "models": "Models",
+        "voice": "Voice",
+        "documents": "Documents",
+        "webResearch": "Web research",
+        "skills": "Skills",
+        "sandbox": "Sandbox",
+        "appearance": "Appearance and language"
+      },
+      "models": {
+        "subtitle": "Pick which model writes your courses and which one talks in class. Keys stay encrypted on this server.",
+        "roles": {
+          "label": "Roles",
+          "current": "Current:",
+          "notSet": "Not set",
+          "change": "Change",
+          "sameAsWriter": "Same as course writer",
+          "childrenHint": "Some parts use their own model — see Advanced.",
+          "courseWriter": {
+            "title": "Course writer",
+            "desc": "Outlines, slides, quizzes and simulations."
+          },
+          "classroomVoice": {
+            "title": "Classroom voice",
+            "desc": "Teacher and classmates in chat. This is chat, not spoken narration — narration is in Voice."
+          },
+          "quickHelper": {
+            "title": "Quick helper",
+            "desc": "Turns course topics into web searches."
+          }
+        },
+        "providers": {
+          "title": "Providers",
+          "subtitle": "Add a server, then add its API key. Keys save as you type.",
+          "addServer": "Add a server",
+          "modelCount": "{{count}} models",
+          "noModels": "No models listed yet",
+          "serverAddress": "Server address",
+          "getModelList": "Get model list"
+        },
+        "advanced": {
+          "title": "Advanced",
+          "desc": "Every part of the course, individually.",
+          "hint": "Each part follows the one above it unless it has its own model.",
+          "showMap": "Show model map",
+          "hideMap": "Hide model map",
+          "configOnly": "Only set in openmaic.yml.",
+          "groups": {
+            "writing": "Course writing",
+            "classroomAgent": "Classroom and agent",
+            "researchDocuments": "Research and documents",
+            "voice": "Voice"
+          }
+        }
+      },
+      "status": {
+        "setByServer": "Set by this server",
+        "connected": "Connected",
+        "needsKey": "Needs a key",
+        "notSetUp": "Not set up",
+        "serverOnly": "Server only",
+        "needsAttention": "Needs attention"
+      },
+      "voice": {
+        "subtitle": "Spoken narration and voice input. Classroom voice — the chat model — is on the Models page.",
+        "narration": "Narration",
+        "narrationDesc": "Reads the lectures aloud.",
+        "voiceInput": "Voice input",
+        "voiceInputDesc": "Turns spoken questions into text."
+      },
+      "documents": {
+        "subtitle": "How uploaded documents are read before a course is built.",
+        "chaptersTitle": "Chapter recognition",
+        "chaptersNote": "Chapter recognition follows the Course writer unless Advanced gives it its own model.",
+        "chaptersCurrent": "Now: {{value}}."
+      },
+      "webResearch": {
+        "subtitle": "Web search while generating a course, and reading web pages approved in a session.",
+        "search": "Web search",
+        "fetch": "Web fetch",
+        "sharedAccount": "One account for both — {{name}}."
+      },
+      "appearance": {
+        "subtitle": "How OpenMAIC looks and reads for you.",
+        "dataTitle": "Data",
+        "dataDesc": "Usage and this browser’s stored data."
+      },
+      "addServer": {
+        "desc": "Chat is OpenAI-compatible only. Pick a starting address, or type your own.",
+        "presetUrls": "Preset addresses"
+      }
+    }
   },
   "workspace": {
     "knowledgeBase": {

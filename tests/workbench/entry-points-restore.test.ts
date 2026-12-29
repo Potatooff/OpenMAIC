@@ -208,13 +208,11 @@ describe('entry point 3 — the settings entry in the rail’s account menu', ()
     );
   });
 
-  it('opens the model/provider dialog, mounted by the shell for the rail and the search', () => {
+  it('opens the full-page settings for the rail and the search', () => {
     const shell = read('components/workbench/workspace/WorkspaceShell.tsx');
-    expect(shell).toContain("import { SettingsDialog } from '@/components/settings'");
-    expect(shell).toContain(
-      '<SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />',
-    );
-    expect(shell).toContain('onOpenSettings={() => setSettingsOpen(true)}');
+    expect(shell).not.toContain('SettingsDialog');
+    expect(shell).toContain("router.push('/settings?section=models')");
+    expect(shell).toContain("onOpenSettings={() => router.push('/settings?section=models')}");
   });
 
   it('sits with the language and theme controls in the menu', () => {
