@@ -684,30 +684,45 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
     input.style.height = `${Math.min(144, Math.max(48, input.scrollHeight))}px`;
   }, [mobile, form.requirement]);
 
+  const settingsOpenHandler = settingsHidden
+    ? undefined
+    : (
+        section: Parameters<
+          NonNullable<React.ComponentProps<typeof GenerationToolbar>['onSettingsOpen']>
+        >[0],
+      ) => {
+        const resolved = legacySectionToPage(section);
+        router.push(settingsPageHref(resolved.section, resolved.advanced));
+      };
+  const materialToolbarProps = {
+    maxDocumentBytes,
+    courseMaterials: courseMaterials.materials,
+    onCourseMaterialsAdd: (files: File[]) => void addCourseMaterials(files),
+    onCourseMaterialRemove: removeCourseMaterial,
+    onCourseMaterialRetry: (id: string) => {
+      if (!preparingGenerate) courseMaterials.retry(id);
+    },
+    onPdfError: setMaterialNotice,
+    materialNotice,
+    onMaterialClose: clearMaterialNotice,
+    materialsLocked: preparingGenerate,
+    onSettingsOpen: settingsOpenHandler,
+  };
+  // The full toolbar: the phone options sheet (model picker + materials).
   const generationToolbar = (
     <GenerationToolbar
-      maxDocumentBytes={maxDocumentBytes}
+      {...materialToolbarProps}
       materialView={mobile ? (mobileMaterialsOpen ? 'panel' : 'entry') : 'popover'}
       onMaterialOpen={mobile ? openMobileMaterials : undefined}
-      courseMaterials={courseMaterials.materials}
-      onCourseMaterialsAdd={(files) => void addCourseMaterials(files)}
-      onCourseMaterialRemove={removeCourseMaterial}
-      onCourseMaterialRetry={(id) => {
-        if (!preparingGenerate) courseMaterials.retry(id);
-      }}
-      onPdfError={setMaterialNotice}
-      materialNotice={materialNotice}
-      onMaterialClose={clearMaterialNotice}
-      materialsLocked={preparingGenerate}
-      onSettingsOpen={
-        settingsHidden
-          ? undefined
-          : (section) => {
-              const resolved = legacySectionToPage(section);
-              router.push(settingsPageHref(resolved.section, resolved.advanced));
-            }
-      }
     />
+  );
+  // Desktop top bar: the model picker alone (the set-up CTA when no model).
+  const topBarModelToolbar = (
+    <GenerationToolbar {...materialToolbarProps} variant="model" materialView="popover" />
+  );
+  // Desktop composer: the material attach (paperclip) alone.
+  const composerAttachToolbar = (
+    <GenerationToolbar {...materialToolbarProps} variant="materials" materialView="popover" />
   );
 
   return (
@@ -735,11 +750,161 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
           <Menu size={22} />
         </button>
       )}
-      {/* Shared language, theme and desktop settings controls. */}
-      <div
+      {/* Top bar: brand, course-creation controls (model, interactive mode,
+          voice), Recent controls (search, import, new folder), then the
+          shared language, theme and settings controls. Phones collapse it
+          to language + theme (see home-mobile.css); the creation and Recent
+          controls stay reachable from the options sheet and library drawer. */}
+      <header
         ref={toolbarRef}
-        className="home-top-tools fixed top-3 right-3 z-50 flex items-center gap-0.5 bg-background px-1 py-1 rounded-md"
+        className="home-top-tools home-topbar fixed inset-x-0 top-0 z-50 flex h-12 items-center gap-1 border-b border-n-line bg-background px-3 md:px-4"
       >
+        <div className="home-topbar-brand hidden shrink-0 items-center lg:flex">
+          <BrandMark />
+          {!mobile && slots?.corner}
+        </div>
+        {!mobile && (
+          <div className="home-topbar-creation flex min-w-0 items-center gap-1">
+            {topBarModelToolbar}
+            <div className="home-topbar-divider mx-1 h-4 w-px bg-n-line" />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <InteractiveModeButton
+                  pressed={form.interactiveMode}
+                  label={t('toolbar.interactiveModeLabel')}
+                  onPressedChange={(pressed) => updateForm('interactiveMode', pressed)}
+                />
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-[13px]">
+                {t('toolbar.interactiveModeHint')}
+              </TooltipContent>
+            </Tooltip>
+            <SpeechButton
+              className="home-speech"
+              size="md"
+              onTranscription={(text) => {
+                setForm((prev) => {
+                  const next = prev.requirement + (prev.requirement ? ' ' : '') + text;
+                  return { ...prev, requirement: next };
+                });
+              }}
+            />
+          </div>
+        )}
+        {!mobile && (
+          <div className="home-topbar-recent flex items-center gap-1">
+            <div className="home-topbar-divider mx-1 h-4 w-px bg-n-line" />
+            {/* Search toggle — icon that expands into an input in place */}
+            <AnimatePresence initial={false}>
+              {!searchOpen ? (
+                <motion.button
+                  key="search-icon"
+                  ref={searchButtonRef}
+                  type="button"
+                  aria-label={t('classroom.searchAriaLabel')}
+                  onClick={() => {
+                    setSearchOpen(true);
+                    if (!recentOpen) persistRecentOpen(true);
+                    requestAnimationFrame(() => searchInputRef.current?.focus());
+                  }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.12, ease: 'easeOut' }}
+                  className="flex size-8 items-center justify-center rounded-full text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                >
+                  <Search className="size-4" />
+                </motion.button>
+              ) : (
+                <motion.div
+                  key="search-input"
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 200 }}
+                  exit={{ opacity: 0, width: 0 }}
+                  transition={{ duration: 0.18, ease: [0.25, 0.1, 0.25, 1] }}
+                  className="overflow-hidden"
+                >
+                  <InputGroup
+                    className={cn(
+                      'h-9 text-sm rounded-full bg-muted/40 border-transparent shadow-none',
+                      'transition-colors',
+                      'hover:bg-muted/60',
+                      'has-[[data-slot=input-group-control]:focus-visible]:bg-muted/60',
+                      'has-[[data-slot=input-group-control]:focus-visible]:border-transparent',
+                      'has-[[data-slot=input-group-control]:focus-visible]:ring-2',
+                      'has-[[data-slot=input-group-control]:focus-visible]:ring-ring/40',
+                    )}
+                  >
+                    <InputGroupInput
+                      ref={searchInputRef}
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          e.preventDefault();
+                          if (searchQuery) {
+                            setSearchQuery('');
+                          } else {
+                            setSearchOpen(false);
+                            requestAnimationFrame(() => searchButtonRef.current?.focus());
+                          }
+                        }
+                      }}
+                      onBlur={() => {
+                        if (!searchQuery) {
+                          setSearchOpen(false);
+                        }
+                      }}
+                      placeholder={t('classroom.searchPlaceholder')}
+                      aria-label={t('classroom.searchAriaLabel')}
+                      className="h-9 pl-3 text-sm placeholder:text-muted-foreground/50"
+                    />
+                    {searchQuery && (
+                      <InputGroupButton
+                        size="icon-xs"
+                        aria-label={t('classroom.clearSearch')}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setSearchQuery('');
+                          searchInputRef.current?.focus();
+                        }}
+                      >
+                        <X />
+                      </InputGroupButton>
+                    )}
+                  </InputGroup>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <button
+              data-testid="home-course-import"
+              onClick={triggerFileSelect}
+              disabled={importing}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Upload className="size-3.5" />
+              {t('import.classroom')}
+            </button>
+            {/* New folder — round icon button, matches the import affordance. */}
+            {!currentFolderId && !isSearching && (
+              <button
+                type="button"
+                ref={newFolderButtonRef}
+                data-testid="home-new-folder"
+                onClick={() => {
+                  if (!recentOpen) persistRecentOpen(true);
+                  setNewFolderOpen(true);
+                }}
+                aria-label={t('classroom.newFolderTitle')}
+                title={t('classroom.newFolderTitle')}
+                className="inline-flex size-8 items-center justify-center rounded-full text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                <FolderPlus className="size-4" />
+              </button>
+            )}
+          </div>
+        )}
+        <div className="home-topbar-spacer flex-1" aria-hidden="true" />
         {/* Language Selector */}
         <LanguageSwitcher onOpen={() => setThemeOpen(false)} />
 
@@ -823,10 +988,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
             </div>
           </>
         ) : null}
-      </div>
-      {slots?.corner && !mobile ? (
-        <div className="fixed top-4 left-4 z-50">{slots.corner}</div>
-      ) : null}
+      </header>
 
       {/* ═══ Hero section: title + input (centered, wider) ═══ */}
       <div
@@ -894,10 +1056,12 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
               rows={mobile ? 2 : 4}
             />
 
-            {/* Toolbar row */}
+            {/* Toolbar row: attach + send only. The model picker, interactive
+                mode and voice input live in the top bar (desktop); phones keep
+                them in the options sheet and the mic here. */}
             <div className="home-composer-controls px-3 pb-3 flex items-end gap-2">
               <div className="home-desktop-generation flex-1 min-w-0">
-                {!mobile && generationToolbar}
+                {!mobile && composerAttachToolbar}
               </div>
 
               {mobile && courseMaterials.materials.length > 0 && (
@@ -932,34 +1096,21 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
                   <Plus size={22} />
                 </button>
               )}
-              {/* Interactive mode toggle */}
-              {!mobile && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <InteractiveModeButton
-                      pressed={form.interactiveMode}
-                      label={t('toolbar.interactiveModeLabel')}
-                      onPressedChange={(pressed) => updateForm('interactiveMode', pressed)}
-                    />
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="text-[13px]">
-                    {t('toolbar.interactiveModeHint')}
-                  </TooltipContent>
-                </Tooltip>
+              {/* Keep the recorder mounted when text replaces its idle control.
+                  Phones only: the desktop mic lives in the top bar. */}
+              {mobile && (
+                <SpeechButton
+                  className="home-speech"
+                  size="md"
+                  hiddenWhenIdle={!!form.requirement.trim() || preparingGenerate}
+                  onTranscription={(text) => {
+                    setForm((prev) => {
+                      const next = prev.requirement + (prev.requirement ? ' ' : '') + text;
+                      return { ...prev, requirement: next };
+                    });
+                  }}
+                />
               )}
-
-              {/* Keep the recorder mounted when text replaces its idle control. */}
-              <SpeechButton
-                className="home-speech"
-                size="md"
-                hiddenWhenIdle={mobile && (!!form.requirement.trim() || preparingGenerate)}
-                onTranscription={(text) => {
-                  setForm((prev) => {
-                    const next = prev.requirement + (prev.requirement ? ' ' : '') + text;
-                    return { ...prev, requirement: next };
-                  });
-                }}
-              />
 
               {/* Send button */}
               <button
@@ -1184,116 +1335,6 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
                 <ChevronDown className="size-3.5" />
               </motion.div>
             </button>
-
-            {/* Search toggle — icon that expands into an input in place */}
-            <AnimatePresence initial={false}>
-              {!searchOpen ? (
-                <motion.button
-                  key="search-icon"
-                  ref={searchButtonRef}
-                  type="button"
-                  aria-label={t('classroom.searchAriaLabel')}
-                  onClick={() => {
-                    setSearchOpen(true);
-                    if (!recentOpen) persistRecentOpen(true);
-                    requestAnimationFrame(() => searchInputRef.current?.focus());
-                  }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.12, ease: 'easeOut' }}
-                  className="flex items-center justify-center size-6 rounded-full text-muted-foreground/50 hover:text-foreground/70 hover:bg-muted/50 transition-colors cursor-pointer"
-                >
-                  <Search className="size-3.5" />
-                </motion.button>
-              ) : (
-                <motion.div
-                  key="search-input"
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: 200 }}
-                  exit={{ opacity: 0, width: 0 }}
-                  transition={{ duration: 0.18, ease: [0.25, 0.1, 0.25, 1] }}
-                  className="overflow-hidden"
-                >
-                  <InputGroup
-                    className={cn(
-                      'h-9 text-sm rounded-full bg-muted/40 border-transparent shadow-none',
-                      'transition-colors',
-                      'hover:bg-muted/60',
-                      'has-[[data-slot=input-group-control]:focus-visible]:bg-muted/60',
-                      'has-[[data-slot=input-group-control]:focus-visible]:border-transparent',
-                      'has-[[data-slot=input-group-control]:focus-visible]:ring-2',
-                      'has-[[data-slot=input-group-control]:focus-visible]:ring-ring/40',
-                    )}
-                  >
-                    <InputGroupInput
-                      ref={searchInputRef}
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Escape') {
-                          e.preventDefault();
-                          if (searchQuery) {
-                            setSearchQuery('');
-                          } else {
-                            setSearchOpen(false);
-                            requestAnimationFrame(() => searchButtonRef.current?.focus());
-                          }
-                        }
-                      }}
-                      onBlur={() => {
-                        if (!searchQuery) {
-                          setSearchOpen(false);
-                        }
-                      }}
-                      placeholder={t('classroom.searchPlaceholder')}
-                      aria-label={t('classroom.searchAriaLabel')}
-                      className="h-9 pl-3 text-sm placeholder:text-muted-foreground/50"
-                    />
-                    {searchQuery && (
-                      <InputGroupButton
-                        size="icon-xs"
-                        aria-label={t('classroom.clearSearch')}
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          setSearchQuery('');
-                          searchInputRef.current?.focus();
-                        }}
-                      >
-                        <X />
-                      </InputGroupButton>
-                    )}
-                  </InputGroup>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <button
-              data-testid="home-course-import"
-              onClick={triggerFileSelect}
-              disabled={importing}
-              className="group/import grid grid-cols-[auto_0fr] hover:grid-cols-[auto_1fr] items-center gap-1 rounded-full px-1.5 py-0.5 text-[13px] text-muted-foreground/35 hover:text-muted-foreground/70 hover:bg-muted/50 transition-all duration-200 cursor-pointer"
-            >
-              <Upload className="size-3" />
-              <span className="overflow-hidden opacity-0 group-hover/import:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                {t('import.classroom')}
-              </span>
-            </button>
-            {/* New folder — round icon button, matches the import/upload affordances. */}
-            {!currentFolderId && !isSearching && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (!recentOpen) persistRecentOpen(true);
-                  setNewFolderOpen(true);
-                }}
-                aria-label={t('classroom.newFolderTitle')}
-                title={t('classroom.newFolderTitle')}
-                className="inline-flex items-center justify-center size-7 rounded-full bg-muted/40 text-muted-foreground ring-1 ring-border/50 hover:bg-muted hover:text-foreground hover:ring-border transition-[background-color,color,box-shadow] cursor-pointer"
-              >
-                <FolderPlus className="size-3.5" />
-              </button>
-            )}
           </div>
           <div className="flex-1 h-px bg-border/40 group-hover:bg-border/70 transition-colors" />
         </div>

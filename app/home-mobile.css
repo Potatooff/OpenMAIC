@@ -44,7 +44,10 @@
 .home-page[data-mobile='true'] .home-top-tools {
   top: max(12px, var(--safe-area-top));
   right: auto;
+  left: auto;
   inset-inline-end: max(12px, var(--home-safe-inline-end));
+  width: auto;
+  max-width: calc(100vw - var(--home-safe-inline-start) - var(--home-safe-inline-end));
   height: 44px;
   padding: 0;
   border: 0;
@@ -53,6 +56,16 @@
   background: transparent;
   backdrop-filter: none;
   gap: 0;
+}
+/* Phones keep only language + theme in the top bar; the creation and Recent
+   controls stay in the options sheet and the library drawer (44px targets,
+   no horizontal overflow). */
+.home-page[data-mobile='true'] .home-top-tools .home-topbar-brand,
+.home-page[data-mobile='true'] .home-top-tools .home-topbar-creation,
+.home-page[data-mobile='true'] .home-top-tools .home-topbar-recent,
+.home-page[data-mobile='true'] .home-top-tools .home-topbar-spacer,
+.home-page[data-mobile='true'] .home-top-tools .home-topbar-divider {
+  display: none;
 }
 .home-page[data-mobile='true'] .home-top-tools > div.w-\[1px\],
 .home-page[data-mobile='true'] .home-desktop-settings {

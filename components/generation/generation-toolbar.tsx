@@ -101,6 +101,14 @@ export interface GenerationToolbarProps {
    * when no usable LLM provider exists (#580: the homepage must never dead-end).
    */
   onSettingsOpen?: (section: SettingsSection) => void;
+  /**
+   * Which controls this instance renders. `'full'` (the default) renders the
+   * model picker and the material attach together; `'model'` renders only the
+   * model picker / set-up CTA (the home top bar); `'materials'` renders only
+   * the material attach (the home composer). `'panel'` material views always
+   * render the material body only.
+   */
+  variant?: 'full' | 'model' | 'materials';
 }
 
 // ─── Component ───────────────────────────────────────────────
@@ -117,6 +125,7 @@ export function GenerationToolbar({
   onMaterialClose,
   materialsLocked = false,
   onSettingsOpen,
+  variant = 'full',
 }: GenerationToolbarProps) {
   const { t, locale } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -419,65 +428,67 @@ export function GenerationToolbar({
   return (
     <div className="flex items-center gap-1 flex-wrap">
       {/* ── Course model: pill (picker popover), or Set-up CTA (#580) ── */}
-      {llmEditable ? (
-        // Editable: the picker, with nothing selected while `llm` resolves to
-        // nothing (no default model); picking a model sets the llm slot, which
-        // every slot that follows it (the course stages, the classroom, the
-        // agents) then uses.
-        <ModelPicker
-          note={t('toolbar.defaultModelNote')}
-          groups={llmPickerGroups}
-          value={providerId && modelId ? { providerId, modelId } : null}
-          onSelect={(pid, mid) => void selectModel(pid, mid)}
-          thinkingConfig={slotThinking(llmSlot)}
-          onThinkingChange={
-            llmSlot && assignmentRefs(llmSlot.assignment).model
-              ? (config) => void applyChange(thinkingChange(llmSlot, config))
-              : undefined
-          }
-          placeholder={t('toolbar.pickModel')}
-          ariaLabel={llm ? `${currentProviderName} / ${modelId}` : t('toolbar.pickModel')}
-          className="h-9 w-auto max-w-[260px] gap-1.5 rounded-md px-2 text-sm"
-          t={t}
-        />
-      ) : (
-        view &&
-        !courseGenerationUsable(modelCapabilities(view)) &&
-        onSettingsOpen &&
-        setupSection && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={() => onSettingsOpen(setupSection)}
-                className={cn(pillCls, 'bg-n-yellow-bg text-n-ink hover:bg-n-yellow-bg/80')}
-              >
-                <Bot className="size-4" strokeWidth={1.75} />
-                <span>{t('toolbar.configureProvider')}</span>
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>{t('toolbar.configureProviderHint')}</TooltipContent>
-          </Tooltip>
-        )
-      )}
+      {variant !== 'materials' &&
+        (llmEditable ? (
+          // Editable: the picker, with nothing selected while `llm` resolves to
+          // nothing (no default model); picking a model sets the llm slot, which
+          // every slot that follows it (the course stages, the classroom, the
+          // agents) then uses.
+          <ModelPicker
+            note={t('toolbar.defaultModelNote')}
+            groups={llmPickerGroups}
+            value={providerId && modelId ? { providerId, modelId } : null}
+            onSelect={(pid, mid) => void selectModel(pid, mid)}
+            thinkingConfig={slotThinking(llmSlot)}
+            onThinkingChange={
+              llmSlot && assignmentRefs(llmSlot.assignment).model
+                ? (config) => void applyChange(thinkingChange(llmSlot, config))
+                : undefined
+            }
+            placeholder={t('toolbar.pickModel')}
+            ariaLabel={llm ? `${currentProviderName} / ${modelId}` : t('toolbar.pickModel')}
+            className="h-9 w-auto max-w-[260px] gap-1.5 rounded-md px-2 text-sm"
+            t={t}
+          />
+        ) : (
+          view &&
+          !courseGenerationUsable(modelCapabilities(view)) &&
+          onSettingsOpen &&
+          setupSection && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => onSettingsOpen(setupSection)}
+                  className={cn(pillCls, 'bg-n-yellow-bg text-n-ink hover:bg-n-yellow-bg/80')}
+                >
+                  <Bot className="size-4" strokeWidth={1.75} />
+                  <span>{t('toolbar.configureProvider')}</span>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>{t('toolbar.configureProviderHint')}</TooltipContent>
+            </Tooltip>
+          )
+        ))}
 
-      {materialView === 'entry' ? (
-        materialTrigger
-      ) : (
-        <Popover
-          onOpenChange={(open) => {
-            if (!open) onMaterialClose?.();
-          }}
-        >
-          <PopoverTrigger asChild>{materialTrigger}</PopoverTrigger>
-          <PopoverContent
-            align="start"
-            collisionPadding={12}
-            className="max-w-[calc(100vw-24px)] max-h-[calc(var(--radix-popover-content-available-height)-8px)] w-72 overflow-y-auto p-0"
+      {variant !== 'model' &&
+        (materialView === 'entry' ? (
+          materialTrigger
+        ) : (
+          <Popover
+            onOpenChange={(open) => {
+              if (!open) onMaterialClose?.();
+            }}
           >
-            {materialContent}
-          </PopoverContent>
-        </Popover>
-      )}
+            <PopoverTrigger asChild>{materialTrigger}</PopoverTrigger>
+            <PopoverContent
+              align="start"
+              collisionPadding={12}
+              className="max-w-[calc(100vw-24px)] max-h-[calc(var(--radix-popover-content-available-height)-8px)] w-72 overflow-y-auto p-0"
+            >
+              {materialContent}
+            </PopoverContent>
+          </Popover>
+        ))}
     </div>
   );
 }
@@ -581,9 +592,7 @@ export function CourseMaterialChip({
         <span
           className={cn(
             'size-6 shrink-0 rounded-md flex items-center justify-center',
-            failed
-              ? 'bg-destructive/10 text-destructive'
-              : 'bg-muted text-n-ink-2',
+            failed ? 'bg-destructive/10 text-destructive' : 'bg-muted text-n-ink-2',
           )}
         >
           <MaterialTypeIcon material={material} />
