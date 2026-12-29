@@ -2323,6 +2323,10 @@
           "name": "الوكيل",
           "desc": "ينشئ الدورات ويعدّلها معك. يحتاج إلى نموذج يدعم استدعاء الأدوات."
         },
+        "agentTitle": {
+          "name": "Conversation title",
+          "desc": "Names new conversations."
+        },
         "tts": {
           "name": "التعليق الصوتي",
           "desc": "يقرأ المحاضرات بصوت عالٍ."
@@ -2471,6 +2475,7 @@
         "voiceInputDesc": "Turns spoken questions into text."
       },
       "documents": {
+        "title": "Documents",
         "subtitle": "How uploaded documents are read before a course is built.",
         "chaptersTitle": "Chapter recognition",
         "chaptersNote": "Chapter recognition follows the Course writer unless Advanced gives it its own model.",

@@ -2323,6 +2323,10 @@
           "name": "Агент",
           "desc": "Создаёт и редактирует курсы вместе с вами. Нужна модель с вызовом инструментов."
         },
+        "agentTitle": {
+          "name": "Conversation title",
+          "desc": "Names new conversations."
+        },
         "tts": {
           "name": "Озвучка",
           "desc": "Читает лекции вслух."
@@ -2471,6 +2475,7 @@
         "voiceInputDesc": "Turns spoken questions into text."
       },
       "documents": {
+        "title": "Documents",
         "subtitle": "How uploaded documents are read before a course is built.",
         "chaptersTitle": "Chapter recognition",
         "chaptersNote": "Chapter recognition follows the Course writer unless Advanced gives it its own model.",
