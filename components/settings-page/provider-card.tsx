@@ -266,7 +266,10 @@ export function ProviderAccordionCard({
                 )}
                 {t('settings.testConnection')}
               </Button>
-              {provider && (
+              {/* Model listing is workspace-only on the server (deployment
+                  providers are read-only, their models come from the
+                  server's own config), so only editable entries get it. */}
+              {editable && provider && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -313,9 +316,9 @@ export function ProviderAccordionCard({
             </div>
           )}
           {fetchMessage && (
-            <p role="status" className="rounded-lg bg-n-gray-bg px-3 py-2 text-[13px] text-n-ink">
+            <div role="status" className="rounded-lg bg-n-gray-bg px-3 py-2 text-[13px] text-n-ink">
               {fetchMessage}
-            </p>
+            </div>
           )}
         </div>
       )}

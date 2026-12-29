@@ -216,6 +216,22 @@ describe('provider accordion cards', () => {
     expect(document.body.textContent).toContain('settings.connectionSuccess');
   });
 
+  it('offers Get model list only for editable providers, not server-managed ones', () => {
+    const { apply } = recordingApply(view);
+    mount(
+      createElement(ProviderAccordionCard, {
+        view,
+        apply,
+        entry: { ...workspaceEntry, state: 'deployment' },
+        defaultOpen: true,
+      }),
+    );
+    expect(document.body.textContent).toContain('settings.testConnection');
+    expect(document.body.textContent).not.toContain(
+      'settings.page.models.providers.getModelList',
+    );
+  });
+
   it('shows the server address only when the preset allows a custom endpoint', () => {
     const { apply } = recordingApply(view);
     const noEndpoint: ServiceEntry = {
