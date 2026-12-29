@@ -239,6 +239,18 @@ async function transcribeWithProvider(
     case 'deepseek-asr':
       return await transcribeDeepSeekASR(config, audioBuffer);
 
+    case 'cohere-asr':
+      // Local vLLM server: plain OpenAI-compatible multipart transcription.
+      // Defaults come from the provider entry (model `cohere`, no API key).
+      return await transcribeCustomOpenAICompatibleASR(
+        {
+          ...config,
+          modelId: config.modelId || ASR_PROVIDERS['cohere-asr'].defaultModelId,
+          baseUrl: config.baseUrl || ASR_PROVIDERS['cohere-asr'].defaultBaseUrl,
+        },
+        audioBuffer,
+      );
+
     default:
       if (isCustomASRProvider(config.providerId)) {
         return await transcribeCustomOpenAICompatibleASR(config, audioBuffer);
