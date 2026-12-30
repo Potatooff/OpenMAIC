@@ -36,6 +36,14 @@
     "UPSTREAM_ERROR": "모델 서비스에서 오류를 반환했습니다. 나중에 다시 시도하세요."
   },
   "home": {
+    "brief": {
+      "title": "몇 가지 간단한 질문",
+      "subtitle": "답변에 맞춰 수업을 만듭니다. 원하는 질문은 건너뛰어도 됩니다.",
+      "other": "또는 직접 답 입력",
+      "start": "수업 시작",
+      "skip": "건너뛰고 시작",
+      "answersHeading": "학습자 정보:"
+    },
     "resumeGeneration": "생성 계속",
     "emptyLibraryTitle": "여기서 수업을 시작하세요",
     "emptyLibraryBody": "홈에서 수업을 만들면 여기서 학습을 이어갈 수 있습니다.",

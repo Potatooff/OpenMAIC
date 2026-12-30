@@ -36,6 +36,14 @@
     "UPSTREAM_ERROR": "El servicio del modelo devolvió un error. Inténtalo de nuevo más tarde."
   },
   "home": {
+    "brief": {
+      "title": "Unas preguntas rápidas",
+      "subtitle": "Tus respuestas dan forma al curso. Omite las que quieras.",
+      "other": "O escribe tu propia respuesta",
+      "start": "Empezar el curso",
+      "skip": "Omitir y empezar",
+      "answersHeading": "Sobre quien aprende:"
+    },
     "resumeGeneration": "Continuar generación",
     "emptyLibraryTitle": "Tus clases empiezan aquí",
     "emptyLibraryBody": "Crea un curso en el inicio y vuelve aquí para continuar.",

@@ -36,6 +36,14 @@
     "UPSTREAM_ERROR": "Le service de modèles a renvoyé une erreur. Réessayez plus tard."
   },
   "home": {
+    "brief": {
+      "title": "Quelques questions rapides",
+      "subtitle": "Vos réponses façonnent le cours. Passez celles que vous voulez.",
+      "other": "Ou écrivez votre réponse",
+      "start": "Lancer le cours",
+      "skip": "Passer et lancer",
+      "answersHeading": "À propos de l'apprenant :"
+    },
     "resumeGeneration": "Poursuivre la génération",
     "emptyLibraryTitle": "Vos cours commencent ici",
     "emptyLibraryBody": "Créez un cours sur l’accueil et revenez ici pour le poursuivre.",

@@ -56,6 +56,12 @@ import { Button } from '@/components/ui/button';
 import { InputGroup, InputGroupInput, InputGroupButton } from '@/components/ui/input-group';
 import { Textarea as UITextarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { CourseBrief } from '@/components/home/course-brief';
+import {
+  fetchBriefQuestions,
+  requirementWithAnswers,
+  type BriefQuestion,
+} from '@/lib/course-brief/client';
 import { legacySectionToPage, settingsPageHref } from '@/components/settings-page/sections';
 import { GenerationToolbar } from '@/components/generation/generation-toolbar';
 import { AgentBar } from '@/components/agent/agent-bar';
@@ -250,6 +256,12 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
   // the switch that disables the toolbar's add/remove/Retry affordances, so
   // the run is always started from a set that cannot change under it.
   const [preparingGenerate, setPreparingGenerate] = useState(false);
+  // The questions asked about the current request, once asked: `requirement`
+  // is the text they were asked about, so an edit asks again.
+  const [brief, setBrief] = useState<{
+    requirement: string;
+    questions: BriefQuestion[];
+  } | null>(null);
   const [classrooms, setClassrooms] = useState<StageListItem[]>([]);
   // First-slide thumbnails load lazily, per card near the viewport: the list
   // renders as soon as the course list answers, never behind every course's
@@ -604,6 +616,25 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
 
     setError(null);
 
+    // First a few quick questions whose answers change the course, unless
+    // this request was already asked about (answered or skipped). No
+    // questions, or none that could be written, start the course as asked.
+    if (brief?.requirement !== form.requirement) {
+      setPreparingGenerate(true);
+      const questions = await fetchBriefQuestions(form.requirement);
+      setPreparingGenerate(false);
+      if (questions.length > 0) {
+        setBrief({ requirement: form.requirement, questions });
+        return;
+      }
+    }
+    await startGeneration(form.requirement);
+  };
+
+  const startGeneration = async (requirement: string) => {
+    if (preparingGenerate) return;
+    setError(null);
+
     // The set is frozen while the run starts (`preparingGenerate` makes add,
     // remove and Retry inert), from the ready materials in their order.
     setPreparingGenerate(true);
@@ -617,7 +648,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
         throw new RunStartRefusedError('toolbar.materialUnavailable');
       }
       const run = await startClassicRun({
-        requirement: form.requirement,
+        requirement,
         materialIds,
         interactive: form.vocationalTestMode ? true : form.interactiveMode,
         taskEngine: form.vocationalTestMode,
@@ -1042,6 +1073,20 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
             </div>
           </div>
         </div>
+
+        {brief && brief.requirement === form.requirement && brief.questions.length > 0 ? (
+          <CourseBrief
+            key={brief.requirement}
+            questions={brief.questions}
+            busy={preparingGenerate}
+            onSkip={() => void startGeneration(form.requirement)}
+            onStart={(answers) =>
+              void startGeneration(
+                requirementWithAnswers(form.requirement, answers, t('home.brief.answersHeading')),
+              )
+            }
+          />
+        ) : null}
 
         {!mobile && !form.requirement.trim() && exampleRequests.length > 0 ? (
           <Suggestions className="mt-3 w-full" data-testid="home-examples">

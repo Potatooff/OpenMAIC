@@ -36,6 +36,14 @@
     "UPSTREAM_ERROR": "模型服务返回异常，请稍后重试。"
   },
   "home": {
+    "brief": {
+      "title": "几个简单问题",
+      "subtitle": "你的回答会决定课程的讲法，可以跳过任意问题。",
+      "other": "或输入你自己的回答",
+      "start": "开始课程",
+      "skip": "跳过并开始",
+      "answersHeading": "关于学习者："
+    },
     "resumeGeneration": "继续生成",
     "emptyLibraryTitle": "你的课程，从这里开始",
     "emptyLibraryBody": "在首页创建课程后，可以在这里继续学习。",

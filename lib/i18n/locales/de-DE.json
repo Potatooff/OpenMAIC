@@ -36,6 +36,14 @@
     "UPSTREAM_ERROR": "Der Modelldienst hat einen Fehler zurückgegeben. Versuchen Sie es später erneut."
   },
   "home": {
+    "brief": {
+      "title": "Ein paar kurze Fragen",
+      "subtitle": "Ihre Antworten prägen den Kurs. Überspringen Sie, was Sie möchten.",
+      "other": "Oder eigene Antwort eingeben",
+      "start": "Kurs starten",
+      "skip": "Überspringen und starten",
+      "answersHeading": "Über die lernende Person:"
+    },
     "resumeGeneration": "Generierung fortsetzen",
     "emptyLibraryTitle": "Hier beginnen deine Kurse",
     "emptyLibraryBody": "Erstelle einen Kurs auf der Startseite und lerne hier weiter.",

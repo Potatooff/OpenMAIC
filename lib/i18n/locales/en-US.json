@@ -36,6 +36,14 @@
     "UPSTREAM_ERROR": "The model service returned an error. Try again later."
   },
   "home": {
+    "brief": {
+      "title": "A few quick questions",
+      "subtitle": "Your answers shape the course. Skip any you like.",
+      "other": "Or type your own answer",
+      "start": "Start the course",
+      "skip": "Skip and start",
+      "answersHeading": "About the learner:"
+    },
     "resumeGeneration": "Continue generation",
     "emptyLibraryTitle": "Your classes start here",
     "emptyLibraryBody": "Create a course on the homepage. You can return here to continue learning.",

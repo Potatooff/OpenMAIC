@@ -36,6 +36,14 @@
     "UPSTREAM_ERROR": "模型服務傳回異常，請稍後重試。"
   },
   "home": {
+    "brief": {
+      "title": "幾個簡單問題",
+      "subtitle": "你的回答會決定課程的講法，可以跳過任何問題。",
+      "other": "或輸入你自己的回答",
+      "start": "開始課程",
+      "skip": "跳過並開始",
+      "answersHeading": "關於學習者："
+    },
     "resumeGeneration": "繼續生成",
     "emptyLibraryTitle": "你的課程，從這裡開始",
     "emptyLibraryBody": "在首頁建立課程後，可以在這裡繼續學習。",

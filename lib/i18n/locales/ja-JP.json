@@ -36,6 +36,14 @@
     "UPSTREAM_ERROR": "モデルサービスがエラーを返しました。しばらくしてから再試行してください。"
   },
   "home": {
+    "brief": {
+      "title": "いくつか簡単な質問",
+      "subtitle": "回答に合わせてコースを作ります。どれも飛ばして構いません。",
+      "other": "または自分で回答を入力",
+      "start": "コースを始める",
+      "skip": "スキップして始める",
+      "answersHeading": "学習者について:"
+    },
     "resumeGeneration": "生成を続ける",
     "emptyLibraryTitle": "ここから学びが始まります",
     "emptyLibraryBody": "ホームで授業を作成すると、ここから学習を再開できます。",

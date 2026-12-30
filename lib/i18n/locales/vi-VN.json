@@ -36,6 +36,14 @@
     "UPSTREAM_ERROR": "Dịch vụ mô hình trả về lỗi. Vui lòng thử lại sau."
   },
   "home": {
+    "brief": {
+      "title": "Vài câu hỏi nhanh",
+      "subtitle": "Câu trả lời của bạn định hình khóa học. Bỏ qua câu nào cũng được.",
+      "other": "Hoặc tự nhập câu trả lời",
+      "start": "Bắt đầu khóa học",
+      "skip": "Bỏ qua và bắt đầu",
+      "answersHeading": "Về người học:"
+    },
     "resumeGeneration": "Tiếp tục tạo",
     "emptyLibraryTitle": "Lớp học của bạn bắt đầu ở đây",
     "emptyLibraryBody": "Tạo khóa học ở trang chủ và quay lại đây để học tiếp.",
