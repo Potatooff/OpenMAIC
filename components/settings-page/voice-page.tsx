@@ -32,6 +32,21 @@ const CLOUD_ASR_REGISTRY_IDS = new Set([
   'deepseek-asr',
 ]);
 
+/** Cloud TTS services this deployment does not offer: narration is local
+ * (browser-native, Lemonade, VoxCPM) or declared in openmaic.yml. */
+const CLOUD_TTS_REGISTRY_IDS = new Set([
+  'openai-tts',
+  'azure-tts',
+  'glm-tts',
+  'qwen-tts',
+  'doubao-tts',
+  'elevenlabs-tts',
+  'minimax-tts',
+  'xiaomi-tts',
+  'deepseek-tts',
+  'google-tts',
+]);
+
 function CapabilitySection({
   view,
   apply,
@@ -52,7 +67,9 @@ function CapabilitySection({
   const addable = useMemo(
     () =>
       addableEntries(view, capability).filter(
-        (item) => capability !== 'asr' || !CLOUD_ASR_REGISTRY_IDS.has(item.registryId),
+        (item) =>
+          (capability !== 'asr' || !CLOUD_ASR_REGISTRY_IDS.has(item.registryId)) &&
+          (capability !== 'tts' || !CLOUD_TTS_REGISTRY_IDS.has(item.registryId)),
       ),
     [view, capability],
   );
