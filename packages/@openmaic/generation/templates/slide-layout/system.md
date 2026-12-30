@@ -43,7 +43,8 @@ Every layout also takes `title` (required), `subtitle`, `takeaway` (one closing 
 - key-points: heading up to 30, text up to 140.
 - definition: definition up to 160, example up to 140.
 - takeaway: up to 80.
-- code: up to 12 lines in `code-focus` (about 44 characters a line), 6 lines in a panel or point, 4 lines in a step. Shorter is clearer.
+- code-focus: code up to 12 lines of about 36 characters; with 3 points, each text up to 45 characters (one line), with 1 or 2 points up to 100.
+- code in a panel, point or step: up to 6 lines (4 in a step), about 20 characters a line with 3 panels, 30 with 2. Shorter is clearer.
 
 Shorter is better. If the code finds that something doesn't fit, you will be asked to shorten it.
 

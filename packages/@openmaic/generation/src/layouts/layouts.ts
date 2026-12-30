@@ -229,15 +229,17 @@ class Builder {
     source: string,
     language: string,
     at: { left: number; top: number; width: number },
-    o: { fontSize: number; maxLines: number; name?: string },
+    o: { fontSize: number; maxLines: number; name?: string; lineNumbers?: boolean },
   ): number {
+    // Line numbers help only when a program is long enough to talk about by line.
+    const lineNumbers = o.lineNumbers ?? false;
     const lines = codeLines(source);
     if (lines.length > o.maxLines) {
       this.problems.push(
         `${label} has ${lines.length} lines but has room for ${o.maxLines}: cut it to ${o.maxLines} lines`,
       );
     }
-    const columns = codeColumns(at.width, o.fontSize);
+    const columns = codeColumns(at.width, o.fontSize, lineNumbers);
     const wide = lines.findIndex((l) => l.length > columns);
     if (wide !== -1) {
       this.problems.push(
@@ -247,7 +249,12 @@ class Builder {
     const shown = Math.min(lines.length, o.maxLines);
     const height = codeHeight(shown, o.fontSize);
     this.elements.push(
-      codeElement(source, language, { ...at, height }, { fontSize: o.fontSize, name: o.name }),
+      codeElement(
+        source,
+        language,
+        { ...at, height },
+        { fontSize: o.fontSize, name: o.name, lineNumbers },
+      ),
     );
     return at.top + height;
   }
@@ -557,8 +564,8 @@ function compileCodeFocus(
 ) {
   const [left, right] = columns(2, PAD, CANVAS.width - PAD, 36).map((c, i) =>
     i === 0
-      ? { left: c.left, width: c.width * 1.22 }
-      : { left: c.left + c.width * 0.22, width: c.width * 0.78 },
+      ? { left: c.left, width: c.width * 1.06 }
+      : { left: c.left + c.width * 0.06, width: c.width * 0.94 },
   );
   const lines = codeLines(s.code).length;
   const fontSize = lines <= 8 ? 16 : lines <= 11 ? 15 : 14;
@@ -568,14 +575,15 @@ function compileCodeFocus(
     s.code,
     s.language ?? '',
     { left: left.left, top, width: left.width },
-    { fontSize, maxLines, name: 'code' },
+    { fontSize, maxLines, name: 'code', lineNumbers: lines > 3 },
   );
   const pointsBottom = pointColumn(
     b,
     s.points,
     right,
     top + 4,
-    Math.max(codeBottom, top + Math.min(bottom - top, 110 * s.points.length)),
+    // Points share the body's height, so each has room for a heading and two lines.
+    Math.max(codeBottom, bottom - (s.points.length < 3 ? 60 : 0)),
     'point',
     0,
     s.language,
