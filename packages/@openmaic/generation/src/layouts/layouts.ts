@@ -703,7 +703,9 @@ function compileKeyPoints(
         ),
       );
     }
-    const height = Math.min(maxRowHeight, lowest - y + 12);
+    // Room under the text for a wider font than measured, and cards tall
+    // enough that one row doesn't leave the lower half of the slide empty.
+    const height = Math.min(maxRowHeight, Math.max(lowest - y + 30, rows === 1 ? 200 : 0));
     const cards = cols
       .slice(0, Math.min(perRow, n - row * perRow))
       .map((col, c) =>

@@ -72,7 +72,9 @@ function QuizBlockView({
             {block.language}
           </span>
         ) : null}
-        <code className="block whitespace-pre font-mono">{block.code}</code>
+        <code className="block whitespace-pre font-mono [font-variant-ligatures:none]">
+          {block.code}
+        </code>
       </span>
     );
   }
@@ -95,7 +97,7 @@ function InlineView({ inline }: { inline: QuizInline }): ReactNode {
   if (inline.type === 'break') return <br />;
   if (inline.type === 'code') {
     return (
-      <code className="rounded-[4px] bg-n-gray-bg px-1.5 py-0.5 font-mono text-[0.88em] font-normal text-n-red [overflow-wrap:anywhere]">
+      <code className="rounded-[4px] bg-n-gray-bg px-1.5 py-0.5 font-mono text-[0.88em] [font-variant-ligatures:none] font-normal text-n-red [overflow-wrap:anywhere]">
         {inline.value}
       </code>
     );

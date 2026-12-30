@@ -367,7 +367,16 @@ function CodeLineRow({
           {lineNumber}
         </span>
       )}
-      <span style={{ flex: 1, paddingRight: '16px', whiteSpace: 'pre', tabSize: 4 }}>
+      <span
+        style={{
+          flex: 1,
+          // Without the number gutter the code still keeps off the window's edge.
+          paddingLeft: showLineNumbers ? undefined : '14px',
+          paddingRight: '16px',
+          whiteSpace: 'pre',
+          tabSize: 4,
+        }}
+      >
         {contentNode}
       </span>
     </motion.div>
@@ -614,6 +623,8 @@ export function BaseCodeElement({ elementInfo, animate, selectable }: BaseCodeEl
             fontFamily:
               '"JetBrains Mono", "Fira Code", "SF Mono", "Cascadia Code", ui-monospace, SFMono-Regular, "Liberation Mono", Menlo, Monaco, Consolas, monospace',
             fontSize: `${fontSize}px`,
+            // `>=` stays `>=`: a ligature would show learners a symbol they can't type.
+            fontVariantLigatures: 'none',
           }}
         >
           <div
