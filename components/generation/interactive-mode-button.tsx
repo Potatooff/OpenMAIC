@@ -39,7 +39,7 @@ export const InteractiveModeButton = forwardRef<HTMLButtonElement, InteractiveMo
         className={cn(
           'relative inline-flex h-8 shrink-0 cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-n-ink',
           pressed
-            ? 'bg-n-purple-bg text-n-ink'
+            ? 'bg-n-hover text-n-ink'
             : 'bg-transparent text-n-ink-2 hover:bg-n-hover hover:text-n-ink',
           className,
         )}
