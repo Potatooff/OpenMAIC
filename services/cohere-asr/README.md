@@ -19,19 +19,26 @@ the same endpoints as vLLM but answers `{"text": ...}` only.
 ## The API key
 
 Every request except `GET /health` needs `Authorization: Bearer <key>`.
-You don't have to make one:
+The key works like a password you share between the two machines, and there
+are two ways to get one:
 
-- **First start makes it.** With `ASR_API_KEY` unset, the server makes a key,
-  saves it and prints it in its log (`API key: asr-…`).
-- **Where to find it later:**
+- **Pick it yourself (easiest).** At setup, write a long password of your
+  choice in `.env` (Docker) or the environment (native):
+  `ASR_API_KEY=some-long-phrase-you-pick`. Give Poet the server's address and
+  the same phrase (see "Link it from Poet"). Nothing to copy from logs.
+- **Let the server make one.** With `ASR_API_KEY` unset, the first start makes
+  a key, saves it and prints it in its log (`API key: asr-…`). To find it later:
   - NVIDIA Docker: `docker compose exec cohere-asr cat /keys/api-key`
   - Intel Docker: `docker compose -f docker-compose.xpu.yml exec cohere-asr-xpu cat /keys/api-key`
   - Native: `data/api-key` next to `native-server.py`, or
     `python native-server.py --print-key`
-- **Your own key instead:** set `ASR_API_KEY` in `.env` (Docker) or the
-  environment (native).
 - **No key:** the native server accepts `ASR_API_KEY=off`. Use that only when
   nothing else on your network can reach the port.
+
+The key travels in plain HTTP, so anyone who can watch traffic on your home
+network could read it. That's fine for a home network you trust; put the
+server behind HTTPS (for example a reverse proxy) if it's reachable from
+anywhere else.
 
 The key files (`data/`, `.env`) are git-ignored. Deleting the key file and
 restarting makes a new key; update Poet's config to match.
