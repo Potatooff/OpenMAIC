@@ -1,7 +1,7 @@
 ---
 name: page-clone
 title: "页面克隆"
-description: Building one page that looks like a page the course already has — copy the model page with `duplicate_scene`, then rewrite the copy's words with one `patch_stage` op per content slot. Use when a new page has to inherit an existing page's design, whether the model page came from an imported deck or the course wrote it earlier. Not for revising a page that is already the page you want (that is `pro-editing`), and not for the course-level work of cataloguing layouts and assigning one per outline entry (that is `style-clone`).
+description: "Build one new page in the design of an existing page: duplicate_scene, then one patch_stage op per content slot. Not for revising a page in place (pro-editing) or mapping a whole deck's layouts (style-clone)."
 ---
 
 # Cloning one page's design
@@ -68,7 +68,7 @@ the smallest content leaf. The only question is **which path** carries the chang
 | One line of code             | `set` `/content/canvas/elements/N/lines/1/content`              | One line's text, with every line id kept — language, filename, font size and box survive                                    |
 | A formula                    | `set` `/content/canvas/elements/N/latex`                        | Replaces the source and re-renders the cached KaTeX `html` the renderer actually paints                                     |
 | A chart label or number      | `set` `/content/canvas/elements/N/data/labels/2`                | One entry; keep `labels`, `legends` and `series` dimensionally consistent                                                   |
-| A different image            | `set` `/content/canvas/elements/N/src`                          | Points the element at another source. It never creates a picture — get a real `src` from `generate_image` first, and keep the original rather than invent a URL |
+| A different image            | `set` `/content/canvas/elements/N/src`                          | Points the element at another source. It never creates a picture — get a real `src` from `use_material_media` first, and keep the original rather than invent a URL |
 | Nudge a box                  | `set` `/content/canvas/elements/N/left` (or `top` / `width` / `height`) | One number at a time. On a cloned page this is a repair, not a step                                              |
 | Drop an optional field       | `remove` `/content/canvas/elements/N/fill`                      | Deletes that key. `remove` on a path that is not there fails, and so does removing a required field                         |
 | One content slot too many    | `delete_element` (`elementId`)                                | Removes the element and any animation bound to it                                                                          |

@@ -1,7 +1,7 @@
 ---
 name: stage-design
 title: "课堂设计"
-description: The baseline method for building ONE stage — a single classroom — with this runtime. Covers how the plan is settled in conversation, the order the stage is built in, how the classroom roster is written, when narration has to be re-synthesized, and what must be true before a stage is called done. Load this before generating or rebuilding any stage from scratch, whatever its subject; it is the floor the topic skills build on, not an alternative to them.
+description: "The baseline method for building one classroom: settle the plan, build in order, write the roster, re-synthesize narration audio and check before calling it done. Load before building any stage from scratch; topic skills build on it."
 ---
 
 # Building one stage
@@ -9,8 +9,8 @@ description: The baseline method for building ONE stage — a single classroom �
 A stage is one classroom: one settled plan, one roster, one deck of pages. This
 is how a stage is built here, whatever its subject.
 
-A topic skill (`deep-interactive`, `vocational`, `deep-research`,
-`teacher-style-clone`, …) may shape what the stage contains — its structure, its
+A topic skill (`deep-interactive`, `deep-research`, `lecture-style`,
+`workshop-style`, …) may shape what the stage contains — its structure, its
 page types, how scenes are named — and where one is active its instructions win
 on those questions. The sequence below is not one of those questions: it is the
 same under every topic skill. Read this one first, then the topic skill.

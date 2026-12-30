@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { supportedLocales } from '@/lib/i18n/locales';
 import { workbenchResourceFor } from '@/lib/i18n/workbench';
 import {
-  checkScenesAgainstSkill,
   createNativeSkillReadTool,
   listSkills,
   skillsNamedInText,
@@ -12,10 +11,9 @@ import {
 
 const references = {
   'journal-style': ['genui-page.html', 'slide-kit.md'],
-  'papercraft-genui': ['page-template.html', 'sample-water-cycle.html'],
 };
 
-describe('journal and papercraft skills', () => {
+describe('journal-style skill', () => {
   it.each(Object.entries(references))(
     'can select /%s and read its supporting files',
     async (id, files) => {
@@ -49,19 +47,9 @@ describe('journal and papercraft skills', () => {
     }
   });
 
-  it('keeps the journal theme independent of page mix and requires an interactive book', async () => {
+  it('keeps the journal theme independent of page mix', async () => {
     const skills = await listSkills();
     const theme = skills.find((skill) => skill.id === 'journal-style')!;
-    const book = skills.find((skill) => skill.id === 'papercraft-genui')!;
-    const intro = { type: 'slide', order: 1, title: 'Water cycle' };
-    const journey = {
-      type: 'interactive',
-      order: 2,
-      title: 'Journey of a drop',
-      content: { widgetType: 'simulation' },
-    };
     expect(theme.constraints).toBeNull();
-    expect(checkScenesAgainstSkill([intro], book.constraints)).not.toHaveLength(0);
-    expect(checkScenesAgainstSkill([intro, journey], book.constraints)).toEqual([]);
   });
 });

@@ -6,10 +6,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   buildBuiltinSkillZip,
-  buildOpenClawSkillZip,
   buildUserSkillZip,
+  builtinSkillsDir,
   isSafeSkillId,
-  openClawSkillDir,
   parseUserSkillMarkdown,
   parseUserSkillZip,
 } from '@/lib/server/skill-export';
@@ -58,18 +57,20 @@ function skillMarkdown(body: string): string {
 }
 
 describe('skill export zips', () => {
-  it('packages the shipped OpenMAIC skill verbatim under openmaic/', async () => {
-    const zip = await buildOpenClawSkillZip();
+  it('packages a shipped skill and its references verbatim under its folder', async () => {
+    const zip = await buildBuiltinSkillZip('stage-dsl');
     expect(zip).not.toBeNull();
     const loaded = await JSZip.loadAsync(zip!);
-    const onDisk = walkRelative(openClawSkillDir);
+    const skillDir = join(builtinSkillsDir, 'stage-dsl');
+    const onDisk = walkRelative(skillDir);
     const entries = Object.values(loaded.files)
       .filter((file) => !file.dir)
       .map((file) => file.name);
-    expect(new Set(entries)).toEqual(new Set(onDisk.map((path) => `openmaic/${path}`)));
+    expect(onDisk.some((path) => path.startsWith('references/'))).toBe(true);
+    expect(new Set(entries)).toEqual(new Set(onDisk.map((path) => `stage-dsl/${path}`)));
     for (const path of onDisk) {
-      expect(await loaded.file(`openmaic/${path}`)!.async('string')).toBe(
-        readFileSync(join(openClawSkillDir, path), 'utf8'),
+      expect(await loaded.file(`stage-dsl/${path}`)!.async('string')).toBe(
+        readFileSync(join(skillDir, path), 'utf8'),
       );
     }
   });

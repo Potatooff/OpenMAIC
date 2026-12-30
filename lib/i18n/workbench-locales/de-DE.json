@@ -142,11 +142,9 @@
       "deep-interactive": "Tief interaktiv",
       "deep-research": "Tiefe Recherche",
       "journal-style": "Notizbuchstil",
-      "k12-core-literacy-planning": "Kernkompetenz-Unterrichtsdesign",
       "long-form-sitting": "Langzeit-Unterrichtsplanung",
       "lecture-style": "Meisterklasse-Vortrag",
       "page-clone": "Seite klonen",
-      "papercraft-genui": "GenUI mit Papiermodellen",
       "pptx-import": "PPT-Import",
       "predict-observe-explain": "Forschender Unterricht (Vorhersagen–Beobachten–Erklären)",
       "pro-editing": "Professionelle Bearbeitung",
@@ -154,8 +152,6 @@
       "slide-dsl": "Seiten-Datenmodell",
       "stage-design": "Klassendesign",
       "style-clone": "Deck-Stil klonen",
-      "teacher-style-clone": "Lehrstil",
-      "vocational": "Berufliche Ausbildung",
       "workshop-style": "Interaktiver Workshop"
     }
   },

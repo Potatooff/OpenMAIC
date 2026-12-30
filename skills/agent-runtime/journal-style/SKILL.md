@@ -1,7 +1,7 @@
 ---
 name: journal-style
 title: "Journal Style"
-description: Apply a hand-crafted journal style to editable slides and interactive pages. Use for notebook or grid-paper themes with sticky notes, taped photos, and pixel lettering. Keep the lesson plan and narration intact. For matching an imported deck, use style-clone.
+description: "Notebook or grid-paper look for slides and interactive pages, with sticky notes, taped photos and pixel lettering, keeping the lesson plan and narration. To match an imported deck, use style-clone."
 ---
 
 # Journal Style

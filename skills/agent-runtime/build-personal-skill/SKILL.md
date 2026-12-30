@@ -1,6 +1,6 @@
 ---
 name: build-personal-skill
-description: Evidence-based creation of a reusable personal course-making Skill from the user's own classroom and chat history. Use when the user asks to summarize, analyze, or learn from their past course-making records/history and create a personal, exclusive, or reusable Skill, such as “总结我的做课记录，给我做个专属 Skill” or “从我过去的课程和对话里提炼一个个人技能”.
+description: "Turn the user's own past courses and chats into a reusable personal Skill. Use when they ask to summarize or learn from their course-making history and make a Skill of their own, e.g. 「总结我的做课记录，给我做个专属 Skill」."
 metadata:
   title: "创建专属 Skill"
 ---

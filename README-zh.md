@@ -26,7 +26,6 @@
   <a href="https://jcst.ict.ac.cn/en/article/doi/10.1007/s11390-025-6000-0"><img src="https://img.shields.io/badge/Paper-JCST'26-blue?style=flat-square" alt="Paper"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg?style=flat-square" alt="License: MIT"/></a>
   <a href="https://open.maic.chat/"><img src="https://img.shields.io/badge/Demo-Live-brightgreen?style=flat-square" alt="Live Demo"/></a>
-  <a href="#-agent-工作台集成"><img src="https://img.shields.io/badge/OpenClaw-集成-F4511E?style=flat-square" alt="OpenClaw 集成"/></a>
   <a href="#lemonade-local-ai"><img src="https://img.shields.io/badge/Lemonade-Local_AI-FFD43B?style=flat-square" alt="Lemonade Local AI"/></a>
   <a href="https://github.com/THU-MAIC/OpenMAIC/stargazers"><img src="https://img.shields.io/github/stars/THU-MAIC/OpenMAIC?style=flat-square" alt="Stars"/></a>
   <br/>
@@ -43,7 +42,7 @@
 <p align="center">
   <a href="./README.md">English</a> | <a href="./README-zh.md">简体中文</a>
   <br/>
-  <a href="https://open.maic.chat/">在线体验</a> · <a href="#-快速开始">快速开始</a> · <a href="#lemonade-local-ai">Lemonade</a> · <a href="#funasr-local-asr">FunASR</a> · <a href="#-功能特性">功能特性</a> · <a href="#-使用场景">使用场景</a> · <a href="#-agent-工作台集成">OpenClaw</a>
+  <a href="https://open.maic.chat/">在线体验</a> · <a href="#-快速开始">快速开始</a> · <a href="#lemonade-local-ai">Lemonade</a> · <a href="#funasr-local-asr">FunASR</a> · <a href="#-功能特性">功能特性</a> · <a href="#-使用场景">使用场景</a>
 </p>
 
 
@@ -87,7 +86,7 @@
 
 ## 📖 项目简介
 
-**OpenMAIC**（Open Multi-Agent Interactive Classroom）是一个开源的 AI 互动课堂平台，能够将任何主题或文档转化为丰富的互动学习体验。基于多智能体协作引擎，它可以自动生成演示幻灯片、测验、交互式模拟实验和项目制学习活动——由 AI 教师和 AI 同学进行语音讲解、白板绘图，并与你展开实时讨论。内置 OpenMAIC Skill，可以在 [OpenClaw](https://github.com/openclaw/openclaw) 以及 Codex、DeepSeek、WorkBuddy 等 Agent 工作台中使用，直接在飞书、Slack、Telegram 等聊天应用或 IDE 里生成课堂。
+**OpenMAIC**（Open Multi-Agent Interactive Classroom）是一个开源的 AI 互动课堂平台，能够将任何主题或文档转化为丰富的互动学习体验。基于多智能体协作引擎，它可以自动生成演示幻灯片、测验、交互式模拟实验和项目制学习活动——由 AI 教师和 AI 同学进行语音讲解、白板绘图，并与你展开实时讨论。
 
 https://github.com/user-attachments/assets/f4a2f1be-6615-4330-aea1-b86ccf42045e
 
@@ -98,7 +97,6 @@ https://github.com/user-attachments/assets/f4a2f1be-6615-4330-aea1-b86ccf42045e
 - **丰富的场景类型** — 幻灯片、测验、HTML 交互式模拟、项目制学习（PBL）
 - **白板 & 语音** — 智能体实时绘制图表、书写公式、语音讲解
 - **[灵活导出](packages/docs/content/docs/getting-started.zh-cn.mdx#导出课堂)** — 保留全部场景的 `.pptx`、能离线播放整堂课的单个 `.html` 文件，或用于迁移到其他部署的课堂 ZIP
-- **[Agent 工作台集成](#-agent-工作台集成)** — OpenMAIC Skill 支持 OpenClaw、Codex、DeepSeek、WorkBuddy 等，在飞书、Slack、Telegram 等 20+ 聊天应用或 IDE 里直接生成课堂
 
 ## 🚀 快速开始
 
@@ -687,78 +685,6 @@ AI 老师配合聚光灯和激光笔动作进行语音讲解——如同真实�
 </tr>
 </table>
 
-### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/openclaw.png" height="22" align="top"/> Agent 工作台集成
-
-<table>
-<tr>
-<td valign="top">
-
-OpenMAIC 的技能包（`skills/openmaic/`）采用标准 SKILL.md 格式，可被各类 Agent 工作台加载——除了 OpenClaw，也包括 **Codex**、**DeepSeek**、**WorkBuddy** 等。它是一份引导式 SOP：覆盖在线体验、本地部署、课堂生成和基于 `@openmaic/*` SDK 的二次开发。
-
-其中 [OpenClaw](https://github.com/openclaw/openclaw) 是一个连接你日常使用的消息平台（飞书、Slack、Discord、Telegram、WhatsApp 等）的个人 AI 助手。通过这个集成，你可以**直接在聊天应用中生成和查看互动课堂**，无需碰命令行。
-
-</td>
-<td width="360" valign="top">
-
-<img src="assets/openclaw-feishu-demo.gif" width="340"/>
-
-</td>
-</tr>
-</table>
-
-只需告诉你的 Agent 助手你想学什么——剩下的它来搞定：
-
-- **托管模式** — 在 [open.maic.chat](https://open.maic.chat/) 获取访问码，保存到配置文件，即可直接生成课堂——无需本地部署
-- **本地部署模式** — clone、安装依赖、配置 API Key、启动服务——Skill 逐步引导你完成
-- **跟踪进度** — 自动轮询异步生成任务，完成后把链接发给你
-- **二次开发** — 引导你在 OpenMAIC 基础上做二开：基于 `@openmaic/*` SDK 构建自己的应用（详见 skill 内的 extend 系列文档）
-
-每一步都会先征求你的确认，不会黑盒执行。
-
-<table><tr><td>
-
-**已上架 ClawHub** — 一行命令安装：
-
-```bash
-clawhub install openmaic
-```
-
-或在 Codex、DeepSeek、WorkBuddy 等其他 Agent 工作台中，把仓库中的 `skills/openmaic/` 文件夹（或打包后的 zip）导入对应智能体工作台即可使用：
-
-</td></tr></table>
-
-<details>
-<summary>配置与详情</summary>
-
-| 阶段 | skill 会做什么 |
-|------|------|
-| **Clone** | 检测现有仓库，或在执行 clone / 安装依赖前征求确认 |
-| **启动** | 在 `pnpm dev`、`pnpm build && pnpm start`、Docker 之间选择 |
-| **Provider Key** | 推荐配置路径，引导你自己编辑 `.env.local` |
-| **生成** | 提交异步生成任务，轮询进度直到完成 |
-
-可选配置 `~/.openclaw/openclaw.json`：
-
-```jsonc
-{
-  "skills": {
-    "entries": {
-      "openmaic": {
-        "config": {
-          // 托管模式：粘贴从 open.maic.chat 获取的访问码
-          "accessCode": "sk-xxx",
-          // 本地部署模式：本地仓库路径和地址
-          "repoDir": "/path/to/OpenMAIC",
-          "url": "http://localhost:3000"
-        }
-      }
-    }
-  }
-}
-```
-
-</details>
-
 ### 导出
 
 | 格式 | 说明 |
@@ -883,13 +809,10 @@ OpenMAIC/
 │
 ├── render-service/             # MP4 视频导出渲染服务（Chromium + FFmpeg，独立容器）
 │
-├── skills/                     # 内置运行时技能与外部 Agent 集成技能（详见 skills/README.md）
+├── skills/                     # 内置运行时技能（详见 skills/README.md）
 │   ├── agent-runtime/          #   Agent 工作台内置技能（课程规划、教学风格、编辑、DSL 等）
 │   ├── classroom/              #   课堂即时问答讲解技能
-│   ├── pbl/                    #   PBL v3 教学流程步骤技能
-│   └── openmaic/               #   外部 OpenClaw / ClawHub / IDE 引导式 SOP skill
-│       ├── SKILL.md            #     轻量路由层 + 确认规则
-│       └── references/         #     按需加载的 SOP 分段（生成、部署、二开等）
+│   └── pbl/                    #   PBL v3 教学流程步骤技能
 │
 ├── configs/                    # 共享常量（形状、字体、线条样式）
 └── public/                     # 静态资源（logo、头像）

@@ -1,7 +1,7 @@
 ---
 name: pptx-import
 title: 'PPT 导入'
-description: 会话里有上传的 .pptx，且用户要把这份幻灯片填进一节已建的课（先 create_stage 建课，再 import_pptx 把页面追加进这节课堂，保留原版排版；课堂标题以 create_stage 为准，PPT 不接管）。随后逐页检查（有 render_scene_preview 就渲染看）并修 bad case，理解整课之后才写旁白/spotlight，最后 TTS。仅在用户要求时插入 quiz 或 interactive。不要重新规划整课。
+description: "Put an uploaded .pptx into a classroom: create_stage, then import_pptx keeping the original layout. Check and repair each page, write narration and spotlights once the whole deck is understood, then TTS. Do not re-plan the course."
 ---
 
 # PPT import as appended pages of a stage
@@ -133,17 +133,19 @@ previews. Form a short course reading before touching actions:
   prints)?
 - Which element should be spotlighted while that line is spoken?
 
-Then write each page's playback actions **page by page, in order** (use
-`patch_stage` on `/actions/...` + `generate_tts` for line-level fixes
-afterwards):
+Then write each page's playback actions **page by page, in order**, with
+`patch_stage` on the page's `/actions` (see `stage-dsl/references/actions.md`;
+adding or reordering actions means `set`ting the whole `/actions` array, keeping
+existing `id`s and giving new actions unique ones):
 
-- `insert_speech` / `set_speech`: one or a few teacher lines that teach this
-  page. Do not read the slide aloud verbatim. Speaker notes are a draft to
-  rewrite, not a script to keep if they are outline-speak or leftover PPT
-  comments.
-- `set_spotlight`: bind the line to the element it is about (`elementId`
-  from `read_stage detail:"source"`). Skip spotlight when the page is a title-only cover.
-- `delete` imported speech that does not teach.
+- `speech` actions: one or a few teacher lines that teach this page. Change an
+  existing line with `set` on `/actions/N/text`. Do not read the slide aloud
+  verbatim. Speaker notes are a draft to rewrite, not a script to keep if they
+  are outline-speak or leftover PPT comments.
+- `spotlight` actions: bind the line to the element it is about (`elementId`
+  from `read_stage detail:"source"`), placed just before that speech. Skip
+  spotlight when the page is a title-only cover.
+- `remove` imported speech that does not teach.
 
 Do **not** rebuild a page to get its narration. That replaces the slide.
 

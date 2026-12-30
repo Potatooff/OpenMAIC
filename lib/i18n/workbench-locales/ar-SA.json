@@ -142,11 +142,9 @@
       "deep-interactive": "تفاعل معمّق",
       "deep-research": "بحث معمّق",
       "journal-style": "نمط دفتر يوميات",
-      "k12-core-literacy-planning": "تصميم الكفاءات الأساسية للتعليم العام",
       "long-form-sitting": "تخطيط الدروس الطويلة",
       "lecture-style": "محاضرة احترافية",
       "page-clone": "استنساخ صفحة",
-      "papercraft-genui": "مجسمات ورقية GenUI",
       "pptx-import": "استيراد PPT",
       "predict-observe-explain": "درس استقصائي (التنبؤ–الملاحظة–التفسير)",
       "pro-editing": "تحرير احترافي",
@@ -154,8 +152,6 @@
       "slide-dsl": "بنية بيانات الصفحة",
       "stage-design": "تصميم الدرس",
       "style-clone": "استنساخ نمط العرض",
-      "teacher-style-clone": "أسلوب المعلّم",
-      "vocational": "تدريب مهني",
       "workshop-style": "ورشة تفاعلية"
     }
   },

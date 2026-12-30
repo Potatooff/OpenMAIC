@@ -1,7 +1,7 @@
 ---
 name: long-form-sitting
 title: "长课规划"
-description: Long-form lessons — a request that names a real sitting of 25-240 minutes (「一个小时的课」「九十分钟的讲座」"a two-hour workshop"). Apportions the sitting into modules that carry teaching functions, plans page count from the sitting (~0.45 pages per minute), budgets narration per page, and carries what earlier pages established across the whole deck. Composes with `stage-design` (the build sequence) and `curriculum-planner` (when the sitting splits into a series); not for requests that name no duration — the default short-lesson density applies there.
+description: "Lessons for a stated sitting of 25 to 240 minutes: splits the time into modules, sets the page count (about 0.45 pages per minute) and the narration per page. Not for requests that name no duration."
 ---
 
 # Planning a long sitting

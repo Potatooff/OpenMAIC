@@ -18,7 +18,6 @@ const nextConfig: NextConfig = {
       'skills/pbl/*/SKILL.md',
       // Started as a process of its own, so nothing imports it.
       'lib/document/local-parser/dist/process.mjs',
-      'skills/openmaic/**',
       'skills/agent-runtime/**',
       'skills/classroom/**',
       // Loaded through a runtime-only `import('undici')` (see the LLM
