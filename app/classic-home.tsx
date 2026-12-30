@@ -57,11 +57,7 @@ import { InputGroup, InputGroupInput, InputGroupButton } from '@/components/ui/i
 import { Textarea as UITextarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { CourseBrief, type BriefChoices } from '@/components/home/course-brief';
-import {
-  fetchBrief,
-  requirementWithAnswers,
-  type Brief,
-} from '@/lib/course-brief/client';
+import { fetchBrief, requirementWithAnswers, type Brief } from '@/lib/course-brief/client';
 import { legacySectionToPage, settingsPageHref } from '@/components/settings-page/sections';
 import { GenerationToolbar } from '@/components/generation/generation-toolbar';
 import { AgentBar } from '@/components/agent/agent-bar';
@@ -1084,7 +1080,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
             slideTemplates={brief.slideTemplates}
             hasMaterials={courseMaterials.materials.length > 0}
             busy={preparingGenerate}
-            onSkip={() => void startGeneration(form.requirement)}
+            onSkip={(choices) => void startGeneration(form.requirement, choices)}
             onStart={(answers, choices) =>
               void startGeneration(
                 requirementWithAnswers(form.requirement, answers, t('home.brief.answersHeading')),

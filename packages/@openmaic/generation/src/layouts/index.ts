@@ -15,3 +15,4 @@ export { SLIDE_ICONS, SLIDE_ICON_NAMES, isSlideIconName } from './icons.js';
 export type { SlideIconName } from './icons.js';
 export { checkLayoutSpec, generateLayoutSlide } from './generate.js';
 export type { LayoutSlideOptions } from './generate.js';
+export { applySlideTemplate, contrastRatio, courseSlideTemplate } from './apply-template.js';

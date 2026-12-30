@@ -55,8 +55,12 @@ export interface CourseBriefProps {
   readonly hasMaterials?: boolean;
   /** Starts the course with the answers given (some may be left out) and what was picked. */
   readonly onStart: (answers: BriefAnswer[], choices: BriefChoices) => void;
-  /** Starts the course as asked, without answers. */
-  readonly onSkip: () => void;
+  /**
+   * Starts the course without the answers. The slide look and size still go
+   * with it: they always hold a choice, so skipping never drops one the
+   * learner picked.
+   */
+  readonly onSkip: (choices: BriefChoices) => void;
   readonly busy?: boolean;
 }
 
@@ -312,7 +316,7 @@ export function CourseBrief({
           type="button"
           data-testid="course-brief-skip"
           disabled={busy}
-          onClick={onSkip}
+          onClick={() => onSkip({ slideTemplate: look, courseSize: courseSize() })}
           className="h-8 rounded-full px-3.5 text-[13px] text-n-ink-2 transition-colors hover:bg-n-hover hover:text-n-ink disabled:opacity-50"
         >
           {t('home.brief.skip')}
