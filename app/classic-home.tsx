@@ -761,116 +761,6 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
           <BrandMark />
           {!mobile && slots?.corner}
         </div>
-        {/* Model picking lives in Settings; creation tools (interactive mode,
-            voice, import) live in the composer. The top bar keeps only the
-            library tools: search and new folder. */}
-        {!mobile && (
-          <div className="home-topbar-recent flex items-center gap-2">
-            <div className="home-topbar-divider h-5 w-px bg-n-line" />
-            {/* Library tools in one capsule: search and new folder. */}
-            <div className="flex items-center gap-0.5 rounded-full border border-n-line bg-muted/40 p-1">
-            {/* Search toggle — icon that expands into an input in place */}
-            <AnimatePresence initial={false}>
-              {!searchOpen ? (
-                <motion.button
-                  key="search-icon"
-                  ref={searchButtonRef}
-                  type="button"
-                  aria-label={t('classroom.searchAriaLabel')}
-                  onClick={() => {
-                    setSearchOpen(true);
-                    if (!recentOpen) persistRecentOpen(true);
-                    requestAnimationFrame(() => searchInputRef.current?.focus());
-                  }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.12, ease: 'easeOut' }}
-                  className="flex size-8 items-center justify-center rounded-full text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                >
-                  <Search className="size-4" />
-                </motion.button>
-              ) : (
-                <motion.div
-                  key="search-input"
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: 200 }}
-                  exit={{ opacity: 0, width: 0 }}
-                  transition={{ duration: 0.18, ease: [0.25, 0.1, 0.25, 1] }}
-                  className="overflow-hidden"
-                >
-                  <InputGroup
-                    className={cn(
-                      'h-9 text-sm rounded-full bg-muted/40 border-transparent shadow-none',
-                      'transition-colors',
-                      'hover:bg-muted/60',
-                      'has-[[data-slot=input-group-control]:focus-visible]:bg-muted/60',
-                      'has-[[data-slot=input-group-control]:focus-visible]:border-transparent',
-                      'has-[[data-slot=input-group-control]:focus-visible]:ring-2',
-                      'has-[[data-slot=input-group-control]:focus-visible]:ring-ring/40',
-                    )}
-                  >
-                    <InputGroupInput
-                      ref={searchInputRef}
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Escape') {
-                          e.preventDefault();
-                          if (searchQuery) {
-                            setSearchQuery('');
-                          } else {
-                            setSearchOpen(false);
-                            requestAnimationFrame(() => searchButtonRef.current?.focus());
-                          }
-                        }
-                      }}
-                      onBlur={() => {
-                        if (!searchQuery) {
-                          setSearchOpen(false);
-                        }
-                      }}
-                      placeholder={t('classroom.searchPlaceholder')}
-                      aria-label={t('classroom.searchAriaLabel')}
-                      className="h-9 pl-3 text-sm placeholder:text-muted-foreground/50"
-                    />
-                    {searchQuery && (
-                      <InputGroupButton
-                        size="icon-xs"
-                        aria-label={t('classroom.clearSearch')}
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          setSearchQuery('');
-                          searchInputRef.current?.focus();
-                        }}
-                      >
-                        <X />
-                      </InputGroupButton>
-                    )}
-                  </InputGroup>
-                </motion.div>
-              )}
-            </AnimatePresence>
-            {/* New folder — round icon button. Import lives in the composer. */}
-            {!currentFolderId && !isSearching && (
-              <button
-                type="button"
-                ref={newFolderButtonRef}
-                data-testid="home-new-folder"
-                onClick={() => {
-                  if (!recentOpen) persistRecentOpen(true);
-                  setNewFolderOpen(true);
-                }}
-                aria-label={t('classroom.newFolderTitle')}
-                title={t('classroom.newFolderTitle')}
-                className="inline-flex size-8 items-center justify-center rounded-full text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-              >
-                <FolderPlus className="size-4" />
-              </button>
-            )}
-            </div>
-          </div>
-        )}
         <div className="home-topbar-spacer flex-1" aria-hidden="true" />
         {/* Language Selector */}
         <LanguageSwitcher onOpen={() => setThemeOpen(false)} />
@@ -1351,6 +1241,109 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
             </button>
           </div>
           <div className="flex-1 h-px bg-border/40 group-hover:bg-border/70 transition-colors" />
+          {!mobile && (
+            <div className="flex items-center gap-1">
+              {/* Search toggle — icon that expands into an input in place */}
+              <AnimatePresence initial={false}>
+                {!searchOpen ? (
+                  <motion.button
+                    key="search-icon"
+                    ref={searchButtonRef}
+                    type="button"
+                    aria-label={t('classroom.searchAriaLabel')}
+                    onClick={() => {
+                      setSearchOpen(true);
+                      if (!recentOpen) persistRecentOpen(true);
+                      requestAnimationFrame(() => searchInputRef.current?.focus());
+                    }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.12, ease: 'easeOut' }}
+                    className="flex size-8 items-center justify-center rounded-full text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                  >
+                    <Search className="size-4" />
+                  </motion.button>
+                ) : (
+                  <motion.div
+                    key="search-input"
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: 200 }}
+                    exit={{ opacity: 0, width: 0 }}
+                    transition={{ duration: 0.18, ease: [0.25, 0.1, 0.25, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <InputGroup
+                      className={cn(
+                        'h-9 text-sm rounded-full bg-muted/40 border-transparent shadow-none',
+                        'transition-colors',
+                        'hover:bg-muted/60',
+                        'has-[[data-slot=input-group-control]:focus-visible]:bg-muted/60',
+                        'has-[[data-slot=input-group-control]:focus-visible]:border-transparent',
+                        'has-[[data-slot=input-group-control]:focus-visible]:ring-2',
+                        'has-[[data-slot=input-group-control]:focus-visible]:ring-ring/40',
+                      )}
+                    >
+                      <InputGroupInput
+                        ref={searchInputRef}
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape') {
+                            e.preventDefault();
+                            if (searchQuery) {
+                              setSearchQuery('');
+                            } else {
+                              setSearchOpen(false);
+                              requestAnimationFrame(() => searchButtonRef.current?.focus());
+                            }
+                          }
+                        }}
+                        onBlur={() => {
+                          if (!searchQuery) {
+                            setSearchOpen(false);
+                          }
+                        }}
+                        placeholder={t('classroom.searchPlaceholder')}
+                        aria-label={t('classroom.searchAriaLabel')}
+                        className="h-9 pl-3 text-sm placeholder:text-muted-foreground/50"
+                      />
+                      {searchQuery && (
+                        <InputGroupButton
+                          size="icon-xs"
+                          aria-label={t('classroom.clearSearch')}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            setSearchQuery('');
+                            searchInputRef.current?.focus();
+                          }}
+                        >
+                          <X />
+                        </InputGroupButton>
+                      )}
+                    </InputGroup>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              {/* New folder — round icon button. Import lives in the composer. */}
+              {!currentFolderId && !isSearching && (
+                <button
+                  type="button"
+                  ref={newFolderButtonRef}
+                  data-testid="home-new-folder"
+                  onClick={() => {
+                    if (!recentOpen) persistRecentOpen(true);
+                    setNewFolderOpen(true);
+                  }}
+                  aria-label={t('classroom.newFolderTitle')}
+                  title={t('classroom.newFolderTitle')}
+                  className="inline-flex size-8 items-center justify-center rounded-full text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                >
+                  <FolderPlus className="size-4" />
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Expandable content. Present from the first render, so it does not
