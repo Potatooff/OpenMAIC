@@ -1,7 +1,7 @@
 'use client';
 
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
-import { Check, FlaskConical } from 'lucide-react';
+import { MousePointerClick } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type DataAttributes = {
@@ -44,11 +44,7 @@ export const InteractiveModeButton = forwardRef<HTMLButtonElement, InteractiveMo
           className,
         )}
       >
-        {pressed ? (
-          <Check aria-hidden="true" className="relative z-10 size-4" strokeWidth={1.75} />
-        ) : (
-          <FlaskConical aria-hidden="true" className="relative z-10 size-4" strokeWidth={1.75} />
-        )}
+        <MousePointerClick aria-hidden="true" className="relative z-10 size-4" strokeWidth={1.75} />
         {!iconOnly && <span className="relative z-10">{label}</span>}
       </button>
     );
