@@ -447,7 +447,7 @@ export function GenerationToolbar({
             }
             placeholder={t('toolbar.pickModel')}
             ariaLabel={llm ? `${currentProviderName} / ${modelId}` : t('toolbar.pickModel')}
-            className="h-9 w-auto max-w-[260px] gap-1.5 rounded-md px-2 text-sm"
+            className="h-8 w-auto max-w-[340px] gap-1.5 rounded-full border-n-line px-2.5 text-[13px]"
             t={t}
           />
         ) : (

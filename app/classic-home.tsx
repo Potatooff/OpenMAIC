@@ -757,21 +757,24 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
           controls stay reachable from the options sheet and library drawer. */}
       <header
         ref={toolbarRef}
-        className="home-top-tools home-topbar fixed inset-x-0 top-0 z-50 flex h-12 items-center gap-1 border-b border-n-line bg-background px-3 md:px-4"
+        className="home-top-tools home-topbar fixed inset-x-0 top-0 z-50 flex h-12 items-center gap-2 border-b border-n-line bg-background px-3 md:px-4"
       >
         <div className="home-topbar-brand hidden shrink-0 items-center lg:flex">
           <BrandMark />
           {!mobile && slots?.corner}
         </div>
         {!mobile && (
-          <div className="home-topbar-creation flex min-w-0 items-center gap-1">
+          <div className="home-topbar-creation flex min-w-0 items-center gap-2">
             {topBarModelToolbar}
-            <div className="home-topbar-divider mx-1 h-4 w-px bg-n-line" />
+            <div className="home-topbar-divider h-5 w-px bg-n-line" />
+            {/* Creation tools in one capsule: mode toggle + voice input. */}
+            <div className="flex items-center gap-0.5 rounded-full border border-n-line bg-muted/40 p-1">
             <Tooltip>
               <TooltipTrigger asChild>
                 <InteractiveModeButton
                   pressed={form.interactiveMode}
                   label={t('toolbar.interactiveModeLabel')}
+                  className="rounded-full"
                   onPressedChange={(pressed) => updateForm('interactiveMode', pressed)}
                 />
               </TooltipTrigger>
@@ -780,7 +783,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
               </TooltipContent>
             </Tooltip>
             <SpeechButton
-              className="home-speech"
+              className="home-speech rounded-full"
               size="md"
               onTranscription={(text) => {
                 setForm((prev) => {
@@ -789,11 +792,14 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
                 });
               }}
             />
+            </div>
           </div>
         )}
         {!mobile && (
-          <div className="home-topbar-recent flex items-center gap-1">
-            <div className="home-topbar-divider mx-1 h-4 w-px bg-n-line" />
+          <div className="home-topbar-recent flex items-center gap-2">
+            <div className="home-topbar-divider h-5 w-px bg-n-line" />
+            {/* Library tools in one capsule: search, import, new folder. */}
+            <div className="flex items-center gap-0.5 rounded-full border border-n-line bg-muted/40 p-1">
             {/* Search toggle — icon that expands into an input in place */}
             <AnimatePresence initial={false}>
               {!searchOpen ? (
@@ -880,7 +886,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
               data-testid="home-course-import"
               onClick={triggerFileSelect}
               disabled={importing}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Upload className="size-3.5" />
               {t('import.classroom')}
@@ -902,6 +908,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
                 <FolderPlus className="size-4" />
               </button>
             )}
+            </div>
           </div>
         )}
         <div className="home-topbar-spacer flex-1" aria-hidden="true" />
