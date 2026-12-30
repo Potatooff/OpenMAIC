@@ -22,6 +22,7 @@ const ASR_PROVIDER_NAME_KEYS: Record<string, string> = {
   'lemonade-asr': 'settings.providerLemonadeASR',
   'xiaomi-asr': 'settings.providerXiaomiASR',
   'deepseek-asr': 'settings.providerDeepSeekASR',
+  'cohere-asr': 'settings.providerPoetNativeASR',
 };
 
 const TTS_PROVIDER_NAME_KEYS: Record<string, string> = {

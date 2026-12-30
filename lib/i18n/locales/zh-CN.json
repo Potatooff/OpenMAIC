@@ -1646,6 +1646,7 @@
     "providerXiaomiASR": "小米 MiMo ASR",
     "providerDeepSeekTTS": "DeepSeek TTS",
     "providerDeepSeekASR": "DeepSeek ASR",
+    "providerPoetNativeASR": "Poet 本地语音识别",
     "providerGoogleTTS": "Google Gemini TTS",
     "providerLemonadeTTS": "Lemonade TTS（本地）",
     "providerBrowserNativeTTS": "浏览器原生 TTS",

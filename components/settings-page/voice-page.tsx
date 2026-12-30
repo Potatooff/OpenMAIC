@@ -19,6 +19,19 @@ import { entryName } from '@/components/settings/service-display';
 import { addableEntries, configuredEntries } from './configured-entries';
 import { TTSSettings } from '@/components/settings/tts-settings';
 
+/**
+ * Cloud ASR services this deployment does not offer: voice input is local
+ * (Poet Native ASR, browser-native). They stay usable when declared in
+ * openmaic.yml, but are not offered as workspace add-ons.
+ */
+const CLOUD_ASR_REGISTRY_IDS = new Set([
+  'openai-whisper',
+  'qwen-asr',
+  'azure-asr',
+  'xiaomi-asr',
+  'deepseek-asr',
+]);
+
 function CapabilitySection({
   view,
   apply,
@@ -36,7 +49,13 @@ function CapabilitySection({
 }) {
   const { t } = useI18n();
   const entries = useMemo(() => configuredEntries(view, capability), [view, capability]);
-  const addable = useMemo(() => addableEntries(view, capability), [view, capability]);
+  const addable = useMemo(
+    () =>
+      addableEntries(view, capability).filter(
+        (item) => capability !== 'asr' || !CLOUD_ASR_REGISTRY_IDS.has(item.registryId),
+      ),
+    [view, capability],
+  );
   const all = useMemo(() => [...entries, ...addable], [entries, addable]);
   const [selected, setSelected] = useState<string | undefined>(undefined);
   const [showAdd, setShowAdd] = useState(false);
