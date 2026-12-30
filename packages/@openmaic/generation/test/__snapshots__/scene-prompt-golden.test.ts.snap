@@ -795,7 +795,23 @@ You are a professional educational assessment designer. Your task is to generate
 - Every question must include \`analysis\` (explanation shown after grading)
 - Every question must include \`points\` (assign different point values based on difficulty and complexity)
 - Short answer questions must include a detailed \`commentPrompt\` with grading rubric
-- If math formulas are needed, use plain text description instead of LaTeX syntax
+
+## Formatting question text
+
+\`question\`, option \`label\` and \`analysis\` are shown with light Markdown. Use it so a beginner can read the question at a glance:
+
+- Put any code of more than one line in a fenced code block with its language, with real line breaks and indentation (\`\\n\` inside the JSON string). Never squeeze a program onto one line: \`if score >= 60: print("Pass") else: ...\` is unreadable and, in Python, wrong.
+- Put short code inside a sentence, such as a variable, a value or one call, in backticks: \`range(3)\`, \`score\`, \`"Pass"\`.
+- Write math as LaTeX between \`$\` signs: \`$\\frac{1}{2}x^2$\`. Escape backslashes for JSON (\`\\\\frac\`). Plain numbers and words need no \`$\`.
+- Separate parts with a blank line (\`\\n\\n\`): the setup sentence first, then the code, then the question itself as the last paragraph. Keep the last paragraph to one short sentence that asks one thing.
+- Keep option labels to one line. Use backticks when an option is code (\`\` \`greet()\` \`\`); don't put code blocks in options.
+- Bold (\`**word**\`) is allowed for the one word that matters, such as **not**. No headings, lists, tables, links or HTML.
+
+Example of a code question's \`question\` value, as it appears in the JSON:
+
+\`\`\`json
+"question": "An \`if\` statement checks a condition and runs only one of its branches.\\n\\n\`\`\`python\\nscore = 75\\nif score >= 60:\\n    print(\\"Pass\\")\\nelse:\\n    print(\\"Try again\\")\\n\`\`\`\\n\\nWhat does this program print?"
+\`\`\`
 
 ## Question Types
 
@@ -855,6 +871,28 @@ Open-ended question requiring a written response. No options or predefined answe
   "points": 20
 }
 \`\`\`
+
+### Answer formats for short answer questions
+
+A \`short_answer\` question can say how the learner answers with \`answerFormat\`. A choice question can be guessed (one try in four), so a quiz is better when its text questions ask the learner to show what they understand. Pick the format that fits what the question checks:
+
+- \`written\` (the default): an open question answered in a few sentences, in the learner's own words. Use it to check that an idea is understood and can be explained, and that an example can be given.
+- \`spoken\`: the learner answers aloud, as if explaining to a friend. The app keeps the transcript and marks where they paused. Use it for "explain why" questions, where hesitation shows the step they are unsure of.
+- \`plan\`: the learner writes only the plan of an answer, its steps or parts in order, without carrying it out. Use it for anything with a structure: the steps to solve a problem, the parts of a proof, the thesis and sections of an essay, the method of an experiment, the functions a program needs. The \`commentPrompt\` says which plan leads to a strong answer and which common plans stall.
+
+\`\`\`json
+{
+  "id": "q4",
+  "type": "short_answer",
+  "answerFormat": "plan",
+  "question": "Plan how you would find the limit of (sqrt(x+4) - 2)/x as x approaches 0. Don't solve it yet.",
+  "commentPrompt": "A strong plan: notice 0/0, multiply by the conjugate, simplify, then substitute. Plans that try to factor the top stall at the square root.",
+  "analysis": "Multiply top and bottom by sqrt(x+4) + 2; the x cancels and the limit is 1/4.",
+  "points": 20
+}
+\`\`\`
+
+Leave \`answerFormat\` out of choice questions. When the requested question types include \`short_answer\`, vary the formats across the quiz rather than using only \`written\`.
 
 ## Design Principles
 
@@ -958,7 +996,7 @@ Question Count: 1, Difficulty: easy, Question Types: single
 ## Language Directive
 Teach in English.
 
-Output a JSON array directly (no explanation, no code blocks, no LaTeX). Each choice option MUST be \`{ "label": "<content text>", "value": "<one ASCII uppercase letter A-Z>" }\`. \`value\` is an enum A-Z and is never the option content; \`label\` is the content text and is never just the letter. Never reverse them (invalid: \`{ "value": "(6, 2)", "label": "A" }\`). \`answer\` MUST be an array of those \`value\` letters, never the content text:
+Output a JSON array directly (no explanation, and don't wrap the array in a code block). Inside \`question\`, \`label\` and \`analysis\`, format code and math as the system prompt says: code blocks with real line breaks, backticks for short code, \`$...$\` for math. Each choice option MUST be \`{ "label": "<content text>", "value": "<one ASCII uppercase letter A-Z>" }\`. \`value\` is an enum A-Z and is never the option content; \`label\` is the content text and is never just the letter. Never reverse them (invalid: \`{ "value": "(6, 2)", "label": "A" }\`). \`answer\` MUST be an array of those \`value\` letters, never the content text:
 [{"id":"q1","type":"single","question":"Question text","options":[{"label":"Option A content","value":"A"},{"label":"Option B content","value":"B"},{"label":"Option C content","value":"C"},{"label":"Option D content","value":"D"}],"answer":["A"]}]",
   },
   "slide": {

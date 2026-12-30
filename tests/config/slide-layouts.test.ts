@@ -21,4 +21,13 @@ describe('slide layout settings', () => {
     vi.stubEnv('OPENMAIC_SLIDE_THEME', 'light');
     expect(slideLayoutTheme()).toBe('light');
   });
+
+  it('takes any template by name, and dark for an unknown one', () => {
+    vi.stubEnv('OPENMAIC_SLIDE_THEME', 'Notion');
+    expect(slideLayoutTheme()).toBe('notion');
+    vi.stubEnv('OPENMAIC_SLIDE_THEME', 'warm');
+    expect(slideLayoutTheme()).toBe('warm');
+    vi.stubEnv('OPENMAIC_SLIDE_THEME', 'neon');
+    expect(slideLayoutTheme()).toBe('dark');
+  });
 });

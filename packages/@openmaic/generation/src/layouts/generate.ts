@@ -29,7 +29,11 @@ function latexProblems(spec: LayoutSpec): string[] {
     spec.panels.forEach(
       (p, i) => p.formula && formulas.push([`panel ${i + 1} formula`, p.formula]),
     );
-  if (spec.layout === 'figure-focus' || spec.layout === 'key-points')
+  if (
+    spec.layout === 'figure-focus' ||
+    spec.layout === 'key-points' ||
+    spec.layout === 'code-focus'
+  )
     spec.points.forEach(
       (p, i) => p.formula && formulas.push([`point ${i + 1} formula`, p.formula]),
     );
@@ -38,6 +42,12 @@ function latexProblems(spec: LayoutSpec): string[] {
   if (spec.layout === 'definition' && spec.formula) formulas.push(['the formula', spec.formula]);
   const problems: string[] = [];
   for (const [where, source] of formulas) {
+    if (looksLikeCode(source)) {
+      problems.push(
+        `${where} is code, not math: move it to a "code" field (or into the text in backticks) and set "language"`,
+      );
+      continue;
+    }
     try {
       katex.renderToString(
         source,
@@ -52,13 +62,29 @@ function latexProblems(spec: LayoutSpec): string[] {
   return problems;
 }
 
+/**
+ * A "formula" that is really code or program output (`True and False`,
+ * `x == 3`, `print("hi")`), which KaTeX would set in a serif math font.
+ */
+export function looksLikeCode(source: string): boolean {
+  const bare = source.replace(/\\text\{[^}]*\}/g, ' ').replace(/\\[a-zA-Z]+/g, ' ');
+  return (
+    /==|!=|\*\*|&&|\|\||["`]/.test(bare) ||
+    /\b(?:True|False|None|null|true|false|print|def|return|elif|lambda|var|let|const|function)\b/.test(
+      bare,
+    ) ||
+    /\b(?:and|or|not|is|in)\b/.test(bare) ||
+    /[A-Za-z_]\w*\([^)]*\)\s*:/.test(bare)
+  );
+}
+
 /** Texts must not carry LaTeX: the text boxes can't render it. */
 function textProblems(spec: unknown): string[] {
   const problems: string[] = [];
   const walk = (value: unknown, path: string) => {
     if (typeof value === 'string') {
       if (
-        !/formula$/.test(path) &&
+        !/(?:formula|code)$/.test(path) &&
         /\\(?:frac|lim|sqrt|int|sum|to|infty|cdot|left|right)\b/.test(value)
       ) {
         problems.push(

@@ -358,15 +358,21 @@
     "error": {
       "failed": "Die Spracherkennung ist fehlgeschlagen. Versuchen Sie es erneut.",
       "notConfigured": "Die Spracherkennung ist nicht eingerichtet. Fügen Sie in den Einstellungen einen Dienst hinzu.",
-      "unsupported": "Dieser Browser unterstützt keine Spracherkennung.",
+      "unsupported": "Dieser Browser hat keine eingebaute Spracherkennung. Für einen eigenen Transkriptionsserver wählen Sie ihn unter Einstellungen → Stimme → Spracheingabe.",
       "noSpeech": "Es wurde keine Sprache erkannt. Versuchen Sie es erneut.",
       "noMicrophone": "Das Mikrofon ist nicht verfügbar. Prüfen Sie, ob es angeschlossen ist und nicht anderweitig verwendet wird.",
       "microphoneDenied": "Der Zugriff auf das Mikrofon ist blockiert. Erlauben Sie ihn in den Browsereinstellungen.",
-      "network": "Keine Verbindung zum Spracherkennungsdienst. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut.",
+      "network": "Die Spracherkennung des Browsers braucht einen Onlinedienst und konnte ihn nicht erreichen. Manche Browser, etwa Brave, haben ihn nicht. Für einen eigenen Transkriptionsserver wählen Sie ihn unter Einstellungen → Stimme → Spracheingabe.",
       "tooLarge": "Die Aufnahme ist zu lang. Nehmen Sie eine kürzere auf."
     }
   },
   "stage": {
+    "timeline": {
+      "label": "Zeitleiste der Lektion",
+      "previous": "Einen Satz zurück",
+      "next": "Nächster Satz",
+      "position": "Satz {{current}} von {{total}}"
+    },
     "currentScene": "Aktuelle Szene",
     "generating": "Wird generiert...",
     "paused": "Pausiert",

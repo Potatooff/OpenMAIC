@@ -1,3 +1,5 @@
+import { isSlideTemplateName, type SlideTemplateName } from '@openmaic/generation';
+
 /**
  * Server-only settings for slides made from ready-made layouts. Kept apart
  * from the other feature flags so tests that mock those don't need to know
@@ -15,7 +17,11 @@ export function isSlideLayoutsEnabled(): boolean {
   return value === 'true' || value === '1';
 }
 
-/** The layouts' color theme: `dark` (default) or `light`. */
-export function slideLayoutTheme(): 'dark' | 'light' {
-  return process.env.OPENMAIC_SLIDE_THEME === 'light' ? 'light' : 'dark';
+/**
+ * The layouts' template, which fixes the palette, fonts and spacing:
+ * `dark` (default), `light`, `notion` or `warm`.
+ */
+export function slideLayoutTheme(): SlideTemplateName {
+  const value = process.env.OPENMAIC_SLIDE_THEME?.trim().toLowerCase();
+  return isSlideTemplateName(value) ? value : 'dark';
 }

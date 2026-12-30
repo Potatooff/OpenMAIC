@@ -6,6 +6,10 @@ import { loadModelCapabilities } from '@/lib/model-settings/capabilities';
 import { createLogger } from '@/lib/logger';
 import { useI18n } from '@/lib/hooks/use-i18n';
 import { errorText } from '@/lib/i18n/error-text';
+import {
+  BROWSER_SPEECH_SERVICE_ERRORS,
+  browserSpeechRecognitionUsable,
+} from '@/lib/audio/browser-speech';
 
 const log = createLogger('AudioRecorder');
 
@@ -21,7 +25,10 @@ const RECOGNITION_ERRORS: Readonly<Record<string, string>> = {
   'no-speech': 'voice.error.noSpeech',
   'audio-capture': 'voice.error.noMicrophone',
   'not-allowed': 'voice.error.microphoneDenied',
-  'service-not-allowed': 'voice.error.microphoneDenied',
+  // The browser's online service is missing, blocked or out of reach: the
+  // sentence names the fix (a transcription server in Settings).
+  'service-not-allowed': 'voice.error.network',
+  'language-not-supported': 'voice.error.network',
   network: 'voice.error.network',
 };
 
@@ -236,8 +243,9 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
 
         // Use browser native ASR if configured
         if (setup.providerId === 'browser-native') {
-          // Check if Speech Recognition is supported
-          if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+          // Check that the browser's recognition exists and has its online
+          // service (Brave ships the API without it).
+          if (!browserSpeechRecognitionUsable()) {
             busyRef.current = false;
             setIsStarting(false);
             onError?.(tRef.current('voice.error.unsupported'));
@@ -292,7 +300,11 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
             if (!isCurrentSession(session)) return;
             setIsProcessing(false);
             setIsStarting(false);
-            log.error('Speech recognition error:', event.error);
+            if (BROWSER_SPEECH_SERVICE_ERRORS.has(event.error) || event.error === 'no-speech') {
+              log.warn('Speech recognition unavailable:', event.error);
+            } else if (event.error !== 'aborted') {
+              log.error('Speech recognition error:', event.error);
+            }
 
             if (event.error === 'aborted') {
               // Non-fatal: caused by our own cancel/stop logic or rapid toggle

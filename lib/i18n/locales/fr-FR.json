@@ -358,15 +358,21 @@
     "error": {
       "failed": "La reconnaissance vocale a échoué. Réessayez.",
       "notConfigured": "La reconnaissance vocale n’est pas configurée. Ajoutez un service dans les paramètres.",
-      "unsupported": "Ce navigateur ne prend pas en charge la reconnaissance vocale.",
+      "unsupported": "Ce navigateur n'a pas de reconnaissance vocale intégrée. Pour utiliser votre propre serveur de transcription, choisissez-le dans Paramètres → Voix → Saisie vocale.",
       "noSpeech": "Aucune parole n’a été détectée. Réessayez.",
       "noMicrophone": "Impossible d’accéder au microphone. Vérifiez qu’il est branché et qu’il n’est pas déjà utilisé.",
       "microphoneDenied": "L’accès au microphone est bloqué. Autorisez-le dans les paramètres du navigateur.",
-      "network": "Impossible de se connecter au service de reconnaissance vocale. Vérifiez votre réseau et réessayez.",
+      "network": "La reconnaissance vocale du navigateur a besoin d'un service en ligne et n'a pas pu le joindre. Certains navigateurs, comme Brave, ne l'incluent pas. Pour utiliser votre propre serveur de transcription, choisissez-le dans Paramètres → Voix → Saisie vocale.",
       "tooLarge": "L’enregistrement est trop long. Faites-en un plus court."
     }
   },
   "stage": {
+    "timeline": {
+      "label": "Frise de la leçon",
+      "previous": "Une phrase en arrière",
+      "next": "Phrase suivante",
+      "position": "Phrase {{current}} sur {{total}}"
+    },
     "currentScene": "Scène actuelle",
     "generating": "Génération…",
     "paused": "En pause",

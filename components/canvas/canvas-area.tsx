@@ -354,7 +354,8 @@ export function CanvasArea({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                className="absolute inset-0 z-[102] flex items-center justify-center pointer-events-none"
+                // Bottom-right, not centred: a paused slide stays readable.
+                className="absolute inset-0 z-[102] flex items-end justify-end p-4 pointer-events-none"
               >
                 <motion.div
                   className="opacity-50 group-hover/canvas:opacity-100 transition-opacity duration-300 pointer-events-auto cursor-pointer"

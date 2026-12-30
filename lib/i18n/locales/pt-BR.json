@@ -358,11 +358,11 @@
     "error": {
       "failed": "O reconhecimento de voz falhou. Tente novamente.",
       "notConfigured": "O reconhecimento de voz não está configurado. Adicione um serviço nas configurações.",
-      "unsupported": "Este navegador não oferece suporte ao reconhecimento de voz.",
+      "unsupported": "Este navegador não tem reconhecimento de voz integrado. Para usar seu próprio servidor de transcrição, escolha-o em Configurações → Voz → Entrada de voz.",
       "noSpeech": "Nenhuma fala foi detectada. Tente novamente.",
       "noMicrophone": "Não foi possível acessar o microfone. Verifique se ele está conectado e não está em uso.",
       "microphoneDenied": "O acesso ao microfone está bloqueado. Permita-o nas configurações do navegador.",
-      "network": "Não foi possível conectar ao serviço de reconhecimento de voz. Verifique sua rede e tente novamente.",
+      "network": "O reconhecimento de voz do navegador precisa de um serviço on-line e não conseguiu alcançá-lo. Alguns navegadores, como o Brave, não o incluem. Para usar seu próprio servidor de transcrição, escolha-o em Configurações → Voz → Entrada de voz.",
       "tooLarge": "A gravação é longa demais. Faça uma mais curta."
     }
   },
@@ -810,6 +810,12 @@
     }
   },
   "stage": {
+    "timeline": {
+      "label": "Linha do tempo da aula",
+      "previous": "Uma frase atrás",
+      "next": "Próxima frase",
+      "position": "Frase {{current}} de {{total}}"
+    },
     "currentScene": "Cena Atual",
     "generating": "Gerando...",
     "paused": "Pausado",

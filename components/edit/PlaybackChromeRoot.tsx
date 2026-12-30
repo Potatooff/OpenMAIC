@@ -57,10 +57,13 @@ import { isTextEntryTarget } from '@/components/stage/page-rail';
 import { Header } from '@/components/header';
 import { CanvasArea } from '@/components/canvas/canvas-area';
 import { Roundtable } from '@/components/roundtable';
+import { LessonTimeline } from '@/components/canvas/lesson-timeline';
 import { PlaybackEngine, computePlaybackView, shouldAutoResumeLecture } from '@/lib/playback';
 import type { EngineMode, TriggerEvent, Effect } from '@/lib/playback';
 import {
   canJumpWithinReconstructablePrefix,
+  getNextSafeSpeechActionIndex,
+  getPreviousSafeSpeechActionIndex,
   isUnsafePlaybackNavigationAction,
 } from '@/lib/playback/action-navigation';
 import {
@@ -1789,6 +1792,17 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
     };
 
     useEffect(() => {
+      const stepSentence = (direction: -1 | 1) => {
+        if (!currentSceneId || currentScene?.type !== 'slide' || chatSessionType) return;
+        const actions = currentScene.actions ?? [];
+        const target =
+          direction < 0
+            ? getPreviousSafeSpeechActionIndex(actions, currentPlaybackActionIndex)
+            : getNextSafeSpeechActionIndex(actions, currentPlaybackActionIndex);
+        if (target !== null && canJumpToAction(currentSceneId, target)) {
+          void handleJumpToAction(currentSceneId, target);
+        }
+      };
       const onKeyDown = (event: KeyboardEvent) => {
         if (mobile || event.defaultPrevented) return;
         // Let modifier-key combos (Ctrl+C, Ctrl+S, etc.) pass through to the browser
@@ -1801,13 +1815,22 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
 
         switch (event.key) {
           case 'ArrowLeft':
-            if (!isPresenting) return;
+            if (!isPresenting) {
+              // Outside presentation the arrows step through the page's sentences.
+              stepSentence(-1);
+              event.preventDefault();
+              return;
+            }
             event.preventDefault();
             handlePreviousScene();
             resetPresentationIdleTimer();
             break;
           case 'ArrowRight':
-            if (!isPresenting) return;
+            if (!isPresenting) {
+              stepSentence(1);
+              event.preventDefault();
+              return;
+            }
             event.preventDefault();
             handleNextScene();
             resetPresentationIdleTimer();
@@ -1858,6 +1881,11 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
       mobile,
       chatSessionType,
       chatAreaCollapsed,
+      canJumpToAction,
+      currentPlaybackActionIndex,
+      currentScene,
+      currentSceneId,
+      handleJumpToAction,
       handleNextScene,
       handlePlayPause,
       handlePreviousScene,
@@ -2348,6 +2376,23 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
                 }}
                 totalActions={totalActions}
                 currentActionIndex={currentPlaybackActionIndex ?? 0}
+                lessonTimeline={
+                  currentScene?.type === 'slide' && currentSceneId && !isPendingScene ? (
+                    <LessonTimeline
+                      actions={currentScene.actions ?? []}
+                      currentActionIndex={currentPlaybackActionIndex ?? 0}
+                      canJump={(actionIndex) => canJumpToAction(currentSceneId, actionIndex)}
+                      onJump={(actionIndex) => void handleJumpToAction(currentSceneId, actionIndex)}
+                      disabled={
+                        chatIsStreaming ||
+                        chatIsSoftClosing ||
+                        isTopicPending ||
+                        engineMode === 'live' ||
+                        !!chatSessionType
+                      }
+                    />
+                  ) : undefined
+                }
                 currentSceneIndex={currentSceneIndex}
                 scenesCount={totalScenesCount}
                 whiteboardOpen={whiteboardOpen}

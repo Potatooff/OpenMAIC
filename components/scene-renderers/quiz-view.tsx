@@ -1,7 +1,7 @@
 'use client';
 
 import { emitQuizReviewed } from '@/lib/classroom/quiz-reviewed';
-import { memo, useState, useMemo, useEffect, useRef, useSyncExternalStore } from 'react';
+import { useState, useMemo, useEffect, useRef, useSyncExternalStore } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { answerIncludesOption } from '@/lib/quiz/grading';
 import { CheckCircle2, XCircle, RotateCcw, ChevronRight, Check, Loader2 } from 'lucide-react';
@@ -19,7 +19,7 @@ import {
 import { SpeechButton } from '@/components/audio/speech-button';
 import type { QuizResult } from '@/lib/quiz/attempts';
 import { quizScore } from '@/lib/quiz/attempts';
-import { renderQuizMathText } from '@/lib/quiz/math-text';
+import { QuizRichText } from '@/components/scene-renderers/quiz-rich-text';
 import { answersFor, QuizSession } from '@/lib/quiz/session';
 import { errorText } from '@/lib/i18n/error-text';
 import { MAX_ANSWER_CHARS } from '@/lib/quiz/limits';
@@ -31,43 +31,6 @@ interface QuizViewProps {
   readonly sceneId: string;
   readonly stageId: string;
 }
-
-const QuizMathText = memo(function QuizMathText({
-  text,
-  className,
-  allowDisplayMode = false,
-}: {
-  text: string;
-  className?: string;
-  allowDisplayMode?: boolean;
-}) {
-  const segments = useMemo(() => renderQuizMathText(text), [text]);
-  if (segments.length === 1 && segments[0].type === 'text') {
-    return <span className={className}>{segments[0].value}</span>;
-  }
-
-  return (
-    <span className={className}>
-      {segments.map((segment, index) => {
-        if (segment.type === 'text') {
-          return <span key={index}>{segment.value}</span>;
-        }
-
-        return (
-          <span
-            key={index}
-            className={cn(
-              allowDisplayMode && segment.displayMode
-                ? 'block my-1 overflow-x-auto [&_.katex-display]:!my-0'
-                : 'inline-block align-baseline [&_.katex-display]:!my-0',
-            )}
-            dangerouslySetInnerHTML={{ __html: segment.html }}
-          />
-        );
-      })}
-    </span>
-  );
-});
 
 // ─── Sub-components ─────────────────────────────────────────────────────────
 
@@ -171,7 +134,7 @@ function SingleChoiceQuestion({
             >
               <span className="w-4 shrink-0 text-xs text-n-ink-2">{opt.value}</span>
               <span className="flex-1">
-                <QuizMathText text={opt.label} />
+                <QuizRichText text={opt.label} variant="inline" />
               </span>
               <OptionMark state={state} />
             </button>
@@ -243,7 +206,7 @@ function MultipleChoiceQuestion({
                 {!isReview && isSelected ? <Check className="size-3.5 text-n-blue" /> : opt.value}
               </span>
               <span className="flex-1">
-                <QuizMathText text={opt.label} />
+                <QuizRichText text={opt.label} variant="inline" />
               </span>
               <OptionMark state={state} />
             </button>
@@ -321,7 +284,7 @@ function ShortAnswerQuestion({
             ) : value && format === 'plan' ? (
               <PlanReview answer={value} />
             ) : value ? (
-              <QuizMathText text={value} />
+              <QuizRichText text={value} />
             ) : (
               <span className="text-n-ink-2">{t('quiz.notAnswered')}</span>
             )}
@@ -333,7 +296,7 @@ function ShortAnswerQuestion({
                   {format === 'plan' ? t('quiz.wherePlanLeads') : t('quiz.aiComment')}
                 </p>
                 <p className="text-sm leading-6 text-n-ink">
-                  <QuizMathText text={result.comment} />
+                  <QuizRichText text={result.comment} />
                 </p>
               </div>
               <span className="ml-auto shrink-0 text-xs font-medium text-n-ink-2">
@@ -407,7 +370,7 @@ function QuestionCard({
         <p className="-mb-1 text-sm text-n-ink-2">{FORMAT_HINT[question.answerFormat](t)}</p>
       )}
       <div className="text-lg font-semibold leading-7 text-n-ink">
-        <QuizMathText text={question.question} allowDisplayMode />
+        <QuizRichText text={question.question} variant="question" />
       </div>
 
       {children}
@@ -416,7 +379,7 @@ function QuestionCard({
         <div className="flex gap-2.5 rounded-md bg-n-gray-bg px-3 py-2.5 text-sm leading-6 text-n-ink">
           <span className="shrink-0 font-semibold">{t('quiz.analysis')}</span>
           <span className="min-w-0">
-            <QuizMathText text={question.analysis} allowDisplayMode />
+            <QuizRichText text={question.analysis} />
           </span>
         </div>
       )}

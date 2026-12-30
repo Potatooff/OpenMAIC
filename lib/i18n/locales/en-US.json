@@ -358,15 +358,21 @@
     "error": {
       "failed": "Speech recognition failed. Try again.",
       "notConfigured": "Speech recognition is not set up. Add a service in Settings.",
-      "unsupported": "This browser does not support speech recognition.",
+      "unsupported": "This browser has no built-in speech recognition. To use your own transcription server, choose it in Settings → Voice → Voice input.",
       "noSpeech": "No speech was detected. Try again.",
       "noMicrophone": "Could not access the microphone. Check that it is connected and not in use.",
       "microphoneDenied": "Microphone access is blocked. Allow it in the browser settings.",
-      "network": "Could not connect to the speech recognition service. Check your network and try again.",
+      "network": "Your browser's speech recognition needs an online service and couldn't reach it. Some browsers, like Brave, leave it out. To use your own transcription server, choose it in Settings → Voice → Voice input.",
       "tooLarge": "The recording is too long. Record a shorter one."
     }
   },
   "stage": {
+    "timeline": {
+      "label": "Lesson timeline",
+      "previous": "Back one sentence",
+      "next": "Next sentence",
+      "position": "Sentence {{current}} of {{total}}"
+    },
     "currentScene": "Current Scene",
     "generating": "Generating...",
     "paused": "Paused",

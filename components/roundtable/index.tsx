@@ -118,6 +118,8 @@ interface RoundtableProps {
   readonly onDiscussionResume?: () => void;
   readonly totalActions?: number;
   readonly currentActionIndex?: number;
+  /** The page's seek bar, shown above the toolbar while a lecture plays. */
+  readonly lessonTimeline?: React.ReactNode;
   // Toolbar props (merged from CanvasArea)
   readonly currentSceneIndex?: number;
   readonly scenesCount?: number;
@@ -204,6 +206,7 @@ export function Roundtable({
   isDiscussionPaused,
   onDiscussionPause,
   onDiscussionResume,
+  lessonTimeline,
   currentSceneIndex = 0,
   scenesCount = 1,
   whiteboardOpen = false,
@@ -899,8 +902,15 @@ export function Roundtable({
             )}
             style={{ right: chatCollapsed === false ? (chatAreaWidth ?? 320) : 0 }}
           >
-            <div className="mb-3 px-2 py-1 rounded-full bg-white/70 dark:bg-black/60 border border-gray-200/60 dark:border-white/10 pointer-events-auto">
-              {toolbar}
+            <div className="mb-3 flex flex-col items-stretch pointer-events-auto">
+              {lessonTimeline ? (
+                <div className="mb-1.5 w-[min(560px,80vw)] self-center rounded-full border border-gray-200/60 bg-white/70 dark:border-white/10 dark:bg-black/60">
+                  {lessonTimeline}
+                </div>
+              ) : null}
+              <div className="px-2 py-1 rounded-full bg-white/70 dark:bg-black/60 border border-gray-200/60 dark:border-white/10">
+                {toolbar}
+              </div>
             </div>
           </div>
         ) : null}
@@ -1369,6 +1379,11 @@ export function Roundtable({
             isPresenting && !controlsVisible && 'opacity-0 pointer-events-none',
           )}
         >
+          {!isPresenting && lessonTimeline ? (
+            <div className="border-b border-gray-100/40 dark:border-gray-700/30">
+              {lessonTimeline}
+            </div>
+          ) : null}
           {toolbar}
         </div>
         {/* ── Interaction area — three-column layout ── Folded, it stays mounted and

@@ -74,6 +74,17 @@ Produce a **`courseTitle`** (required): a concise, human-readable name for the *
 - **Logical Flow**: Scenes form a natural teaching progression
 - **Experience Design**: Consider learning experience and emotional response from the student's perspective
 
+### Reading Structure for Beginners
+
+Unless the requirement says the learner already knows the subject, build the course for someone meeting it for the first time:
+
+- **Start with why**: the first slide says what the learner will be able to do by the end, with one concrete example of it (a short program that runs, a problem they will solve).
+- **One new idea per slide**: each slide's `keyPoints` carry one idea and its example, not a list of four topics. Split a slide that would introduce several new terms.
+- **Example, then rule**: order each idea as a small concrete case first and the general statement after it.
+- **Build on what came before**: each slide uses only words and ideas from earlier slides or explains them on the spot; never refer forward.
+- **Practice early and often**: after every two or three teaching slides, give the learner something to do (a short `quiz` or an `interactive` scene) on exactly what they just saw. Don't save all questions for the end.
+- **Close with a recap**: the last teaching slide restates the few ideas of the course in the learner's words, in order, before the final quiz.
+
 ---
 
 ## Default Assumption Rules

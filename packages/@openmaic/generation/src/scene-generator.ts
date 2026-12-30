@@ -40,6 +40,7 @@ import type {
 import { DEFAULT_LANGUAGE_DIRECTIVE } from './outline-generator.js';
 import { postProcessInteractiveHtml } from './interactive-post-processor.js';
 import { generateLayoutSlide } from './layouts/generate.js';
+import type { SlideTemplateName } from './layouts/theme.js';
 import { findInteractiveScriptSyntaxFailure } from './interactive-script-validator.js';
 import { parseActionsFromStructuredOutput } from './action-parser.js';
 import { parseJsonResponse, parseJsonResponseWithCandidate } from './json-repair.js';
@@ -139,8 +140,8 @@ export interface SceneContentOptions {
    * whose layout still fails its check after one repair.
    */
   slideLayouts?: boolean;
-  /** The layouts' color theme. Default dark. */
-  slideTheme?: 'dark' | 'light';
+  /** The layouts' template (palette, fonts, spacing). Default dark. */
+  slideTheme?: SlideTemplateName;
   onFailure?: (failure: SceneContentFailure) => void;
   logger?: GenerationLogger;
 }

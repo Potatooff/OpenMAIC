@@ -358,15 +358,21 @@
     "error": {
       "failed": "語音辨識失敗，請重試。",
       "notConfigured": "尚未設定語音辨識，請到設定中新增服務。",
-      "unsupported": "目前的瀏覽器不支援語音辨識。",
+      "unsupported": "目前的瀏覽器沒有內建語音辨識。如需使用你自己的轉寫伺服器，請在 設定 → 語音 → 語音輸入 中選擇。",
       "noSpeech": "未偵測到語音，請重試。",
       "noMicrophone": "無法使用麥克風，請檢查是否已連接或被其他程式占用。",
       "microphoneDenied": "麥克風權限已被封鎖，請在瀏覽器設定中允許使用。",
-      "network": "無法連線至語音辨識服務，請檢查網路後重試。",
+      "network": "瀏覽器內建的語音辨識需要線上服務，但無法連線。部分瀏覽器（如 Brave）不包含此服務。如需使用你自己的轉寫伺服器，請在 設定 → 語音 → 語音輸入 中選擇。",
       "tooLarge": "錄音過長，請縮短後重新錄製。"
     }
   },
   "stage": {
+    "timeline": {
+      "label": "課程時間軸",
+      "previous": "後退一句",
+      "next": "下一句",
+      "position": "第 {{current}} 句，共 {{total}} 句"
+    },
     "currentScene": "目前場景",
     "generating": "生成中...",
     "paused": "已暫停",

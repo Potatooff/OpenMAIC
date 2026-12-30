@@ -358,15 +358,21 @@
     "error": {
       "failed": "Nhận dạng giọng nói không thành công. Vui lòng thử lại.",
       "notConfigured": "Chưa thiết lập nhận dạng giọng nói. Vui lòng thêm dịch vụ trong phần cài đặt.",
-      "unsupported": "Trình duyệt này không hỗ trợ nhận dạng giọng nói.",
+      "unsupported": "Trình duyệt này không có nhận dạng giọng nói tích hợp. Để dùng máy chủ chuyển giọng nói của bạn, hãy chọn nó trong Cài đặt → Giọng nói → Nhập bằng giọng nói.",
       "noSpeech": "Không phát hiện giọng nói. Vui lòng thử lại.",
       "noMicrophone": "Không thể truy cập micrô. Vui lòng kiểm tra micrô đã được kết nối và không bị ứng dụng khác sử dụng.",
       "microphoneDenied": "Quyền truy cập micrô đã bị chặn. Vui lòng cho phép trong phần cài đặt trình duyệt.",
-      "network": "Không thể kết nối với dịch vụ nhận dạng giọng nói. Vui lòng kiểm tra mạng và thử lại.",
+      "network": "Nhận dạng giọng nói của trình duyệt cần một dịch vụ trực tuyến và không kết nối được. Một số trình duyệt, như Brave, không có dịch vụ này. Để dùng máy chủ chuyển giọng nói của bạn, hãy chọn nó trong Cài đặt → Giọng nói → Nhập bằng giọng nói.",
       "tooLarge": "Bản ghi âm quá dài. Vui lòng ghi âm ngắn hơn."
     }
   },
   "stage": {
+    "timeline": {
+      "label": "Dòng thời gian bài học",
+      "previous": "Lùi một câu",
+      "next": "Câu tiếp theo",
+      "position": "Câu {{current}} / {{total}}"
+    },
     "currentScene": "Cảnh hiện tại",
     "generating": "Đang tạo…",
     "paused": "Đã tạm dừng",
