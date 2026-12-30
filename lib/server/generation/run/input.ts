@@ -5,7 +5,9 @@
  */
 import {
   isSlideTemplateName,
+  parseCourseSize,
   SLIDE_TEMPLATE_NAMES,
+  type CourseSize,
   type SlideTemplateName,
 } from '@openmaic/generation';
 import { capBodyStream } from '@/lib/server/capped-stream';
@@ -137,6 +139,12 @@ export function parseRunInput(raw: unknown): Parsed<GenerationRunInput> {
     };
   }
   const slideTemplate = body.slideTemplate as SlideTemplateName | undefined;
+  let courseSize: CourseSize | undefined;
+  if (body.courseSize !== undefined) {
+    const parsed = parseCourseSize(body.courseSize);
+    if (!parsed.ok) return parsed;
+    courseSize = parsed.value;
+  }
 
   let agents: GenerationRunInput['agents'] = { mode: 'auto' };
   if (body.agents !== undefined) {
@@ -225,6 +233,7 @@ export function parseRunInput(raw: unknown): Parsed<GenerationRunInput> {
       outlineReview,
       ...(voice ? { voice } : {}),
       ...(slideTemplate ? { slideTemplate } : {}),
+      ...(courseSize ? { courseSize } : {}),
       ...(releaseMaterials.value && materialIds.length > 0 ? { releaseMaterials: true } : {}),
     },
   };

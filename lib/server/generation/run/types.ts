@@ -8,7 +8,7 @@
  * start a run, follow its ordered event log and send it commands; none of them
  * drives the steps.
  */
-import type { SlideTemplateName } from '@openmaic/generation';
+import type { CourseSize, SlideTemplateName } from '@openmaic/generation';
 import type { AgentInfo } from '@openmaic/generation';
 
 import type { AgentConfig } from '@/lib/orchestration/registry/types';
@@ -104,6 +104,11 @@ export interface GenerationRunInput {
    * layouts are drawn in it. The server's default when left out.
    */
   slideTemplate?: SlideTemplateName;
+  /**
+   * How big the course is, as the learner picked it before generating. Left
+   * out: sized from the uploaded material, else by the outline model.
+   */
+  courseSize?: CourseSize;
   /** Accepted for older clients; successful uploads are retained regardless. */
   releaseMaterials?: boolean;
   /**

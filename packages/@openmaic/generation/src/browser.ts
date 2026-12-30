@@ -28,3 +28,12 @@ export {
   isHostedInteractiveLibraryDirectory,
   interactiveLibraryUrl,
 } from './interactive-libraries.js';
+export {
+  COURSE_SIZE_PRESETS,
+  COURSE_SIZE_SHAPES,
+  CUSTOM_PRACTICE_EVERY_RANGE,
+  CUSTOM_SLIDES_RANGE,
+  customPracticeCount,
+  isCourseSizePreset,
+} from './course-size.js';
+export type { CourseSize, CourseSizePreset } from './course-size.js';

@@ -56,12 +56,11 @@ import { Button } from '@/components/ui/button';
 import { InputGroup, InputGroupInput, InputGroupButton } from '@/components/ui/input-group';
 import { Textarea as UITextarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import { CourseBrief } from '@/components/home/course-brief';
+import { CourseBrief, type BriefChoices } from '@/components/home/course-brief';
 import {
   fetchBrief,
   requirementWithAnswers,
   type Brief,
-  type BriefSlideTemplate,
 } from '@/lib/course-brief/client';
 import { legacySectionToPage, settingsPageHref } from '@/components/settings-page/sections';
 import { GenerationToolbar } from '@/components/generation/generation-toolbar';
@@ -617,21 +616,23 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
     // First a few quick questions whose answers change the course, unless
     // this request was already asked about (answered or skipped). No
     // questions, or none that could be written, start the course as asked.
-    // The slide look is one of the questions wherever slides are made from
-    // templates, so the panel shows even when the model asks nothing.
+    // How big the course is is always asked (and the slide look wherever
+    // slides are made from templates), so the panel shows even when the
+    // model asks nothing.
     if (brief?.requirement !== form.requirement) {
       setPreparingGenerate(true);
       const next = await fetchBrief(form.requirement);
       setPreparingGenerate(false);
-      if (next.questions.length > 0 || next.slideTemplates) {
-        setBrief({ requirement: form.requirement, ...next });
-        return;
-      }
+      setBrief({ requirement: form.requirement, ...next });
+      return;
     }
     await startGeneration(form.requirement);
   };
 
-  const startGeneration = async (requirement: string, slideTemplate?: BriefSlideTemplate) => {
+  const startGeneration = async (
+    requirement: string,
+    { slideTemplate, courseSize }: BriefChoices = {},
+  ) => {
     if (preparingGenerate) return;
     setError(null);
 
@@ -652,6 +653,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
         materialIds,
         interactive: form.vocationalTestMode ? true : form.interactiveMode,
         ...(slideTemplate ? { slideTemplate } : {}),
+        ...(courseSize ? { courseSize } : {}),
         taskEngine: form.vocationalTestMode,
         capabilities,
       });
@@ -1075,19 +1077,18 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
           </div>
         </div>
 
-        {brief &&
-        brief.requirement === form.requirement &&
-        (brief.questions.length > 0 || brief.slideTemplates) ? (
+        {brief && brief.requirement === form.requirement ? (
           <CourseBrief
             key={brief.requirement}
             questions={brief.questions}
             slideTemplates={brief.slideTemplates}
+            hasMaterials={courseMaterials.materials.length > 0}
             busy={preparingGenerate}
             onSkip={() => void startGeneration(form.requirement)}
-            onStart={(answers, slideTemplate) =>
+            onStart={(answers, choices) =>
               void startGeneration(
                 requirementWithAnswers(form.requirement, answers, t('home.brief.answersHeading')),
-                slideTemplate,
+                choices,
               )
             }
           />

@@ -3,7 +3,7 @@
  * TypeBox schemas in runtime/contract; do not edit.
  */
 
-export const CONTRACT_VERSION = '0.38.0';
+export const CONTRACT_VERSION = '0.39.0';
 
 export const IDEMPOTENCY_KEY_HEADER = 'idempotency-key';
 export const PRINCIPAL_HEADER = 'x-openmaic-principal';
@@ -346,6 +346,18 @@ export type StartGenerationBody = {
   };
   /** The slide template the course is drawn in; the server default when left out. */
   slideTemplate?: 'dark' | 'light' | 'notion' | 'warm';
+  /** How big the course is. Left out: sized from the uploaded material, else by the outline model from the request. */
+  courseSize?:
+    | {
+        preset: 'quick' | 'short' | 'standard' | 'deep' | 'full';
+      }
+    | {
+        preset: 'custom';
+        /** Teaching scenes. */
+        slides: number;
+        /** A quiz after every this many teaching scenes (2 to 8); 0 for one quiz at the end. */
+        practiceEvery: number;
+      };
 };
 
 export type GenerationInput = {
@@ -368,6 +380,18 @@ export type GenerationInput = {
   };
   /** The slide template the course is drawn in; the server default when left out. */
   slideTemplate?: 'dark' | 'light' | 'notion' | 'warm';
+  /** How big the course is. Left out: sized from the uploaded material, else by the outline model from the request. */
+  courseSize?:
+    | {
+        preset: 'quick' | 'short' | 'standard' | 'deep' | 'full';
+      }
+    | {
+        preset: 'custom';
+        /** Teaching scenes. */
+        slides: number;
+        /** A quiz after every this many teaching scenes (2 to 8); 0 for one quiz at the end. */
+        practiceEvery: number;
+      };
   /** Accepted from older clients; has no effect. */
   releaseMaterials?: boolean;
   /** Set for a media-only generation (`POST /v1/generations/media`); the other fields then say nothing. */

@@ -4,6 +4,7 @@
  */
 
 import { nanoid } from 'nanoid';
+import { formatCourseSizeForPrompt, type CourseSizePlan } from './course-size.js';
 import { MAX_PDF_CONTENT_CHARS, MAX_VISION_IMAGES } from './constants.js';
 import { parseJsonResponse } from './json-repair.js';
 import { noopGenerationLogger, type GenerationLogger } from './logger.js';
@@ -35,6 +36,11 @@ export interface OutlinePromptContext {
   videoAspectRatios?: readonly string[];
   researchContext?: string;
   teacherContext?: string;
+  /**
+   * How big the course is (see `planCourseSize`). Null or absent: the model
+   * sizes it from the request.
+   */
+  courseSize?: CourseSizePlan | null;
 }
 
 export interface OutlineGenerationOptions extends Omit<
@@ -114,6 +120,7 @@ export function buildOutlinePrompt(
     videoAspectRatios: formatOutlineAspectRatios(context.videoAspectRatios),
     researchContext: context.researchContext || 'None',
     teacherContext: context.teacherContext || '',
+    courseSize: formatCourseSizeForPrompt(context.courseSize ?? null),
   });
 
   if (!prompts) {

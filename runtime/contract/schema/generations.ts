@@ -87,6 +87,37 @@ const SlideTemplate = Type.Optional(
   ),
 );
 
+/** How big the course is: a preset, or the learner's own numbers. */
+const CourseSize = Type.Optional(
+  Type.Union(
+    [
+      Type.Object({
+        preset: Type.Union([
+          Type.Literal('quick'),
+          Type.Literal('short'),
+          Type.Literal('standard'),
+          Type.Literal('deep'),
+          Type.Literal('full'),
+        ]),
+      }),
+      Type.Object({
+        preset: Type.Literal('custom'),
+        slides: Type.Integer({ minimum: 2, maximum: 40, description: 'Teaching scenes.' }),
+        practiceEvery: Type.Integer({
+          minimum: 0,
+          maximum: 8,
+          description:
+            'A quiz after every this many teaching scenes (2 to 8); 0 for one quiz at the end.',
+        }),
+      }),
+    ],
+    {
+      description:
+        'How big the course is. Left out: sized from the uploaded material, else by the outline model from the request.',
+    },
+  ),
+);
+
 /**
  * The body of `POST /v1/generations`. No keys and no models: every model
  * resolves through the owner's model settings.
@@ -105,6 +136,7 @@ export const StartGenerationBody = Type.Object({
   outlineReview: Type.Optional(OutlineReview),
   voice: Type.Optional(NarrationVoice),
   slideTemplate: SlideTemplate,
+  courseSize: CourseSize,
 });
 export type StartGenerationBody = Static<typeof StartGenerationBody>;
 
@@ -119,6 +151,7 @@ export const GenerationInput = Type.Object({
   outlineReview: OutlineReview,
   voice: Type.Optional(NarrationVoice),
   slideTemplate: SlideTemplate,
+  courseSize: CourseSize,
   releaseMaterials: Type.Optional(
     Type.Boolean({ description: 'Accepted from older clients; has no effect.' }),
   ),

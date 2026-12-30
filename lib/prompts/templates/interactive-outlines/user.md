@@ -37,6 +37,10 @@ Infer the course language directive by applying the decision rules from the syst
 
 ---
 
+{{courseSize}}
+
+---
+
 ## Distribution Target
 
 - **70% interactive scenes** (widgets: simulation, diagram, code, game)

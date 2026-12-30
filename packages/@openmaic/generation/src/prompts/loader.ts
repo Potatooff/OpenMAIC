@@ -6,6 +6,7 @@ import { interactiveLibraryPrompt, interactiveLibraryUrl } from '../interactive-
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { formatCourseSizeForPrompt } from '../course-size.js';
 import { formatOutlineAspectRatios } from '../outline-types.js';
 import type { LoadedPrompt, PromptId, PromptVariableDefaults, SnippetId } from './types.js';
 
@@ -17,6 +18,8 @@ const DEFAULT_PROMPTS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..
 const PROMPT_VARIABLE_DEFAULTS = {
   'requirements-to-outlines': {
     videoAspectRatios: formatOutlineAspectRatios(),
+    // No size picked: the model sizes the course from the request.
+    courseSize: formatCourseSizeForPrompt(null),
   },
   'pbl-actions': {
     projectSummary:

@@ -4,6 +4,15 @@ import { useState } from 'react';
 import { ArrowUp, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/hooks/use-i18n';
+import {
+  COURSE_SIZE_PRESETS,
+  COURSE_SIZE_SHAPES,
+  CUSTOM_PRACTICE_EVERY_RANGE,
+  CUSTOM_SLIDES_RANGE,
+  customPracticeCount,
+  type CourseSize,
+  type CourseSizePreset,
+} from '@openmaic/generation/browser';
 import type {
   BriefAnswer,
   BriefQuestion,
@@ -26,12 +35,26 @@ const SWATCH: Record<
   warm: { page: '#f7f3ea', card: '#efe7d7', ink: '#2b2622', accent: '#b4532a' },
 };
 
+/** What the learner picked beside the answers. */
+export interface BriefChoices {
+  slideTemplate?: BriefSlideTemplate;
+  /** Left out for Auto: the course is sized from the material or the request. */
+  courseSize?: CourseSize;
+}
+
+type SizeChoice = 'auto' | CourseSizePreset | 'custom';
+const SIZE_CHOICES: readonly SizeChoice[] = ['auto', ...COURSE_SIZE_PRESETS];
+
+const span = ([min, max]: readonly [number, number]) => (min === max ? `${min}` : `${min}–${max}`);
+
 export interface CourseBriefProps {
   readonly questions: readonly BriefQuestion[];
   /** The slide looks to offer; none when slides aren't made from templates. */
   readonly slideTemplates?: BriefSlideTemplates | null;
-  /** Starts the course with the answers given (some may be left out) and the look picked. */
-  readonly onStart: (answers: BriefAnswer[], slideTemplate?: BriefSlideTemplate) => void;
+  /** Files are attached: Auto then sizes the course from them. */
+  readonly hasMaterials?: boolean;
+  /** Starts the course with the answers given (some may be left out) and what was picked. */
+  readonly onStart: (answers: BriefAnswer[], choices: BriefChoices) => void;
   /** Starts the course as asked, without answers. */
   readonly onSkip: () => void;
   readonly busy?: boolean;
@@ -44,6 +67,7 @@ export interface CourseBriefProps {
 export function CourseBrief({
   questions,
   slideTemplates,
+  hasMaterials,
   onStart,
   onSkip,
   busy,
@@ -52,6 +76,38 @@ export function CourseBrief({
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [look, setLook] = useState<BriefSlideTemplate | undefined>(slideTemplates?.default);
+  const [size, setSize] = useState<SizeChoice>('auto');
+  const [customSlides, setCustomSlides] = useState(10);
+  const [customEvery, setCustomEvery] = useState(3);
+
+  const courseSize = (): CourseSize | undefined =>
+    size === 'auto'
+      ? undefined
+      : size === 'custom'
+        ? { preset: 'custom', slides: customSlides, practiceEvery: customEvery }
+        : { preset: size };
+
+  const sizeLabel = (choice: SizeChoice) =>
+    choice === 'auto' && hasMaterials
+      ? t('home.brief.size.autoMaterial')
+      : t(`home.brief.size.${choice}`);
+  const sizeHint = (): string => {
+    if (size === 'auto') {
+      return t(hasMaterials ? 'home.brief.size.autoMaterialHint' : 'home.brief.size.autoHint');
+    }
+    if (size === 'custom') {
+      return t('home.brief.size.counts', {
+        slides: String(customSlides),
+        quizzes: String(customPracticeCount(customSlides, customEvery)),
+      });
+    }
+    const shape = COURSE_SIZE_SHAPES[size];
+    return `${t(`home.brief.size.${size}Hint`)} ${t('home.brief.size.counts', {
+      slides: span(shape.slides),
+      quizzes: span(shape.practice),
+    })}`;
+  };
+  const sizeNumber = questions.length + 1;
 
   const answers = (): BriefAnswer[] =>
     questions.flatMap((q) => {
@@ -113,10 +169,97 @@ export function CourseBrief({
             </div>
           </li>
         ))}
+        <li className="flex flex-col gap-2" data-testid="course-brief-size">
+          <p className="text-sm font-medium text-n-ink">
+            <span className="mr-1.5 text-n-ink-3">{sizeNumber}.</span>
+            {t('home.brief.sizeQuestion')}
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div
+              role="radiogroup"
+              aria-label={t('home.brief.sizeQuestion')}
+              className="inline-flex flex-wrap rounded-full border border-n-line p-0.5"
+            >
+              {SIZE_CHOICES.map((choice) => {
+                const on = size === choice;
+                return (
+                  <button
+                    key={choice}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    disabled={busy}
+                    data-size={choice}
+                    onClick={() => setSize(choice)}
+                    className={cn(
+                      'h-7 rounded-full px-3 text-[13px] transition-colors',
+                      on ? 'bg-n-ink text-white dark:text-black' : 'text-n-ink hover:bg-n-hover',
+                    )}
+                  >
+                    {sizeLabel(choice)}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={size === 'custom'}
+              disabled={busy}
+              data-size="custom"
+              onClick={() => setSize('custom')}
+              className={cn(
+                'h-8 rounded-full border px-3 text-[13px] transition-colors',
+                size === 'custom'
+                  ? 'border-n-ink bg-n-ink text-white dark:text-black'
+                  : 'border-n-line text-n-ink hover:bg-n-hover',
+              )}
+            >
+              {t('home.brief.size.custom')}
+            </button>
+          </div>
+          <p className="text-[13px] text-n-ink-2" aria-live="polite">
+            {sizeHint()}
+          </p>
+          {size === 'custom' ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="flex flex-col gap-1 text-[13px] text-n-ink">
+                {t('home.brief.size.slides', { n: String(customSlides) })}
+                <input
+                  type="range"
+                  min={CUSTOM_SLIDES_RANGE[0]}
+                  max={CUSTOM_SLIDES_RANGE[1]}
+                  value={customSlides}
+                  disabled={busy}
+                  onChange={(e) => setCustomSlides(Number(e.target.value))}
+                  className="accent-n-ink"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-[13px] text-n-ink">
+                {customEvery === 0
+                  ? t('home.brief.size.practiceEnd')
+                  : t('home.brief.size.practiceEvery', { n: String(customEvery) })}
+                <input
+                  type="range"
+                  // 1 on the slider stands for "one quiz at the end".
+                  min={CUSTOM_PRACTICE_EVERY_RANGE[0] - 1}
+                  max={CUSTOM_PRACTICE_EVERY_RANGE[1]}
+                  value={customEvery === 0 ? CUSTOM_PRACTICE_EVERY_RANGE[0] - 1 : customEvery}
+                  disabled={busy}
+                  onChange={(e) => {
+                    const value = Number(e.target.value);
+                    setCustomEvery(value < CUSTOM_PRACTICE_EVERY_RANGE[0] ? 0 : value);
+                  }}
+                  className="accent-n-ink"
+                />
+              </label>
+            </div>
+          ) : null}
+        </li>
         {slideTemplates ? (
           <li className="flex flex-col gap-2">
             <p className="text-sm font-medium text-n-ink">
-              <span className="mr-1.5 text-n-ink-3">{questions.length + 1}.</span>
+              <span className="mr-1.5 text-n-ink-3">{sizeNumber + 1}.</span>
               {t('home.brief.lookQuestion')}
             </p>
             <div
@@ -178,7 +321,7 @@ export function CourseBrief({
           type="button"
           data-testid="course-brief-start"
           disabled={busy}
-          onClick={() => onStart(answers(), look)}
+          onClick={() => onStart(answers(), { slideTemplate: look, courseSize: courseSize() })}
           className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {t('home.brief.start')}
