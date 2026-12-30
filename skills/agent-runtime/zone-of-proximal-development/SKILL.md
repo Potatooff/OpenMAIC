@@ -1,6 +1,6 @@
 ---
 name: zone-of-proximal-development
-description: "Design a coherent assessment-and-practice lesson using zone-of-proximal-development principles: independent diagnosis, targeted review, supported practice, fresh independent checks, and an evidence-based next step. Use for 习题课（最近发展区）, 最近发展区, 测验习题课, diagnostic review lessons, or guided-to-independent practice. Can also run one practice cycle in chat; do not turn a request for a single exercise or theory explanation into a full lesson."
+description: "Practice lessons: an independent attempt to diagnose, targeted review, supported practice, a fresh independent check and an evidence-based next step. Use for practice, review or exercise lessons (习题课). Can also run one practice cycle in chat."
 metadata:
   title: "习题课（最近发展区）"
   version: "0.2.0-experimental"

@@ -1,7 +1,7 @@
 ---
 name: deep-research
 title: "深度调研"
-description: Courses whose content rests on current, external or real-world facts that must be verified against live sources before being taught — recent events, market or policy data, product and version specifics, scientific developments, named cases. Researches the topic first, keeps a claim-to-source ledger, and grounds the outline and every page in what was actually fetched. Use when the request depends on up-to-date or externally checkable facts; not for timeless textbook topics that stand on established knowledge alone.
+description: "Courses built on current or checkable outside facts (recent events, data, versions, named cases): researches first, keeps a claim-to-source list and grounds every page in what was fetched. Not for timeless textbook topics."
 ---
 
 # Deep Research course design

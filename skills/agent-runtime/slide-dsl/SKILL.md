@@ -1,7 +1,7 @@
 ---
 name: slide-dsl
 title: "页面数据结构"
-description: Field-level reference for the Poet slide canvas DSL — canvas geometry, background, theme, z-order, JSON Pointer patching with read_stage and patch_stage, closed structure-schema validation, core element fields (text, shape, image, line, latex), raw prose HTML/CSS rendering rules, and on-demand references for specialized elements (chart, table, code, video, audio) and PPTX export parity. Nothing filters markup or normalizes values; the structure schema is the only write gate. Load before patching unfamiliar slide fields, after a rejected patch, or when an accepted edit produces no visible change. This is a field reference and not a procedure — page-clone and pro-editing govern edit workflows, and slide-craft governs visual design.
+description: "Field reference for the slide canvas: element fields and legal values, patching with read_stage and patch_stage, schema validation, and references for charts, tables, code and media. Load before patching unfamiliar fields or after a rejected or invisible edit. A field reference and not a procedure: page-clone and pro-editing run edits, slide-craft governs design."
 ---
 
 # The slide DSL

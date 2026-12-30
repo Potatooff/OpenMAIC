@@ -12,7 +12,6 @@ import {
 import { findUserSkill, UserSkillError } from '@/lib/server/agent-runtime/user-skills';
 import {
   buildBuiltinSkillZip,
-  buildOpenClawSkillZip,
   buildUserSkillZip,
   isSafeSkillId,
   parseUserSkillMarkdown,
@@ -83,7 +82,6 @@ export const getSkill = served<'getSkill'>(
 
 async function skillZip(id: string, ownerId: string): Promise<Buffer | null> {
   if (!isSafeSkillId(id)) return null;
-  if (id === 'openmaic') return buildOpenClawSkillZip();
   const builtin = await buildBuiltinSkillZip(id);
   if (builtin) return builtin;
   const skill = await findUserSkill(id, ownerId);

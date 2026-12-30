@@ -1,7 +1,7 @@
 ---
 name: fact-check
 title: "事实核查"
-description: "Improve factual reliability while creating or reviewing a course or supplied content. Use when the user asks to fact-check, verify accuracy, reduce hallucinations, make a reliable course, or mentions 事实性错误、知识性错误、专业知识准确性、可靠性. During creation, checks the completed pages before delivery; on existing content, returns a short evidence-backed report and lets the user choose what to fix. Not for grammar, style, or layout. Combine with deep-research when current evidence is the course's main subject."
+description: "Check facts while creating or reviewing a course or supplied content, then fix them or report with evidence. Use when the user asks to fact-check, verify accuracy or reduce errors. Not for grammar or layout; use deep-research when current facts are the subject."
 ---
 
 # Fact check

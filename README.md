@@ -30,7 +30,6 @@
   <a href="https://jcst.ict.ac.cn/en/article/doi/10.1007/s11390-025-6000-0"><img src="https://img.shields.io/badge/Paper-JCST'26-blue?style=flat-square" alt="Paper"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg?style=flat-square" alt="License: MIT"/></a>
   <a href="https://open.maic.chat/"><img src="https://img.shields.io/badge/Demo-Live-brightgreen?style=flat-square" alt="Live Demo"/></a>
-  <a href="#-agent-workbench-integration"><img src="https://img.shields.io/badge/OpenClaw-Integration-F4511E?style=flat-square" alt="OpenClaw Integration"/></a>
   <a href="#lemonade-local-ai"><img src="https://img.shields.io/badge/Lemonade-Local_AI-FFD43B?style=flat-square" alt="Lemonade Local AI"/></a>
   <a href="https://github.com/THU-MAIC/OpenMAIC/stargazers"><img src="https://img.shields.io/github/stars/THU-MAIC/OpenMAIC?style=flat-square" alt="Stars"/></a>
   <br/>
@@ -47,7 +46,7 @@
 <p align="center">
   <a href="./README.md">English</a> | <a href="./README-zh.md">简体中文</a>
   <br/>
-  <a href="https://open.maic.chat/">Live Demo</a> · <a href="#-quick-start">Quick Start</a> · <a href="#lemonade-local-ai">Lemonade</a> · <a href="#funasr-local-asr">FunASR</a> · <a href="#-features">Features</a> · <a href="#-use-cases">Use Cases</a> · <a href="#-agent-workbench-integration">OpenClaw</a>
+  <a href="https://open.maic.chat/">Live Demo</a> · <a href="#-quick-start">Quick Start</a> · <a href="#lemonade-local-ai">Lemonade</a> · <a href="#funasr-local-asr">FunASR</a> · <a href="#-features">Features</a> · <a href="#-use-cases">Use Cases</a>
 </p>
 
 ## 🗞️ News
@@ -91,7 +90,7 @@ Full history in the [changelog](CHANGELOG.md).
 
 ## 📖 Overview
 
-**OpenMAIC** (Open Multi-Agent Interactive Classroom) is an open-source AI platform that turns any topic or document into a rich, interactive classroom experience. Powered by multi-agent orchestration, it generates slides, quizzes, interactive simulations, and project-based learning activities — all delivered by AI teachers and AI classmates who can speak, draw on a whiteboard, and engage in real-time discussions with you. The built-in OpenMAIC Skill works with [OpenClaw](https://github.com/openclaw/openclaw) as well as agent workbenches such as Codex, DeepSeek, and WorkBuddy, so you can generate classrooms from messaging apps like Feishu, Slack, or Telegram, or right inside your IDE.
+**OpenMAIC** (Open Multi-Agent Interactive Classroom) is an open-source AI platform that turns any topic or document into a rich, interactive classroom experience. Powered by multi-agent orchestration, it generates slides, quizzes, interactive simulations, and project-based learning activities — all delivered by AI teachers and AI classmates who can speak, draw on a whiteboard, and engage in real-time discussions with you.
 
 https://github.com/user-attachments/assets/8f3f1e5f-1468-4e93-8054-afeeea683a61
 
@@ -102,7 +101,6 @@ https://github.com/user-attachments/assets/8f3f1e5f-1468-4e93-8054-afeeea683a61
 - **Rich scene types** — Slides, quizzes, interactive HTML simulations, and project-based learning (PBL)
 - **Whiteboard & TTS** — Agents draw diagrams, write formulas, and explain out loud
 - **[Export anywhere](packages/docs/content/docs/getting-started.mdx#export-a-classroom)** — A `.pptx` that keeps every scene, one offline `.html` file that plays the whole lesson, or a classroom ZIP to move it to another deployment
-- **[Agent workbench integration](#-agent-workbench-integration)** — The OpenMAIC Skill supports OpenClaw, Codex, DeepSeek, WorkBuddy, and more — generate classrooms from Feishu, Slack, Telegram, 20+ messaging apps, or your IDE
 
 ## 🚀 Quick Start
 
@@ -632,7 +630,7 @@ blobs:
 | **Configure the classroom** | List available voices, set the agent roster, and clone/register a voice when a pluggable registration adapter is configured |
 
 Built-in skills (see [skills/README.md](skills/README.md)) cover curriculum planning, deep research, interactive,
-lecture, workshop, vocational, and other teaching styles, slide/stage craft,
+lecture, workshop, and other teaching styles, slide/stage craft,
 PPTX import, editing, and style reuse. User-authored skills are stored per owner
 and can be created, read, and patched through the same runtime.
 
@@ -855,78 +853,6 @@ Choose a role and collaborate with AI agents on structured projects with milesto
 </tr>
 </table>
 
-### <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/openclaw.png" height="22" align="top"/> Agent Workbench Integration
-
-<table>
-<tr>
-<td valign="top">
-
-The OpenMAIC skill package (`skills/openmaic/`) uses the standard SKILL.md format and can be loaded by various agent workbenches — besides OpenClaw, this includes **Codex**, **DeepSeek**, **WorkBuddy**, and others. It is a guided SOP covering the live demo, local setup, classroom generation, and secondary development on top of the `@openmaic/*` SDK.
-
-[OpenClaw](https://github.com/openclaw/openclaw) is a personal AI assistant that connects to the messaging platforms you already use (Feishu, Slack, Discord, Telegram, WhatsApp, etc.). With this integration, you can **generate and view interactive classrooms directly from your chat app** without ever touching a terminal.
-
-</td>
-<td width="360" valign="top">
-
-<img src="assets/openclaw-feishu-demo.gif" width="340"/>
-
-</td>
-</tr>
-</table>
-
-Just tell your agent assistant what you want to learn — it handles everything else:
-
-- **Hosted mode** — Grab an access code from [open.maic.chat](https://open.maic.chat/), save it in your config, and generate classrooms instantly — no local setup required
-- **Self-hosted mode** — Clone, install dependencies, configure API keys, and start the server — the skill guides you through each step
-- **Track progress** — Poll the async generation job and send you the link when ready
-- **Secondary development** — Guide you through building on top of OpenMAIC: create your own app with the `@openmaic/*` SDK (see the extend docs inside the skill)
-
-Every step asks for your confirmation first. No black-box automation.
-
-<table><tr><td>
-
-**Available on ClawHub** — Install with one command:
-
-```bash
-clawhub install openmaic
-```
-
-Or, in other agent workbenches such as Codex, DeepSeek, or WorkBuddy, import the `skills/openmaic/` folder from the repo (or its zipped archive) into the workbench to use it:
-
-</td></tr></table>
-
-<details>
-<summary>Configuration & details</summary>
-
-| Phase | What the skill does |
-|------|-------------|
-| **Clone** | Detect an existing checkout or ask before cloning/installing |
-| **Startup** | Choose between `pnpm dev`, `pnpm build && pnpm start`, or Docker |
-| **Provider Keys** | Recommend a provider path; you edit `.env.local` yourself |
-| **Generation** | Submit an async generation job and poll until it completes |
-
-Optional config in `~/.openclaw/openclaw.json`:
-
-```jsonc
-{
-  "skills": {
-    "entries": {
-      "openmaic": {
-        "config": {
-          // Hosted mode: paste your access code from open.maic.chat
-          "accessCode": "sk-xxx",
-          // Self-hosted mode: local repo path and URL
-          "repoDir": "/path/to/OpenMAIC",
-          "url": "http://localhost:3000"
-        }
-      }
-    }
-  }
-}
-```
-
-</details>
-
 ### Export
 
 | Format | Description |
@@ -1058,13 +984,10 @@ OpenMAIC/
 │
 ├── render-service/             # MP4 video export render service (Chromium + FFmpeg, standalone container)
 │
-├── skills/                     # Built-in runtime skills & external agent skill (see skills/README.md)
+├── skills/                     # Built-in runtime skills (see skills/README.md)
 │   ├── agent-runtime/          #   Built-in Agent Workbench skills (planning, teaching styles, editing, DSL)
 │   ├── classroom/              #   Classroom Q&A explanation skill
-│   ├── pbl/                    #   PBL v3 teaching harness step skills
-│   └── openmaic/               #   External OpenClaw / ClawHub / IDE guided SOP skill
-│       ├── SKILL.md            #     Thin router with confirmation rules
-│       └── references/         #     On-demand SOP sections (generation, deployment, extending, …)
+│   └── pbl/                    #   PBL v3 teaching harness step skills
 │
 ├── configs/                    # Shared constants (shapes, fonts, line styles)
 └── public/                     # Static assets (logos, avatars)

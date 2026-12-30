@@ -1,7 +1,7 @@
 ---
 name: pro-editing
 title: "专业编辑"
-description: Professional editing of a course that already exists. Use when the user wants to revise, improve, restructure or polish pages the course already has — fix a page, tune a layout, repair a quiz, reword narration, reorder the deck, or raise the quality of the whole course. Not for building a new course from scratch.
+description: "Revise a course that already exists: fix a page, tune a layout, repair a quiz, reword narration, reorder the deck or raise the quality of the whole course. Not for building a new course from scratch."
 ---
 
 # Professional course editing

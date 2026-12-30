@@ -1,6 +1,6 @@
 # Skills
 
-This directory contains the Markdown skills shipped with OpenMAIC. Each skill's `SKILL.md` is the source of truth for its exact instructions; this document is a map of how the four subdirectories differ, how skills are structured and loaded, and where to find each built-in skill.
+This directory contains the Markdown skills shipped with OpenMAIC. Each skill's `SKILL.md` is the source of truth for its exact instructions; this document is a map of how the three subdirectories differ, how skills are structured and loaded, and where to find each built-in skill.
 
 ## Directory Layout
 
@@ -9,19 +9,18 @@ This directory contains the Markdown skills shipped with OpenMAIC. Each skill's 
 | [`agent-runtime/`](agent-runtime/) | Built-in skills for the Agent Workbench (course planning, teaching styles, editing, imports, and DSL references). Users can invoke them with `/handle` in the composer or let the agent load them on demand. | [`lib/server/agent-runtime/skills.ts`](../lib/server/agent-runtime/skills.ts) | `OPENMAIC_AGENT_SKILLS_DIR` |
 | [`classroom/`](classroom/) | Built-in skills used for in-classroom Q&A explanations, independent of the authoring catalog. | [`lib/server/agent-runtime/skills.ts`](../lib/server/agent-runtime/skills.ts) | `OPENMAIC_CLASSROOM_SKILLS_DIR` |
 | [`pbl/`](pbl/) | Platform step skills for the PBL v3 teaching harness. Loaded by the server to guide each milestone role and step; see [`lib/pbl/v3/TEACHING-HARNESS.md`](../lib/pbl/v3/TEACHING-HARNESS.md). | [`lib/server/pbl-v3/base-skills.ts`](../lib/server/pbl-v3/base-skills.ts) | — |
-| [`openmaic/`](openmaic/) | Standalone external skill packaged for OpenClaw, ClawHub, Codex, DeepSeek, WorkBuddy, and similar agent workbenches to set up, drive, or extend OpenMAIC. | Imported by external agent workbenches | — |
 
 User-authored workbench skills are stored per owner in the database (`@openmaic/storage`) rather than checked into this directory.
 
 ## Skill Structure & Discovery
 
-Each skill lives in its own directory (`<group>/<name>/`, or `openmaic/` at the root of this directory) with:
+Each skill lives in its own directory (`<group>/<name>/`) with:
 
 - **`SKILL.md` (required)** — YAML frontmatter followed by the Markdown instructions.
   - `name`: stable identifier matching the directory name (used as the `/handle` in the workbench).
   - `title` or `metadata.title`: display name read by the loader (required for every shipped `agent-runtime/` skill).
   - `description`: summary exposed to the model for discovery and activation.
-- **`references/` (optional)** — Detailed sub-documents loaded on demand via the agent's `read` tool so `SKILL.md` stays compact (for example, [`slide-dsl`](agent-runtime/slide-dsl/SKILL.md), [`stage-dsl`](agent-runtime/stage-dsl/SKILL.md), and [`openmaic`](openmaic/SKILL.md)).
+- **`references/` (optional)** — Detailed sub-documents loaded on demand via the agent's `read` tool so `SKILL.md` stays compact (for example, [`slide-dsl`](agent-runtime/slide-dsl/SKILL.md), [`stage-dsl`](agent-runtime/stage-dsl/SKILL.md)).
 - **`outline-constraints.json` (optional, `agent-runtime/` only)** — Machine-checkable outline guardrails (scene count, allowed scene/widget types, type mix ratios, consecutive widget rules) evaluated after outline generation; violations are returned to the agent as diagnostics.
 
 In the Agent Workbench, the system prompt lists only skill metadata (`<available_skills>`). A skill's body enters the conversation only when the agent opens its `SKILL.md` with `read` or when the user preloads it with `/handle`, keeping skill activation durable across crash recovery and session resume.
@@ -37,7 +36,7 @@ This index summarizes the skills currently shipped in the repository. Because sk
 | Skill | Display title | Purpose | Extras |
 | --- | --- | --- | --- |
 | [`stage-design`](agent-runtime/stage-design/SKILL.md) | 课堂设计 | Baseline workflow for building a single classroom end to end (planning, tool order, roster, narration, and verification). | — |
-| [`curriculum-planner`](agent-runtime/curriculum-planner/SKILL.md) | 系列课规划 | Plans multi-stage course series (e.g. multi-day tracks or book-to-series courses) into a shared folder after explicit sign-off. | — |
+| [`curriculum-planner`](agent-runtime/curriculum-planner/SKILL.md) | 系列课规划 | Plans multi-stage course series (e.g. multi-day tracks or book-to-series courses) into a shared folder after explicit sign-off, including spiral series where core ideas return at rising depth. | — |
 | [`long-form-sitting`](agent-runtime/long-form-sitting/SKILL.md) | 长课规划 | Plans real-time 25–240 minute sittings into teaching modules with page and narration budgets. | — |
 
 #### Course Formats & Teaching Styles
@@ -48,17 +47,12 @@ This index summarizes the skills currently shipped in the repository. Because sk
 | [`deep-research`](agent-runtime/deep-research/SKILL.md) | 深度调研 | Evidence-grounded courses for current or external facts, verified against live sources with a claim-to-source ledger. | `outline-constraints.json` |
 | [`lecture-style`](agent-runtime/lecture-style/SKILL.md) | 大师讲授 | Continuous masterclass lecturing carried by dense slides, long argument-building narration, and deliberate checkpoints. | `outline-constraints.json` |
 | [`workshop-style`](agent-runtime/workshop-style/SKILL.md) | 互动工作坊 | Hands-on learn-by-doing workshops with frequent exercises/checks and a closing mini-project. | `outline-constraints.json` |
-| [`vocational`](agent-runtime/vocational/SKILL.md) | 职业实训 | Occupational and technical training built around real work tasks, equipment state, safety boundaries, and GO/STOP decisions. | `outline-constraints.json` |
-| [`teacher-style-clone`](agent-runtime/teacher-style-clone/SKILL.md) | 名师风格 | Captures a teacher's speaking and teaching style from uploaded classroom recordings or handouts. | `outline-constraints.json` |
 
 #### Pedagogical Frameworks
 
 | Skill | Display title | Purpose | Extras |
 | --- | --- | --- | --- |
 | [`feynman-learning`](agent-runtime/feynman-learning/SKILL.md) | 费曼学习法 | Structures lessons as a Feynman teach-back cycle: explain first, expose gaps, rebuild via Socratic prompts, and transfer. | — |
-| [`understanding-by-design`](agent-runtime/understanding-by-design/SKILL.md) | 理解本位设计（UbD） | Backward-design planning around enduring understandings, essential questions, GRASPS evidence, and WHERETO experiences. | — |
-| [`spiral-curriculum`](agent-runtime/spiral-curriculum/SKILL.md) | 螺旋式课程设计 | Designs multi-stage series around a core concept spine revisited at increasing depth and abstraction. | — |
-| [`k12-core-literacy-planning`](agent-runtime/k12-core-literacy-planning/SKILL.md) | 核心素养教学设计 | Chinese K-12 core-literacy lesson design built around authentic contexts, task groups, and performance assessment. | `references/` |
 | [`predict-observe-explain`](agent-runtime/predict-observe-explain/SKILL.md) | 探究课（预测—观察—解释） | Inquiry lessons structured around a Predict–Observe–Explain (POE) cycle grounded in observable evidence. | `references/`, experimental (`0.1.0-experimental`) |
 | [`zone-of-proximal-development`](agent-runtime/zone-of-proximal-development/SKILL.md) | 习题课（最近发展区） | Diagnostic assessment-and-practice lessons using independent attempts, targeted review, scaffolding, and fresh checks. | `references/`, experimental (`0.2.0-experimental`) |
 
@@ -67,7 +61,6 @@ This index summarizes the skills currently shipped in the repository. Because sk
 | Skill | Display title | Purpose | Extras |
 | --- | --- | --- | --- |
 | [`learning-to-learn`](agent-runtime/learning-to-learn/SKILL.md) | 学会学习（Learning to Learn） | Weaves learning strategies and metacognition (retrieval, self-explanation, monitoring) into a subject lesson as a parallel goal. | — |
-| [`social-emotional-learning`](agent-runtime/social-emotional-learning/SKILL.md) | 社会情感学习（SEL） | Weaves social-emotional learning (empathy, self-management, collaboration, resilience) into a subject lesson as a parallel goal. | — |
 | [`fact-check`](agent-runtime/fact-check/SKILL.md) | 事实核查 | Verifies factual accuracy during course creation or returns an evidence-backed review report for existing content. | — |
 
 #### Import, Reuse & Editing
@@ -117,12 +110,6 @@ Platform step skills loaded by [`lib/server/pbl-v3/base-skills.ts`](../lib/serve
 | [`pbl-repair`](pbl/pbl-repair/SKILL.md) | Repair a failed test | Guides project repair after a recorded test failure. |
 | [`pbl-explanation`](pbl/pbl-explanation/SKILL.md) | Project explanation board | Teaches with spoken explanations and an optional persistent explanation board. |
 | [`pbl-recap`](pbl/pbl-recap/SKILL.md) | Reflect on the project | Reviews the completed milestone based on what was actually recorded. |
-
-### External Agent Skill (`openmaic/`)
-
-| Skill | Purpose | Extras |
-| --- | --- | --- |
-| [`openmaic`](openmaic/SKILL.md) | Guided SOP for external agent workbenches (OpenClaw, ClawHub, Codex, DeepSeek, WorkBuddy, etc.) covering live demo, local setup, provider keys, classroom generation, and `@openmaic/*` SDK development. | `references/` |
 
 ## Adding a Built-in Agent Skill
 

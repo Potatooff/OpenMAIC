@@ -1,7 +1,7 @@
 ---
 name: style-clone
 title: "名师复刻"
-description: Building a new course inside someone else's deck — import the deck as a library of layouts, then produce each page of the new course by copying the layout that fits it and rewriting that copy's content element by element, so the result reads as though the original author made it. Use when the session has an imported deck (or a `.pptx` to import) and the ask is to teach new material in its design — its palette, its typography, its way of dividing a page. Not for a straight import that must stay slide-for-slide identical to the file (that is `pptx-import`), and not for extracting how a teacher speaks from a recording or handout (that is `teacher-style-clone`, which supplies the voice while this one supplies the look; the two compose).
+description: "Teach new material inside an imported deck's design: use the deck as a layout library and copy-then-rewrite the fitting layout for each page. Not for a slide-for-slide import of a .pptx (that is pptx-import)."
 ---
 
 # Cloning a deck's style
@@ -190,16 +190,16 @@ This is the core loop. For each outline entry, in ascending page order:
    words: a slot whose source had a coloured `<span>` keeps a coloured `<span>`;
    one that had three `<p>` paragraphs stays three paragraphs. Source HTML in,
    source HTML out.
-7. **Put a real picture where the layout wants one.** Call
-   `generate_image({ prompt, aspectRatio?, styleHint? })` for the visual, then
-   `patch_stage` `set` its returned `src` onto the layout's existing image element
+7. **Put a real picture where the layout wants one.** Pictures come from the
+   user's materials: find one with `list_materials` or `search_material`, call
+   `use_material_media` to copy it into the course, then `patch_stage` `set` its
+   returned `src` onto the layout's existing image element
    (`/content/canvas/elements/N/src`), or `add_element` a full-fidelity image element where
-   the layout has none. Match `aspectRatio` to
-   the box, and put the deck's palette and art direction into `styleHint` — a deck
-   built on flat diagrams must not suddenly grow a glossy stock photo. Never leave
-   an empty frame, and never invent a `src`: if `generate_image` is not registered
-   in this session, say so in one sentence and leave the layout without an image
-   rather than with a broken one.
+   the layout has none. Pick a picture whose shape fits the box and whose look fits
+   the deck — a deck built on flat diagrams must not suddenly grow a glossy stock
+   photo. This app does not generate images. Never leave an empty frame, and never
+   invent a `src`: if no material fits, say so in one sentence and delete the image
+   slot rather than leave a broken one.
 8. **Resolve a capacity mismatch in this order**, which is `page-clone`'s rule
    applied page after page: cut the wording to what the layout holds →
    `delete_element` the slots you cannot meaningfully fill → move to a roomier
@@ -265,11 +265,6 @@ Keep the teaching persona consistent with the source
 course's register — how formal it is, how it addresses the learner, how much it
 explains versus asserts. A deck whose look is faithfully reproduced but narrated
 in a completely different voice does not read as the same author's work.
-
-If the session also has a recording or handout by the same teacher, run
-`teacher-style-clone` for the delivery profile and apply its findings to the
-narration. The two skills compose: that one supplies the voice, this one
-supplies the look.
 
 Then read every page back with `read_stage detail:"source"` and check **what the narration says**,
 not only that each speech action has an `audioId`. Narration is written from the

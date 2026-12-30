@@ -142,11 +142,9 @@
       "deep-interactive": "심층 인터랙티브",
       "deep-research": "심층 리서치",
       "journal-style": "다이어리 스타일",
-      "k12-core-literacy-planning": "핵심역량 수업 설계",
       "long-form-sitting": "장기 수업 설계",
       "lecture-style": "마스터클래스 강의",
       "page-clone": "페이지 복제",
-      "papercraft-genui": "종이 공예 GenUI",
       "pptx-import": "PPT 가져오기",
       "predict-observe-explain": "탐구 수업(예측–관찰–설명)",
       "pro-editing": "전문 편집",
@@ -154,8 +152,6 @@
       "slide-dsl": "페이지 데이터 구조",
       "stage-design": "수업 설계",
       "style-clone": "덱 스타일 복제",
-      "teacher-style-clone": "강사 스타일",
-      "vocational": "직업 실습",
       "workshop-style": "인터랙티브 워크숍"
     }
   },

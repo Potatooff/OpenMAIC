@@ -1,7 +1,7 @@
 ---
 name: slide-craft
 title: "页面设计"
-description: The design law of a slide page — canvas geometry, the text height table, the type scale, contrast pairs, spacing rhythm, and which element type carries which content. Load it when patching slide elements one at a time, when a fix is about colour or contrast, when text has to grow or shrink inside a box, when a page feels crowded or empty, or when replacement content needs real rich-text structure. It is the standard `page-clone` and `pro-editing` edit against, not a procedure of its own — those two decide which pages to touch and in what order, this one decides what a good page looks like when you put it back.
+description: "Slide design rules: canvas, text height table, type scale, contrast, spacing and which element carries what. Load when patching slide elements, fixing contrast, resizing text, or a page feels crowded or empty. The standard page-clone and pro-editing edit against, not a procedure of its own."
 ---
 
 # The design law of a slide page

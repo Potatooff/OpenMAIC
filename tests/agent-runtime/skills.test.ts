@@ -301,66 +301,16 @@ describe('shipped skill constraints', () => {
     }
   });
 
-  it('ships the K-12 core-literacy skill as an OpenMAIC-native classroom flow', async () => {
-    const root = join(process.cwd(), 'skills/agent-runtime/k12-core-literacy-planning');
-    const md = readFileSync(join(root, 'SKILL.md'), 'utf8');
-    const skill = (await listSkills()).find(
-      (candidate) => candidate.id === 'k12-core-literacy-planning',
-    );
-
-    expect(skill).toMatchObject({
-      name: 'k12-core-literacy-planning',
-      title: '核心素养教学设计',
-      source: 'builtin',
-      constraints: null,
-    });
-    expect(md).toContain('create_stage');
-    expect(md).toContain('set_roster');
-    expect(md).toContain('list_scenes');
-    expect(md).toContain('generate_tts');
-    expect(md).toContain('read_stage');
-    expect(md).toContain('patch_stage');
-    expect(md).toContain('references/core-literacy.md');
-    expect(md).toContain('references/subjects/languages.md');
-    expect(md).toContain('references/subjects/mathematics.md');
-    expect(md).toContain('references/subjects/science.md');
-    expect(md).toContain('references/subjects/humanities.md');
-    expect(md).toContain('Do not produce a Word lesson plan');
-
-    const grounding = readFileSync(join(root, 'references/core-literacy.md'), 'utf8');
-    expect(grounding).toContain('文化自信、语言运用、思维能力、审美创造');
-    expect(grounding).toContain('数学抽象、逻辑推理、数学建模');
-    expect(grounding).toContain('宏观辨识与微观探析');
-    expect(grounding).toContain('信息意识、计算思维');
-  });
-
   it('ships the promoted teaching methods as official skills', async () => {
     const loaded = await listSkills();
-    const ubd = loaded.find((skill) => skill.id === 'understanding-by-design');
-    const sel = loaded.find((skill) => skill.id === 'social-emotional-learning');
     const learning = loaded.find((skill) => skill.id === 'learning-to-learn');
     const feynman = loaded.find((skill) => skill.id === 'feynman-learning');
-    const spiral = loaded.find((skill) => skill.id === 'spiral-curriculum');
-
-    expect(ubd).toMatchObject({
-      title: '理解本位设计（UbD）',
-      source: 'builtin',
-    });
-    expect(ubd?.content).toContain('GRASPS');
-    expect(ubd?.content).toContain('WHERETO');
-
-    expect(sel).toMatchObject({
-      title: '社会情感学习（SEL）',
-      source: 'builtin',
-    });
-    expect(sel?.content).toContain('/understanding-by-design');
+    const planner = loaded.find((skill) => skill.id === 'curriculum-planner');
 
     expect(learning).toMatchObject({
       title: '学会学习（Learning to Learn）',
       source: 'builtin',
     });
-    expect(learning?.content).toContain('/understanding-by-design');
-    expect(learning?.content).toContain('/social-emotional-learning');
 
     expect(feynman).toMatchObject({
       title: '费曼学习法',
@@ -369,13 +319,10 @@ describe('shipped skill constraints', () => {
     expect(feynman?.content).toContain('学习者先讲，AI 后介入');
     expect(feynman?.content).toContain('/learning-to-learn');
 
-    expect(spiral).toMatchObject({
-      title: '螺旋式课程设计',
-      source: 'builtin',
-    });
-    expect(spiral?.content).toContain('Revisit 不等于 Review');
-    expect(spiral?.content).toContain('/feynman-learning');
-    expect(spiral?.content).toContain('/curriculum-planner');
+    // Spiral series planning lives inside curriculum-planner.
+    expect(planner?.description).toContain('spiral');
+    expect(planner?.content).toContain('A return is not a review');
+    expect(planner?.content).toContain('Planning words stay off the pages');
   });
 
   it('ships fact-check as an evidence-backed creation and review skill', async () => {
@@ -388,7 +335,6 @@ describe('shipped skill constraints', () => {
       source: 'builtin',
       constraints: null,
     });
-    expect(factCheck?.description).toContain('事实性错误');
     expect(factCheck?.description).toContain('deep-research');
     expect(factCheck?.description).toContain('while creating or reviewing');
     expect(availableSkillsPromptBlock(all)).toContain('<name>fact-check</name>');
@@ -915,7 +861,6 @@ describe('pedagogy style skills', () => {
     const lecture = (await findSkill('lecture-style'))!.description;
     const workshop = (await findSkill('workshop-style'))!.description;
     expect(lecture.toLowerCase()).toContain('masterclass');
-    expect(lecture).toContain('大师课');
     expect(workshop.toLowerCase()).toContain('workshop');
     expect(workshop).toContain('动手');
     expect(lecture).toContain('workshop-style');
@@ -961,12 +906,11 @@ describe('pedagogy style skills', () => {
 });
 
 describe('style-clone', () => {
-  it('is discoverable and distinct from teacher-style-clone', async () => {
+  it('is discoverable and routes a straight import to pptx-import', async () => {
     const all = await listSkills();
     const clone = all.find((s) => s.id === 'style-clone');
     expect(clone).toBeTruthy();
     expect(availableSkillsPromptBlock(all)).toContain('<name>style-clone</name>');
-    expect(clone!.description).toContain('teacher-style-clone');
     expect(clone!.description.toLowerCase()).toContain('pptx');
     expect(clone!.description).toContain('pptx-import');
   });
@@ -1060,7 +1004,7 @@ describe('style-clone', () => {
 
   it('places real pictures and repairs broken pages inside a budget', async () => {
     const clone = flat((await findSkill('style-clone'))!.content);
-    for (const token of ['generate_image', 'styleHint', 'aspectRatio']) {
+    for (const token of ['use_material_media', 'list_materials', 'does not generate images']) {
       expect(clone, token).toContain(token);
     }
     expect(clone).toContain('never invent a `src`');
@@ -1122,7 +1066,8 @@ describe('page-clone', () => {
     ]) {
       expect(pageClone, token).toContain(token);
     }
-    expect(pageClone).toContain('generate_image');
+    expect(pageClone).toContain('use_material_media');
+    expect(pageClone).not.toContain('generate_image');
     expect(pageClone).toContain('`style-clone`');
     for (const courseLevel of ['import_pptx', 'generate_outline', 'generate_roster']) {
       expect(pageClone, courseLevel).not.toContain(courseLevel);

@@ -22,6 +22,7 @@ of upstream `main`:
 | `feat!: replace the AI SDK with an in-repo model-call layer on pi-ai` | The `ai` and `@ai-sdk/*` packages are removed. `lib/ai/core` keeps the same names (`generateText`, `streamText`, `tool`, …) on pi-ai. |
 | `feat!: drop support code for old settings` | No compatibility with old setups: a removed preset or slot in `openmaic.yml` or a workspace stops startup or a save with its position, old provider variables and `server-providers.yml` are not read, and nothing is logged about them. |
 | `feat(skills): Pi 1.12 skill rules…` | The skill loader follows Pi 1.12's rules. Two skills from Anthropic's collection (`frontend-design`, `theme-factory`, Apache 2.0) are added under `skills/agent-runtime/`. |
+| `feat!(skills): cut unused built-in skills…` | Seven built-in skills are removed (`vocational`, `k12-core-literacy-planning`, `social-emotional-learning`, `understanding-by-design`, `teacher-style-clone`, `papercraft-genui`, and the external `skills/openmaic` setup skill with its ClawHub publishing). `spiral-curriculum` is folded into `curriculum-planner`. `page-clone` and `style-clone` take pictures from materials instead of image generation, `pptx-import` writes narration with `patch_stage`, `frontend-design` is reworded for lesson pages, and every description is shorter, so the Workbench's skill list costs about 1,300 tokens per call instead of about 3,500. |
 
 ## What stays
 

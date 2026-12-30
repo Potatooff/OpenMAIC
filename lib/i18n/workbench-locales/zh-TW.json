@@ -145,11 +145,9 @@
       "deep-interactive": "深度交互",
       "deep-research": "深度調研",
       "journal-style": "手帳風",
-      "k12-core-literacy-planning": "核心素養教學設計",
       "long-form-sitting": "長課規劃",
       "lecture-style": "大師講授",
       "page-clone": "頁面複刻",
-      "papercraft-genui": "紙雕 GenUI",
       "pptx-import": "PPT 匯入",
       "predict-observe-explain": "探究課（預測—觀察—解釋）",
       "pro-editing": "專業編輯",
@@ -157,8 +155,6 @@
       "slide-dsl": "頁面資料結構",
       "stage-design": "課堂設計",
       "style-clone": "名師複刻",
-      "teacher-style-clone": "名師風格",
-      "vocational": "職業實訓",
       "workshop-style": "互動工作坊"
     }
   },

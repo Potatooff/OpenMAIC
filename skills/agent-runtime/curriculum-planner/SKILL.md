@@ -1,7 +1,7 @@
 ---
 name: curriculum-planner
 title: "系列课规划"
-description: Multi-stage series — a request for several classrooms that belong together, like 「7 天学 Python」, a four-week onboarding track, a semester unit split across lessons, or "turn this book into a lesson per chapter". Clarifies the series brief, gets the user's explicit sign-off on the full lesson list before spending anything, then builds the stages one at a time into a shared folder. Use when the ask is a sequence of classrooms; not for a single stage, however large.
+description: "Plan and build a series of related classrooms (a multi-day track, a unit, one lesson per chapter) into a shared folder after the user signs off on the lesson list, including spiral series where core ideas return at rising depth. Not for a single stage."
 ---
 
 # Planning and building a stage series
@@ -144,6 +144,36 @@ no preview of the question you are about to ask.
   folder reads as a curriculum: 「第 3 天：把重复的活写成函数」 rather than
   「Python 基础（三）」.
 
+## When core ideas should come back (spiral series)
+
+Use this when the user asks for a spiral curriculum, or for a few core ideas
+that return across the series at rising depth, rather than topics covered once
+in order. It changes how the series is designed, not the gates or the loop.
+
+- **Spine first.** Before listing lessons, name 3–6 core ideas, each written as
+  one transferable understanding (a sentence, not a noun), with where the learner
+  starts and where they should end.
+- **A return is not a review.** Each time an idea comes back, it must be deeper
+  on at least one axis: more variables, more abstract (case to general model),
+  more formal (symbols, notation), linked to another core idea, a new
+  representation, a less familiar context, or its limits and counterexamples.
+  Pick one main step per return. A return that is only harder exercises, new
+  terms or the same context again is repetition: redesign it.
+- **Per-lesson plan.** For each stage note which ideas return, which are new,
+  what this return adds, and what is deliberately left open for a later one.
+  An early lesson may build a usable but incomplete model on purpose.
+- **Show it at Gate 2.** Present the spine and, per idea, when it appears and
+  what each return adds, next to the lesson list, so the user can move ideas or
+  change depth before anything is built.
+- **Read back before the next stage.** Before building a later lesson, read what
+  the earlier ones actually hold (`read_stage_outline`, then `read_stage` as
+  needed) and plan the return from that, not from the original plan.
+- **Planning words stay off the pages.** Spine, return, depth step and the like
+  live in briefs and the conversation, never in learner-visible titles or text.
+- **Final check.** Before Finishing, go idea by idea: does every idea return,
+  and is every return deeper than the one before? Fix the briefs or pages for
+  any that are not.
+
 ## The execution loop
 
 Once you have the go:
@@ -197,7 +227,7 @@ Close with:
 
 `stage-design` governs each individual stage; this skill adds the layer above it
 and never replaces it — read both. If a lesson in the series has a shape of its
-own — hands-on, vocational, research-backed — the matching topic skill applies
+own — hands-on, interactive, research-backed — the matching topic skill applies
 inside that stage. And if the subject rests on facts you would have to verify
 rather than recall, run `deep-research` BEFORE Gate 2, not after: a series plan
 the user approved is a plan you then have to build.
