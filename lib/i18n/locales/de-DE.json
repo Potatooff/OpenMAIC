@@ -244,7 +244,7 @@
     "error": {
       "invalidZip": "Ungültige Datei. Wähle eine .maic.zip- oder .pptx-Datei aus.",
       "damaged": "Diese Kursdatei ist unvollständig oder beschädigt. Exportiere den Kurs erneut und importiere die neue Datei.",
-      "newerVersion": "Dieser Kurs wurde mit einer neueren Version von OpenMAIC exportiert. Aktualisiere OpenMAIC und importiere ihn dann erneut.",
+      "newerVersion": "Dieser Kurs wurde mit einer neueren Version von Poet exportiert. Aktualisiere Poet und importiere ihn dann erneut.",
       "tooLarge": "Dieser Kurs ist zu groß. Eine Kursdatei darf höchstens 1 GB groß sein, jedes Bild, Audio oder Video darin höchstens 200 MB.",
       "storageFull": "Dein Speicher ist voll. Lösche Kurse oder Materialien, die du nicht mehr brauchst, und versuche es erneut.",
       "busy": "Es werden gerade zu viele Kurse importiert. Versuche es erneut, wenn einer fertig ist.",
@@ -1521,9 +1521,9 @@
       "unavailable": "Die Bestellung ist fehlgeschlagen. Versuche es erneut."
     },
     "chatgptPlan": {
-      "usageLimit": "OpenMAIC hat sein Nutzungslimit in deinem ChatGPT-Abo erreicht. Prüfe die Nutzung in den ChatGPT-Einstellungen. https://chatgpt.com/settings/usage",
+      "usageLimit": "Poet hat sein Nutzungslimit in deinem ChatGPT-Abo erreicht. Prüfe die Nutzung in den ChatGPT-Einstellungen. https://chatgpt.com/settings/usage",
       "connectInSettings": "Verbinde dein ChatGPT-Konto unter Einstellungen → Token-Tarif und versuche es erneut.",
-      "accountIneligible": "Dieses Konto kann sein ChatGPT-Abo in OpenMAIC nicht nutzen. Wähle ein anderes Konto oder Modell.",
+      "accountIneligible": "Dieses Konto kann sein ChatGPT-Abo in Poet nicht nutzen. Wähle ein anderes Konto oder Modell.",
       "accountUnconfirmed": "ChatGPT konnte dein Konto nicht bestätigen. Versuche es erneut. Wenn das Problem weiterhin besteht, melde dich in den Einstellungen erneut an.",
       "requestUnsupported": "Dein ChatGPT-Abo unterstützt diese Anfrage nicht. Ändere die Anfrage oder wähle ein anderes Modell.",
       "requestTooLarge": "Die Anfrage ist zu groß. Kürze die Unterhaltung oder entferne einige Anhänge.",
@@ -1533,9 +1533,9 @@
       "callbackSharingDisabled": "Die Nutzung des ChatGPT-Tarifs ist deaktiviert",
       "usingPlan": "ChatGPT-Tarif wird verwendet",
       "callbackConnected": "ChatGPT ist verbunden",
-      "callbackComplete": "Du kannst diesen Tab schließen und zu OpenMAIC zurückkehren.",
+      "callbackComplete": "Du kannst diesen Tab schließen und zu Poet zurückkehren.",
       "callbackFailed": "Die Anmeldung bei ChatGPT wurde nicht abgeschlossen",
-      "callbackReturn": "Zurück zu OpenMAIC",
+      "callbackReturn": "Zurück zu Poet",
       "signIn": "Mit ChatGPT fortfahren",
       "signInAgain": "Erneut anmelden",
       "signInHint": "Nutze Modelle aus deinem ChatGPT-Abo ohne API-Schlüssel.",
@@ -1549,9 +1549,9 @@
       "returnAddress": "Rücksprungadresse",
       "pasteSubmit": "Verbinden",
       "refreshModels": "Modelle aktualisieren",
-      "disconnectConfirm": "Bis zur nächsten Verbindung nutzt OpenMAIC dein ChatGPT-Abo nicht mehr.",
-      "notRevoked": "Die Verbindung wurde hier entfernt, aber ChatGPT hat das nicht bestätigt. Du kannst OpenMAIC auch in deinen ChatGPT-Einstellungen trennen.",
-      "sharingDisabled": "Bei der Anmeldung wurde die Abo-Nutzung für OpenMAIC nicht erlaubt. Melde dich erneut an und erlaube sie.",
+      "disconnectConfirm": "Bis zur nächsten Verbindung nutzt Poet dein ChatGPT-Abo nicht mehr.",
+      "notRevoked": "Die Verbindung wurde hier entfernt, aber ChatGPT hat das nicht bestätigt. Du kannst Poet auch in deinen ChatGPT-Einstellungen trennen.",
+      "sharingDisabled": "Bei der Anmeldung wurde die Abo-Nutzung für Poet nicht erlaubt. Melde dich erneut an und erlaube sie.",
       "reauthRequired": "Die ChatGPT-Verbindung ist abgelaufen. Melde dich erneut an, um fortzufahren.",
       "unavailableDisabled": "Die Anmeldung mit ChatGPT ist hier deaktiviert.",
       "unavailableNotPersonal": "Dieser Anbieter ist nur bei persönlichen Installationen verfügbar.",
@@ -2035,7 +2035,7 @@
       "download": "Herunterladen",
       "detailFailed": "Die Skill-Details konnten nicht geladen werden",
       "contentLabel": "Inhalt",
-      "builtinDetailNote": "Dieser Skill ist in OpenMAIC enthalten. Lade ihn herunter, um ihn in einen anderen Agenten-Arbeitsbereich zu importieren.",
+      "builtinDetailNote": "Dieser Skill ist in Poet enthalten. Lade ihn herunter, um ihn in einen anderen Agenten-Arbeitsbereich zu importieren.",
       "upload": "Hochladen",
       "uploading": "Wird hochgeladen…",
       "uploadFailed": "Der Skill konnte nicht hochgeladen werden. Prüfe die Datei und versuche es erneut.",
@@ -2495,7 +2495,7 @@
         "addProvider": "Add a provider"
       },
       "appearance": {
-        "subtitle": "How OpenMAIC looks and reads for you.",
+        "subtitle": "How Poet looks and reads for you.",
         "dataTitle": "Data",
         "dataDesc": "Usage and this browser’s stored data."
       },
@@ -2823,7 +2823,7 @@
       "menu": "Konto und Einstellungen",
       "profileSaved": "Gespeichert",
       "language": "Sprache",
-      "about": "Über OpenMAIC",
+      "about": "Über Poet",
       "aboutBody": "Eine Open-Source-Plattform, die jedes Thema in ein interaktives Klassenzimmer mit KI-Lehrkräften und -Mitschülern verwandelt. Veröffentlicht unter der MIT-Lizenz.",
       "viewOnGithub": "Auf GitHub ansehen",
       "docs": "Dokumentation",
@@ -2862,8 +2862,8 @@
       "count": "{{index}} / {{total}}",
       "openGuide": "Probekurs starten",
       "welcome": {
-        "title": "Willkommen bei OpenMAIC",
-        "body": "Sag, was du lernen willst, und OpenMAIC macht daraus einen interaktiven Kurs mit KI-Lehrkraft und Mitlernenden."
+        "title": "Willkommen bei Poet",
+        "body": "Sag, was du lernen willst, und Poet macht daraus einen interaktiven Kurs mit KI-Lehrkraft und Mitlernenden."
       },
       "start": {
         "title": "Hier geht es los",
@@ -2871,7 +2871,7 @@
       },
       "courses": {
         "title": "Der Probekurs",
-        "body": "Auch dieser 5-Minuten-Kurs ist mit OpenMAIC gemacht. Öffne ihn und sieh, wo Unterricht stattfindet."
+        "body": "Auch dieser 5-Minuten-Kurs ist mit Poet gemacht. Öffne ihn und sieh, wo Unterricht stattfindet."
       },
       "library": {
         "title": "Wissensdatenbank",
@@ -3669,7 +3669,7 @@
       "imageFailed": "Das Bild konnte nicht erstellt werden. Bitte erneut versuchen.",
       "rendering": "Bild wird vorbereitet…",
       "achievement": "Mein Projekterfolg",
-      "invite": "Mit OpenMAIC Ideen umsetzen",
+      "invite": "Mit Poet Ideen umsetzen",
       "tagline": "Starte mit einem kleinen Projekt. Übe, mit KI zu programmieren.",
       "testsPassed": "Verhaltenstests bestanden",
       "decisionsLabel": "Entscheidungen",

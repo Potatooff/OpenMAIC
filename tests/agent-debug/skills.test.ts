@@ -106,8 +106,8 @@ describe('skills adapted from Anthropic', () => {
         license: 'Complete terms in LICENSE.txt',
       });
       expect(skill!.title).toBeTruthy();
-      expect(skill!.content).toContain('Adapted for OpenMAIC from Anthropic');
-      expect(skill!.content).toContain('## In OpenMAIC');
+      expect(skill!.content).toContain('Adapted for Poet from Anthropic');
+      expect(skill!.content).toContain('## In Poet');
       const license = await readFile(join(dirname(skill!.filePath), 'LICENSE.txt'), 'utf8');
       expect(license).toContain('Apache License');
       expect(license).toContain('Version 2.0, January 2004');

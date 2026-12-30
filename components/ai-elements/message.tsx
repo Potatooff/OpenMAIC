@@ -5,9 +5,9 @@
  * packages/elements/src/message.tsx at 3f8282d), Apache License 2.0,
  * Copyright 2023 Vercel, Inc.
  *
- * Changes: no AI SDK types (OpenMAIC's chat is moving to pi-ai), so `from` is
+ * Changes: no AI SDK types (Poet's chat is moving to pi-ai), so `from` is
  * a plain role; restyled to the Notion rules (user turns on a gray block,
- * assistant turns as plain text); Streamdown gets OpenMAIC's hardened math
+ * assistant turns as plain text); Streamdown gets Poet's hardened math
  * plugin and code highlighting only; the branch and toolbar parts are left out.
  */
 

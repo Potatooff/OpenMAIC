@@ -30,7 +30,7 @@ function skillsText(skills: readonly SkillListItem[]): string {
   const rows = skills.map(({ id, name, source, description }) => [
     plain(id),
     plain(name),
-    source === 'user' ? 'you' : 'OpenMAIC',
+    source === 'user' ? 'you' : 'Poet',
     shortened(description, DESCRIPTION_COLUMNS),
   ]);
   return table([['ID', 'NAME', 'FROM', 'DESCRIPTION'], ...rows]);
@@ -72,7 +72,7 @@ async function ownSkill(connection: RuntimeConnection, name: string): Promise<Sk
   throw new CliError(
     EXIT.refused,
     named.length
-      ? `This skill comes with OpenMAIC and cannot be removed: ${plain(name)}`
+      ? `This skill comes with Poet and cannot be removed: ${plain(name)}`
       : `There is no such skill: ${plain(name)}\nSee the names with: ${LIST_COMMAND.skill}`,
   );
 }

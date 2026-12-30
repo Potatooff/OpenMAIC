@@ -88,9 +88,7 @@ describe('the host slots of the classic home', () => {
     await render();
     expect(document.querySelector('.home-brand [data-testid="brand-mark"]')).not.toBeNull();
     expect(document.querySelector('.home-brand')?.textContent).toBe(DEFAULT_BRAND.productName);
-    expect(document.querySelector('.home-footer')?.textContent).toBe(
-      'OpenMAIC Open Source Project',
-    );
+    expect(document.querySelector('.home-footer')?.textContent).toBe('Poet Open Source Project');
   });
 
   it('puts the content of the host in its places', async () => {

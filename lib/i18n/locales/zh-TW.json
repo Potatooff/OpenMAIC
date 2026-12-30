@@ -244,7 +244,7 @@
     "error": {
       "invalidZip": "檔案無效，請選擇 .maic.zip 或 .pptx 檔案。",
       "damaged": "課堂檔案不完整或已損毀，請重新匯出後再匯入。",
-      "newerVersion": "這個課堂由較新版本的 OpenMAIC 匯出，請升級後再匯入。",
+      "newerVersion": "這個課堂由較新版本的 Poet 匯出，請升級後再匯入。",
       "tooLarge": "課堂檔案過大。整個檔案不能超過 1 GB，其中每個圖片、音訊或影片不能超過 200 MB。",
       "storageFull": "儲存空間已滿，請刪除不再需要的課堂或資料後重試。",
       "busy": "正在匯入的課堂過多，請等其中一個完成後再試。",
@@ -1521,9 +1521,9 @@
       "unavailable": "暫時無法下單，請重試。"
     },
     "chatgptPlan": {
-      "usageLimit": "OpenMAIC 已用完你的 ChatGPT 方案分配給它的額度。請至 ChatGPT 設定查看用量。 https://chatgpt.com/settings/usage",
+      "usageLimit": "Poet 已用完你的 ChatGPT 方案分配給它的額度。請至 ChatGPT 設定查看用量。 https://chatgpt.com/settings/usage",
       "connectInSettings": "請在「設定 → Token Plan」連結 ChatGPT 帳號，然後再試一次。",
-      "accountIneligible": "這個帳號無法在 OpenMAIC 使用 ChatGPT 方案。請選擇其他帳號或模型。",
+      "accountIneligible": "這個帳號無法在 Poet 使用 ChatGPT 方案。請選擇其他帳號或模型。",
       "accountUnconfirmed": "ChatGPT 無法確認你的帳號。請再試一次，若問題持續發生，請到設定中重新登入。",
       "requestUnsupported": "ChatGPT 方案不支援這項請求。請調整請求或選擇其他模型。",
       "requestTooLarge": "請求內容過大。請縮短對話或減少附件後重試。",
@@ -1533,9 +1533,9 @@
       "callbackSharingDisabled": "未啟用 ChatGPT 方案用量",
       "usingPlan": "正在使用 ChatGPT 方案",
       "callbackConnected": "已連線至 ChatGPT",
-      "callbackComplete": "你可以關閉此分頁並返回 OpenMAIC。",
+      "callbackComplete": "你可以關閉此分頁並返回 Poet。",
       "callbackFailed": "未能完成 ChatGPT 登入",
-      "callbackReturn": "返回 OpenMAIC",
+      "callbackReturn": "返回 Poet",
       "signIn": "使用 ChatGPT 繼續",
       "signInAgain": "重新登入",
       "signInHint": "使用 ChatGPT 方案提供的模型，無須 API 金鑰。",
@@ -1549,15 +1549,15 @@
       "returnAddress": "登入後的網址",
       "pasteSubmit": "連線",
       "refreshModels": "重新整理模型",
-      "disconnectConfirm": "中斷連線後，OpenMAIC 會停止使用你的 ChatGPT 方案，直到你重新連線。",
-      "notRevoked": "已在這裡移除連線，但 ChatGPT 未確認。你也可以在 ChatGPT 設定中中斷 OpenMAIC 的連線。",
-      "sharingDisabled": "登入時未允許 OpenMAIC 使用訂閱額度。請重新登入並允許。",
+      "disconnectConfirm": "中斷連線後，Poet 會停止使用你的 ChatGPT 方案，直到你重新連線。",
+      "notRevoked": "已在這裡移除連線，但 ChatGPT 未確認。你也可以在 ChatGPT 設定中中斷 Poet 的連線。",
+      "sharingDisabled": "登入時未允許 Poet 使用訂閱額度。請重新登入並允許。",
       "reauthRequired": "ChatGPT 連線已過期，請重新登入以繼續。",
       "unavailableDisabled": "這裡尚未啟用 ChatGPT 登入。",
       "unavailableNotPersonal": "此服務供應商僅在個人部署中可用。",
       "errorExpired": "此次登入已過期或已被使用，請重新開始。",
       "errorDenied": "已在 ChatGPT 中取消登入。",
-      "errorAccountMismatch": "此註冊資料綁定了另一個 ChatGPT 帳號。請使用原帳號登入，或在中斷連線後前往 OpenMAIC 設定選擇「使用其他帳號」。",
+      "errorAccountMismatch": "此註冊資料綁定了另一個 ChatGPT 帳號。請使用原帳號登入，或在中斷連線後前往 Poet 設定選擇「使用其他帳號」。",
       "errorInvalidCallback": "此網址不屬於此次登入。請從核准後開啟的分頁複製完整網址。",
       "errorFailed": "ChatGPT 無法完成請求，請重試。",
       "unavailable": "此部署無法使用 ChatGPT 登入。",
@@ -2035,7 +2035,7 @@
       "download": "下載",
       "detailFailed": "技能詳情載入失敗",
       "contentLabel": "正文",
-      "builtinDetailNote": "該技能隨 OpenMAIC 提供。下載後可匯入其他智能體工作台。",
+      "builtinDetailNote": "該技能隨 Poet 提供。下載後可匯入其他智能體工作台。",
       "upload": "上傳",
       "uploading": "正在上傳…",
       "uploadFailed": "技能上傳失敗。請檢查檔案後重試。",
@@ -2495,7 +2495,7 @@
         "addProvider": "新增服務"
       },
       "appearance": {
-        "subtitle": "OpenMAIC 對你的外觀與語言。",
+        "subtitle": "Poet 對你的外觀與語言。",
         "dataTitle": "資料",
         "dataDesc": "用量與此瀏覽器儲存的資料。"
       },
@@ -2823,7 +2823,7 @@
       "menu": "帳號與設定",
       "profileSaved": "已儲存",
       "language": "語言",
-      "about": "關於 OpenMAIC",
+      "about": "關於 Poet",
       "aboutBody": "開源的多智慧體互動課堂平台：輸入任何主題，AI 老師和同學陪你一起學。以 MIT 授權條款發布。",
       "viewOnGithub": "在 GitHub 上查看",
       "docs": "文件",
@@ -2862,8 +2862,8 @@
       "count": "{{index}} / {{total}}",
       "openGuide": "去上體驗課",
       "welcome": {
-        "title": "歡迎來到 OpenMAIC",
-        "body": "說一句想學什麼，OpenMAIC 就生成一堂有 AI 老師和同學陪你上的互動課。"
+        "title": "歡迎來到 Poet",
+        "body": "說一句想學什麼，Poet 就生成一堂有 AI 老師和同學陪你上的互動課。"
       },
       "start": {
         "title": "從這裡開始",
@@ -2871,7 +2871,7 @@
       },
       "courses": {
         "title": "體驗課",
-        "body": "這堂 5 分鐘的課也是 OpenMAIC 做的。打開它，看看上課的地方。"
+        "body": "這堂 5 分鐘的課也是 Poet 做的。打開它，看看上課的地方。"
       },
       "library": {
         "title": "知識庫",
@@ -3034,7 +3034,7 @@
     "settings": {
       "title": "沙盒",
       "advanced": "進階設定：連線識別碼、桌面與執行限制",
-      "description": "設定這套 OpenMAIC 共用的程式碼執行環境。僅個人部署的擁有者或經過驗證的管理員可以修改。",
+      "description": "設定這套 Poet 共用的程式碼執行環境。僅個人部署的擁有者或經過驗證的管理員可以修改。",
       "enabled": "啟用沙盒和專案工作區",
       "enabledStatus": "沙盒已設定",
       "disabledStatus": "沙盒未啟用或設定不完整",
@@ -3057,7 +3057,7 @@
       "lifetimeMs": "執行時間（秒）",
       "maxActivePerOwner": "每位使用者同時執行上限",
       "maxActive": "本部署同時執行上限",
-      "limitsHint": "限制僅涵蓋這套 OpenMAIC，不包含其他部署或直接呼叫 SDK 建立的環境。",
+      "limitsHint": "限制僅涵蓋這套 Poet，不包含其他部署或直接呼叫 SDK 建立的環境。",
       "save": "儲存設定",
       "saving": "儲存中…",
       "refresh": "重新整理設定",
@@ -3663,7 +3663,7 @@
       "theme": "圖片配色",
       "light": "淺色",
       "dark": "深色",
-      "preview": "我的 OpenMAIC 學習成果圖片",
+      "preview": "我的 Poet 學習成果圖片",
       "save": "儲存圖片",
       "saveHint": "手機也可長按圖片，使用瀏覽器提供的儲存選項。",
       "imageFailed": "圖片暫時無法產生，請重試。",

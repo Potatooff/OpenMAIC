@@ -199,7 +199,7 @@ describe('trace viewer (pnpm agent:trace)', () => {
       const html = cli('html', join(process.cwd(), 'tests/agent-debug/fixtures'), out);
       expect(html.status).toBe(0);
       const page = readFileSync(out, 'utf8');
-      expect(page).toContain('<title>OpenMAIC agent traces</title>');
+      expect(page).toContain('<title>Poet agent traces</title>');
       expect(page).toContain('add_scene');
       expect(page).not.toMatch(/<\/script>[\s\S]*<\/script>[\s\S]*<\/script>/);
     } finally {

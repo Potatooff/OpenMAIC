@@ -30,7 +30,7 @@ afterEach(() => {
 
 it('is the default, with a fixed value over it, without reading the request', async () => {
   const standard = await generateMetadata();
-  expect(standard.title).toBe('OpenMAIC');
+  expect(standard.title).toBe('Poet');
   expect(standard.description).toContain('open-source');
   host.metadata = { title: 'Our school' };
   expect(await generateMetadata()).toEqual({ ...standard, title: 'Our school' });

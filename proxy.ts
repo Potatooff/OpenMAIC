@@ -97,7 +97,7 @@ async function handle(
           pathname,
           400,
           'INVALID_REQUEST',
-          `Remove deprecated provider headers: ${deprecated.join(', ')}. Configure providers and slots in OpenMAIC instead. Migration: ${PROVIDER_MIGRATION_URL}`,
+          `Remove deprecated provider headers: ${deprecated.join(', ')}. Configure providers and slots in Poet instead. Migration: ${PROVIDER_MIGRATION_URL}`,
         );
       }
     }

@@ -80,7 +80,7 @@ function list(target) {
   const rows = files(target).flatMap((file) => traces(parse(readFileSync(file, 'utf8')), file));
   if (!rows.length) {
     console.log(
-      `No traces in ${target}. Start OpenMAIC with OPENMAIC_AGENT_TRACE=1 to record them.`,
+      `No traces in ${target}. Start Poet with OPENMAIC_AGENT_TRACE=1 to record them.`,
     );
     return;
   }
@@ -131,7 +131,7 @@ function html(target, out) {
   );
   const data = JSON.stringify(rows).replace(/</g, '\\u003c');
   const page = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>OpenMAIC agent traces</title>
+<html lang="en"><head><meta charset="utf-8"><title>Poet agent traces</title>
 <style>
 :root{color-scheme:light dark;--line:#8884;--muted:#888}
 body{font:14px/1.45 system-ui,sans-serif;margin:24px;max-width:1200px}

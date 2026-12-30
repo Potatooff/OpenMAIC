@@ -244,7 +244,7 @@
     "error": {
       "invalidZip": "Tệp không hợp lệ. Vui lòng chọn tệp .maic.zip hoặc .pptx.",
       "damaged": "Tệp lớp học bị thiếu hoặc hỏng. Hãy xuất lại lớp học rồi nhập tệp mới.",
-      "newerVersion": "Lớp học này được xuất từ phiên bản OpenMAIC mới hơn. Hãy cập nhật OpenMAIC rồi nhập lại.",
+      "newerVersion": "Lớp học này được xuất từ phiên bản Poet mới hơn. Hãy cập nhật Poet rồi nhập lại.",
       "tooLarge": "Lớp học này quá lớn. Tệp lớp học tối đa 1 GB, mỗi hình ảnh, âm thanh hoặc video trong đó tối đa 200 MB.",
       "storageFull": "Bộ nhớ của bạn đã đầy. Hãy xóa lớp học hoặc tài liệu không còn cần rồi thử lại.",
       "busy": "Đang có quá nhiều lớp học được nhập. Hãy thử lại khi một lớp học đã xong.",
@@ -1521,9 +1521,9 @@
       "unavailable": "Không thể đặt hàng. Hãy thử lại."
     },
     "chatgptPlan": {
-      "usageLimit": "OpenMAIC đã dùng hết hạn mức được cấp trong gói ChatGPT của bạn. Hãy xem mức sử dụng trong phần cài đặt ChatGPT. https://chatgpt.com/settings/usage",
+      "usageLimit": "Poet đã dùng hết hạn mức được cấp trong gói ChatGPT của bạn. Hãy xem mức sử dụng trong phần cài đặt ChatGPT. https://chatgpt.com/settings/usage",
       "connectInSettings": "Hãy kết nối tài khoản ChatGPT trong mục Gói token của phần cài đặt rồi thử lại.",
-      "accountIneligible": "Tài khoản này không thể dùng gói ChatGPT trong OpenMAIC. Hãy chọn tài khoản hoặc mô hình khác.",
+      "accountIneligible": "Tài khoản này không thể dùng gói ChatGPT trong Poet. Hãy chọn tài khoản hoặc mô hình khác.",
       "accountUnconfirmed": "ChatGPT không thể xác nhận tài khoản của bạn. Hãy thử lại. Nếu vẫn gặp lỗi, hãy đăng nhập lại trong phần cài đặt.",
       "requestUnsupported": "Gói ChatGPT của bạn không hỗ trợ yêu cầu này. Hãy sửa yêu cầu hoặc chọn mô hình khác.",
       "requestTooLarge": "Yêu cầu quá lớn. Hãy rút ngắn cuộc trò chuyện hoặc giảm số tệp đính kèm.",
@@ -1533,9 +1533,9 @@
       "callbackSharingDisabled": "Chưa bật quyền sử dụng gói ChatGPT",
       "usingPlan": "Đang dùng gói ChatGPT",
       "callbackConnected": "Đã kết nối ChatGPT",
-      "callbackComplete": "Bạn có thể đóng thẻ này và quay lại OpenMAIC.",
+      "callbackComplete": "Bạn có thể đóng thẻ này và quay lại Poet.",
       "callbackFailed": "Chưa hoàn tất đăng nhập ChatGPT",
-      "callbackReturn": "Quay lại OpenMAIC",
+      "callbackReturn": "Quay lại Poet",
       "signIn": "Tiếp tục với ChatGPT",
       "signInAgain": "Đăng nhập lại",
       "signInHint": "Dùng các mô hình trong gói ChatGPT mà không cần khóa API.",
@@ -1549,15 +1549,15 @@
       "returnAddress": "Địa chỉ sau khi đăng nhập",
       "pasteSubmit": "Kết nối",
       "refreshModels": "Làm mới mô hình",
-      "disconnectConfirm": "OpenMAIC sẽ ngừng dùng gói ChatGPT của bạn cho đến khi bạn kết nối lại.",
-      "notRevoked": "Kết nối đã được xóa ở đây, nhưng ChatGPT chưa xác nhận. Bạn cũng có thể ngắt kết nối OpenMAIC trong phần cài đặt ChatGPT.",
-      "sharingDisabled": "Khi đăng nhập, việc dùng gói cho OpenMAIC chưa được cho phép. Hãy đăng nhập lại và cho phép.",
+      "disconnectConfirm": "Poet sẽ ngừng dùng gói ChatGPT của bạn cho đến khi bạn kết nối lại.",
+      "notRevoked": "Kết nối đã được xóa ở đây, nhưng ChatGPT chưa xác nhận. Bạn cũng có thể ngắt kết nối Poet trong phần cài đặt ChatGPT.",
+      "sharingDisabled": "Khi đăng nhập, việc dùng gói cho Poet chưa được cho phép. Hãy đăng nhập lại và cho phép.",
       "reauthRequired": "Kết nối ChatGPT đã hết hạn. Hãy đăng nhập lại để tiếp tục.",
       "unavailableDisabled": "Đăng nhập bằng ChatGPT chưa được bật ở đây.",
       "unavailableNotPersonal": "Nhà cung cấp này chỉ khả dụng trên bản cài đặt cá nhân.",
       "errorExpired": "Phiên đăng nhập này đã hết hạn hoặc đã được dùng. Hãy bắt đầu lại.",
       "errorDenied": "Đăng nhập đã bị hủy trong ChatGPT.",
-      "errorAccountMismatch": "Thông tin đăng ký này gắn với một tài khoản ChatGPT khác. Hãy đăng nhập bằng tài khoản đó hoặc ngắt kết nối rồi chọn “Dùng tài khoản khác” trong phần cài đặt OpenMAIC.",
+      "errorAccountMismatch": "Thông tin đăng ký này gắn với một tài khoản ChatGPT khác. Hãy đăng nhập bằng tài khoản đó hoặc ngắt kết nối rồi chọn “Dùng tài khoản khác” trong phần cài đặt Poet.",
       "errorInvalidCallback": "Địa chỉ đó không thuộc phiên đăng nhập này. Hãy sao chép toàn bộ địa chỉ từ thẻ đã mở sau khi bạn chấp thuận.",
       "errorFailed": "ChatGPT không thể hoàn tất yêu cầu. Hãy thử lại.",
       "unavailable": "Không thể đăng nhập bằng ChatGPT trên bản cài đặt này.",
@@ -2035,7 +2035,7 @@
       "download": "Tải xuống",
       "detailFailed": "Không thể tải chi tiết skill",
       "contentLabel": "Nội dung",
-      "builtinDetailNote": "Skill này đi kèm với OpenMAIC. Tải xuống để nhập vào không gian làm việc của agent khác.",
+      "builtinDetailNote": "Skill này đi kèm với Poet. Tải xuống để nhập vào không gian làm việc của agent khác.",
       "upload": "Tải lên",
       "uploading": "Đang tải lên…",
       "uploadFailed": "Không thể tải skill lên. Hãy kiểm tra tệp và thử lại.",
@@ -2495,7 +2495,7 @@
         "addProvider": "Add a provider"
       },
       "appearance": {
-        "subtitle": "How OpenMAIC looks and reads for you.",
+        "subtitle": "How Poet looks and reads for you.",
         "dataTitle": "Data",
         "dataDesc": "Usage and this browser’s stored data."
       },
@@ -2823,7 +2823,7 @@
       "menu": "Tài khoản và cài đặt",
       "profileSaved": "Đã lưu",
       "language": "Ngôn ngữ",
-      "about": "Giới thiệu OpenMAIC",
+      "about": "Giới thiệu Poet",
       "aboutBody": "Nền tảng mã nguồn mở biến mọi chủ đề thành một lớp học tương tác với giáo viên và bạn học AI. Phát hành theo giấy phép MIT.",
       "viewOnGithub": "Xem trên GitHub",
       "docs": "Tài liệu",
@@ -2862,8 +2862,8 @@
       "count": "{{index}} / {{total}}",
       "openGuide": "Học thử ngay",
       "welcome": {
-        "title": "Chào mừng đến với OpenMAIC",
-        "body": "Nói điều bạn muốn học, OpenMAIC sẽ tạo một lớp học tương tác cùng giáo viên AI và bạn học."
+        "title": "Chào mừng đến với Poet",
+        "body": "Nói điều bạn muốn học, Poet sẽ tạo một lớp học tương tác cùng giáo viên AI và bạn học."
       },
       "start": {
         "title": "Bắt đầu từ đây",
@@ -2871,7 +2871,7 @@
       },
       "courses": {
         "title": "Bài học trải nghiệm",
-        "body": "Bài học 5 phút này cũng được làm bằng OpenMAIC. Mở ra để xem lớp học diễn ra ở đâu."
+        "body": "Bài học 5 phút này cũng được làm bằng Poet. Mở ra để xem lớp học diễn ra ở đâu."
       },
       "library": {
         "title": "Kho kiến thức",
@@ -3034,7 +3034,7 @@
     "settings": {
       "title": "Sandbox",
       "advanced": "Nâng cao: kết nối, màn hình và giới hạn",
-      "description": "Cấu hình môi trường thực thi dùng chung cho bản cài đặt OpenMAIC này. Chỉ chủ sở hữu bản cài đặt hoặc quản trị viên đã xác minh mới có thể thay đổi.",
+      "description": "Cấu hình môi trường thực thi dùng chung cho bản cài đặt Poet này. Chỉ chủ sở hữu bản cài đặt hoặc quản trị viên đã xác minh mới có thể thay đổi.",
       "enabled": "Bật sandbox và không gian làm việc của dự án",
       "enabledStatus": "Đã cấu hình sandbox",
       "disabledStatus": "Sandbox đang tắt hoặc cấu hình chưa đủ",
@@ -3057,7 +3057,7 @@
       "lifetimeMs": "Thời gian chạy (giây)",
       "maxActivePerOwner": "Số chạy đồng thời mỗi người dùng",
       "maxActive": "Số chạy đồng thời của bản cài đặt",
-      "limitsHint": "Các giới hạn này áp dụng cho bản cài đặt OpenMAIC này. Không tính các bản triển khai khác và lệnh gọi SDK trực tiếp.",
+      "limitsHint": "Các giới hạn này áp dụng cho bản cài đặt Poet này. Không tính các bản triển khai khác và lệnh gọi SDK trực tiếp.",
       "save": "Lưu cấu hình",
       "saving": "Đang lưu…",
       "refresh": "Làm mới cấu hình",
@@ -3663,13 +3663,13 @@
       "theme": "Màu sắc",
       "light": "Sáng",
       "dark": "Tối",
-      "preview": "Ảnh thành quả học tập OpenMAIC",
+      "preview": "Ảnh thành quả học tập Poet",
       "save": "Lưu ảnh",
       "saveHint": "Trên điện thoại, bạn cũng có thể nhấn giữ ảnh để xem các tùy chọn lưu.",
       "imageFailed": "Không thể tạo ảnh. Vui lòng thử lại.",
       "rendering": "Đang chuẩn bị ảnh…",
       "achievement": "Thành quả dự án",
-      "invite": "Biến ý tưởng thành hiện thực với OpenMAIC",
+      "invite": "Biến ý tưởng thành hiện thực với Poet",
       "tagline": "Bắt đầu với dự án nhỏ. Luyện lập trình cùng AI.",
       "testsPassed": "Đã vượt qua kiểm thử hành vi",
       "decisionsLabel": "Lựa chọn đã đưa ra",

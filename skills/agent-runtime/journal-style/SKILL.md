@@ -49,7 +49,7 @@ Before synthesizing narration, fix any mismatches in one `patch_stage` batch:
 
 1. **Set the background** — `set /content/canvas/background` to the theme's
    value from kit §2. That value already contains the grid and the pixel
-   **OpenMAIC** mark. Never add the mark as an element; keep anything from
+   **Poet** mark. Never add the mark as an element; keep anything from
    covering x 760–950, y 20–60.
 2. **Restyle existing elements**, in place, so narration bindings stay valid:
    - Page title (the largest text near the top): content's `font-family` →
@@ -98,7 +98,7 @@ Start every interactive page from `references/genui-page.html`:
   else (grid, colours, mark) follows from it.
 - Keep the blocks marked “keep intact” as they are: the frame fills the whole iframe
   with grid paper (no black bars at any aspect ratio), the 1280 × 720 stage
-  scales to fit, the pixel OpenMAIC mark is drawn by script.
+  scales to fit, the pixel Poet mark is drawn by script.
 - Build the page from the component classes: `.card` (`.a` key idea, `.g`
   background info, `.y`, `.ok`), `.sticky`, `.kicker`, `.pill`, `.stamp`,
   `.band`, `.quote`, `.paper`, `.dash`, `.pola` (+ `.tape`), `.mac` (+ `.bub.me`
@@ -142,7 +142,7 @@ Start every interactive page from `references/genui-page.html`:
 
 ## Before you call the course done
 
-- Every slide has the theme background (so every page shows the OpenMAIC mark
+- Every slide has the theme background (so every page shows the Poet mark
   top-right and nothing covers it).
 - Every title is ZCOOL KuaiLe 32 px at the same position; every content page
   has the eyebrow and footer.

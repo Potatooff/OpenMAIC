@@ -244,7 +244,7 @@
     "error": {
       "invalidZip": "Arquivo inválido. Selecione um arquivo .maic.zip ou .pptx.",
       "damaged": "Este arquivo está incompleto ou corrompido. Exporte a sala de aula novamente e importe o novo arquivo.",
-      "newerVersion": "Esta sala de aula foi exportada de uma versão mais recente do OpenMAIC. Atualize o OpenMAIC e importe-a novamente.",
+      "newerVersion": "Esta sala de aula foi exportada de uma versão mais recente do Poet. Atualize o Poet e importe-a novamente.",
       "tooLarge": "Esta sala de aula é grande demais. O arquivo pode ter até 1 GB, e cada imagem, áudio ou vídeo nele, até 200 MB.",
       "storageFull": "Seu armazenamento está cheio. Exclua salas de aula ou materiais de que não precisa mais e tente novamente.",
       "busy": "Há salas de aula demais sendo importadas. Tente novamente quando uma delas terminar.",
@@ -1521,9 +1521,9 @@
       "unavailable": "Não foi possível fazer o pedido. Tente novamente."
     },
     "chatgptPlan": {
-      "usageLimit": "O OpenMAIC atingiu o limite de uso do seu plano ChatGPT. Consulte o uso nas configurações do ChatGPT. https://chatgpt.com/settings/usage",
+      "usageLimit": "O Poet atingiu o limite de uso do seu plano ChatGPT. Consulte o uso nas configurações do ChatGPT. https://chatgpt.com/settings/usage",
       "connectInSettings": "Conecte sua conta do ChatGPT em Configurações → Token Plan e tente novamente.",
-      "accountIneligible": "Esta conta não pode usar o plano ChatGPT no OpenMAIC. Escolha outra conta ou outro modelo.",
+      "accountIneligible": "Esta conta não pode usar o plano ChatGPT no Poet. Escolha outra conta ou outro modelo.",
       "accountUnconfirmed": "O ChatGPT não conseguiu confirmar sua conta. Tente de novo. Se o problema persistir, entre novamente nas configurações.",
       "requestUnsupported": "Seu plano ChatGPT não aceita esta solicitação. Altere a solicitação ou selecione outro modelo.",
       "requestTooLarge": "A solicitação é muito grande. Encurte a conversa ou reduza o número de anexos.",
@@ -1533,9 +1533,9 @@
       "callbackSharingDisabled": "O uso do plano do ChatGPT está desativado",
       "usingPlan": "Usando o plano do ChatGPT",
       "callbackConnected": "ChatGPT conectado",
-      "callbackComplete": "Você pode fechar esta aba e voltar ao OpenMAIC.",
+      "callbackComplete": "Você pode fechar esta aba e voltar ao Poet.",
       "callbackFailed": "Não foi possível concluir o login no ChatGPT",
-      "callbackReturn": "Voltar ao OpenMAIC",
+      "callbackReturn": "Voltar ao Poet",
       "signIn": "Continuar com o ChatGPT",
       "signInAgain": "Entrar novamente",
       "signInHint": "Use os modelos do seu plano do ChatGPT sem uma chave de API.",
@@ -1549,15 +1549,15 @@
       "returnAddress": "Endereço de retorno",
       "pasteSubmit": "Conectar",
       "refreshModels": "Atualizar modelos",
-      "disconnectConfirm": "O OpenMAIC deixará de usar seu plano do ChatGPT até você se conectar novamente.",
-      "notRevoked": "A conexão foi removida aqui, mas o ChatGPT não confirmou. Você também pode desconectar o OpenMAIC nas configurações do ChatGPT.",
-      "sharingDisabled": "O uso do plano não foi permitido para o OpenMAIC no login. Entre novamente e permita.",
+      "disconnectConfirm": "O Poet deixará de usar seu plano do ChatGPT até você se conectar novamente.",
+      "notRevoked": "A conexão foi removida aqui, mas o ChatGPT não confirmou. Você também pode desconectar o Poet nas configurações do ChatGPT.",
+      "sharingDisabled": "O uso do plano não foi permitido para o Poet no login. Entre novamente e permita.",
       "reauthRequired": "A conexão com o ChatGPT expirou. Entre novamente para continuar.",
       "unavailableDisabled": "O login com o ChatGPT está desativado aqui.",
       "unavailableNotPersonal": "Este provedor está disponível apenas em instalações pessoais.",
       "errorExpired": "Este login expirou ou já foi usado. Comece de novo.",
       "errorDenied": "O login foi cancelado no ChatGPT.",
-      "errorAccountMismatch": "Este registro está vinculado a outra conta do ChatGPT. Entre com essa conta ou, após desconectar, selecione “Usar outra conta” nas configurações do OpenMAIC.",
+      "errorAccountMismatch": "Este registro está vinculado a outra conta do ChatGPT. Entre com essa conta ou, após desconectar, selecione “Usar outra conta” nas configurações do Poet.",
       "errorInvalidCallback": "Esse endereço não pertence a este login. Copie o endereço completo da aba que abriu depois que você aprovou.",
       "errorFailed": "O ChatGPT não conseguiu concluir a solicitação. Tente novamente.",
       "unavailable": "O login com o ChatGPT não está disponível nesta instalação.",
@@ -2035,7 +2035,7 @@
       "download": "Baixar",
       "detailFailed": "Não foi possível carregar os detalhes do skill",
       "contentLabel": "Conteúdo",
-      "builtinDetailNote": "Este skill acompanha o OpenMAIC. Baixe-o para importar em outro espaço de trabalho de agente.",
+      "builtinDetailNote": "Este skill acompanha o Poet. Baixe-o para importar em outro espaço de trabalho de agente.",
       "upload": "Enviar",
       "uploading": "Enviando…",
       "uploadFailed": "Não foi possível enviar o skill. Verifique o arquivo e tente novamente.",
@@ -2495,7 +2495,7 @@
         "addProvider": "Add a provider"
       },
       "appearance": {
-        "subtitle": "How OpenMAIC looks and reads for you.",
+        "subtitle": "How Poet looks and reads for you.",
         "dataTitle": "Data",
         "dataDesc": "Usage and this browser’s stored data."
       },
@@ -2823,7 +2823,7 @@
       "menu": "Conta e configurações",
       "profileSaved": "Salvo",
       "language": "Idioma",
-      "about": "Sobre o OpenMAIC",
+      "about": "Sobre o Poet",
       "aboutBody": "Uma plataforma de código aberto que transforma qualquer tema em uma sala de aula interativa com professores e colegas de IA. Publicada sob a licença MIT.",
       "viewOnGithub": "Ver no GitHub",
       "docs": "Documentação",
@@ -2862,8 +2862,8 @@
       "count": "{{index}} / {{total}}",
       "openGuide": "Fazer a aula de experiência",
       "welcome": {
-        "title": "Boas-vindas ao OpenMAIC",
-        "body": "Diga o que quer aprender e o OpenMAIC cria uma aula interativa com um professor de IA e colegas."
+        "title": "Boas-vindas ao Poet",
+        "body": "Diga o que quer aprender e o Poet cria uma aula interativa com um professor de IA e colegas."
       },
       "start": {
         "title": "Comece aqui",
@@ -2871,7 +2871,7 @@
       },
       "courses": {
         "title": "A aula de experiência",
-        "body": "Esta aula de 5 minutos também foi feita com o OpenMAIC. Abra-a para ver onde a aula acontece."
+        "body": "Esta aula de 5 minutos também foi feita com o Poet. Abra-a para ver onde a aula acontece."
       },
       "library": {
         "title": "Base de conhecimento",
@@ -3034,7 +3034,7 @@
     "settings": {
       "title": "Sandbox",
       "advanced": "Avançado: conexão, área de trabalho e limites",
-      "description": "Configure o ambiente de execução compartilhado desta instalação do OpenMAIC. Somente o proprietário da instalação ou um administrador verificado pode alterá-lo.",
+      "description": "Configure o ambiente de execução compartilhado desta instalação do Poet. Somente o proprietário da instalação ou um administrador verificado pode alterá-lo.",
       "enabled": "Ativar sandboxes e o espaço de trabalho do projeto",
       "enabledStatus": "Sandbox configurado",
       "disabledStatus": "Sandbox desativado ou incompleto",
@@ -3057,7 +3057,7 @@
       "lifetimeMs": "Tempo de vida (segundos)",
       "maxActivePerOwner": "Simultâneos por usuário",
       "maxActive": "Simultâneos na instalação",
-      "limitsHint": "Esses limites se aplicam a esta instalação do OpenMAIC. Outras implantações e chamadas diretas ao SDK não são incluídas.",
+      "limitsHint": "Esses limites se aplicam a esta instalação do Poet. Outras implantações e chamadas diretas ao SDK não são incluídas.",
       "save": "Salvar configuração",
       "saving": "Salvando…",
       "refresh": "Atualizar configuração",
@@ -3663,13 +3663,13 @@
       "theme": "Aparência",
       "light": "Clara",
       "dark": "Escura",
-      "preview": "Imagem das minhas conquistas no OpenMAIC",
+      "preview": "Imagem das minhas conquistas no Poet",
       "save": "Salvar imagem",
       "saveHint": "No celular, você também pode pressionar a imagem para ver as opções disponíveis.",
       "imageFailed": "Não foi possível preparar a imagem. Tente novamente.",
       "rendering": "Preparando imagem…",
       "achievement": "Minhas conquistas no projeto",
-      "invite": "Crie com OpenMAIC",
+      "invite": "Crie com Poet",
       "tagline": "Comece com um projeto pequeno. Pratique programar com IA.",
       "testsPassed": "Testes de comportamento aprovados",
       "decisionsLabel": "Decisões tomadas",

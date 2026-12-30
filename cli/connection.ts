@@ -52,7 +52,7 @@ export function contractProblem(served: string, needed = CONTRACT_VERSION): stri
   return (
     `The runtime serves contract ${served}, but this CLI needs ${needed} or a later ${major}.x. ` +
     (older
-      ? 'Restart the runtime from this version of OpenMAIC.'
+      ? 'Restart the runtime from this version of Poet.'
       : 'Update this CLI to the version of the runtime.')
   );
 }
@@ -87,7 +87,7 @@ async function readCapabilities(
   }
   // Another program took the port of a runtime that is gone.
   throw new NoTargetError(
-    `What answers at ${target.url}, the address in ${target.source}, is not an OpenMAIC runtime.\n` +
+    `What answers at ${target.url}, the address in ${target.source}, is not a Poet runtime.\n` +
       'Start one with: openmaic serve',
   );
 }

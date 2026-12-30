@@ -198,7 +198,7 @@ describe('finding the runtime', () => {
     connect((await startLoopback((_req, res) => void res.end('<html>'))).origin);
     expect(await openmaic('runs', 'list')).toMatchObject({
       code: EXIT.connection,
-      stderr: expect.stringContaining('is not an OpenMAIC runtime'),
+      stderr: expect.stringContaining('is not a Poet runtime'),
     });
   });
 

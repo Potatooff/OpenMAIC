@@ -26,7 +26,7 @@ import { localTarget, type Env } from './target';
 
 const HELP = `Usage: openmaic <command> [options]
 
-  serve                        Run the OpenMAIC runtime in the foreground
+  serve                        Run the Poet runtime in the foreground
   generate <requirement>       Start generating a course and print the generation's id
       --follow                 Show its progress until it is over
       --outline-review <mode>  wait (default): wait for "runs confirm"

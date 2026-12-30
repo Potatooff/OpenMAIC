@@ -19,6 +19,6 @@ export function retiredProviderFieldsResponse(
   return apiError(
     'INVALID_REQUEST',
     400,
-    `Remove deprecated provider fields: ${present.join(', ')}. Configure providers and slots in OpenMAIC instead. Migration: ${PROVIDER_MIGRATION_URL}`,
+    `Remove deprecated provider fields: ${present.join(', ')}. Configure providers and slots in Poet instead. Migration: ${PROVIDER_MIGRATION_URL}`,
   );
 }

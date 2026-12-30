@@ -87,7 +87,7 @@ export function commonRefusal(error: unknown): ErrorResult | undefined {
   }
   if (error instanceof DocumentNotFoundError) return notFound();
   if (error instanceof DocumentVersionError) {
-    const message = 'The course was written by a newer version of OpenMAIC';
+    const message = 'The course was written by a newer version of Poet';
     return refuse(409, 'COURSE_VERSION_UNSUPPORTED', message);
   }
   return undefined;

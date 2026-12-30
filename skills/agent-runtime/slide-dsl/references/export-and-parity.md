@@ -1,6 +1,6 @@
 # Surface parity and PPTX export reference
 
-Every OpenMAIC slide surface renders through `@openmaic/renderer` (and its
+Every Poet slide surface renders through `@openmaic/renderer` (and its
 `.slide-renderer-prose` stylesheet): page thumbnails (`SlideThumbnail`),
 classroom playback, the whiteboard overlay, and `@openmaic/editor`. Load this
 reference when diagnosing visual mismatches between thumbnails, classroom

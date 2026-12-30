@@ -226,12 +226,12 @@ export function PBLWorkspaceLayer({
         animate={{ ...(expanded ? fullscreenStyle : dockedStyle), opacity: 1 }}
         transition={transition}
       >
-        {/* Native (OS) fullscreen takes over the top-right slot: OpenMAIC's
+        {/* Native (OS) fullscreen takes over the top-right slot: Poet's
             own exit bar is hidden for PBL, so this is the only click target
-            to leave true fullscreen (Esc still works, handled by OpenMAIC).
-            `document.exitFullscreen()` triggers OpenMAIC's own fullscreenchange
-            cleanup (keyboard unlock etc.) — we never touch OpenMAIC code. The
-            violet, borderless-ish treatment mirrors OpenMAIC's native control
+            to leave true fullscreen (Esc still works, handled by Poet).
+            `document.exitFullscreen()` triggers Poet's own fullscreenchange
+            cleanup (keyboard unlock etc.) — we never touch Poet code. The
+            violet, borderless-ish treatment mirrors Poet's native control
             so it reads differently from the neutral web-fullscreen buttons. */}
         {!hideControls &&
           (nativeFullscreen ? (

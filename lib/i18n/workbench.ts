@@ -173,7 +173,7 @@ export const workbenchEn = {
       upload: 'Upload skill',
       uploadZip: 'Upload a zip archive',
       uploadFolder: 'Upload a folder',
-      officialDownload: 'OpenMAIC official skill',
+      officialDownload: 'Poet official skill',
       officialDownloadDesc:
         'Agent-guided SOP: import this skill into another agent workspace to get Live Demo classroom generation, local deployment, key configuration, classroom generation, and secondary development.',
       errNotZip: 'Only zip archives can be uploaded',

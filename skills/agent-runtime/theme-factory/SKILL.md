@@ -5,7 +5,7 @@ title: "主题工厂"
 license: Complete terms in LICENSE.txt
 ---
 
-> Adapted for OpenMAIC from Anthropic's `theme-factory` skill (github.com/anthropics/skills, commit 719bc4d), Apache License 2.0, see LICENSE.txt. OpenMAIC changes: a `title` in the frontmatter, the first usage step (the theme showcase PDF is not shipped), and the section "In OpenMAIC" at the end, with a font mapping.
+> Adapted for Poet from Anthropic's `theme-factory` skill (github.com/anthropics/skills, commit 719bc4d), Apache License 2.0, see LICENSE.txt. Poet changes: a `title` in the frontmatter, the first usage step (the theme showcase PDF is not shipped), and the section "In Poet" at the end, with a font mapping.
 
 # Theme Factory Skill
 
@@ -60,7 +60,7 @@ After a preferred theme is selected:
 ## Create your Own Theme
 To handle cases where none of the existing themes work for an artifact, create a custom theme. Based on provided inputs, generate a new theme similar to the ones above. Give the theme a similar name describing what the font/color combinations represent. Use any basic description provided to choose appropriate colors/fonts. After generating the theme, show it for review and verification. Following that, apply the theme as described above.
 
-## In OpenMAIC
+## In Poet
 
 - **Slides.** Apply a theme with `read_stage` and `patch_stage`, following `slide-dsl` for the fields and `slide-craft` for contrast and spacing:
   - the page background is `/content/canvas/background`, not `theme.backgroundColor`;

@@ -72,7 +72,7 @@ export function clearDiscovery(file: string) {
   }
   if (!gone)
     throw new Error(
-      'OpenMAIC already runs here with another database. Stop it first, or delete ' +
+      'Poet already runs here with another database. Stop it first, or delete ' +
         file +
         ' if it is not running.',
     );

@@ -8,7 +8,7 @@ POE 要求学习者先预测并说明理由，再观察、记录，最后将观�
 - Australian National University, [Predict-Observe-Explain activity](https://learningandteaching.anu.edu.au/resources/predict-observe-explain-activity/).
 - University of Queensland, [In-class active learning activities](https://itali.uq.edu.au/node/6553), Predict–Observe–Explain section. 该指南包括已有数据、视频和现场演示等观察材料。
 
-这些是教学设计指南；本 Skill 不将它们写成 OpenMAIC 的效果研究。NZCER 页面将方法追溯至 White 与 Gunstone 的 *Probing Understanding* (1992)；此处依据可访问的指南，不声称已阅读全文或给出未经核查的原书引文。
+这些是教学设计指南；本 Skill 不将它们写成 Poet 的效果研究。NZCER 页面将方法追溯至 White 与 Gunstone 的 *Probing Understanding* (1992)；此处依据可访问的指南，不声称已阅读全文或给出未经核查的原书引文。
 
 ## 本 Skill 的设计转化
 
@@ -16,7 +16,7 @@ POE 要求学习者先预测并说明理由，再观察、记录，最后将观�
 
 本 Skill 在预测与反馈之间明确安排可检查的观察材料和学习者自己的观察记录。普通测验也可以考查推理、要求解释并提供形成性反馈；不能用“测验只测记忆、猜中即成功、答错即失败”的二分比较来抬高 POE。与费曼式讲解不同，解释必须回应本次证据及初始预测。与受助练习不同，核心对象是预测、观察与解释的关系，不能以提示数量或撤架次数替代。
 
-使用 quiz 草稿、安排教师梳理页、设置新条件问题、检查目录泄露等，都是针对 OpenMAIC 的实施选择，不应冒充 POE 原作者的逐字规定。
+使用 quiz 草稿、安排教师梳理页、设置新条件问题、检查目录泄露等，都是针对 Poet 的实施选择，不应冒充 POE 原作者的逐字规定。
 
 ## 观察不等于解释
 

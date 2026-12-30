@@ -92,9 +92,9 @@ describe('skills list', () => {
     expect(await openmaic('skills', 'list')).toEqual({
       code: EXIT.ok,
       stdout: [
-        'ID      NAME      FROM      DESCRIPTION',
-        'design  design    OpenMAIC  What design is for',
-        'usk_1   my-notes  you       What my-notes is for',
+        'ID      NAME      FROM  DESCRIPTION',
+        'design  design    Poet  What design is for',
+        'usk_1   my-notes  you   What my-notes is for',
         '',
       ].join('\n'),
       stderr: '',
@@ -199,7 +199,7 @@ describe('skills remove', () => {
   });
 
   it.each([
-    ['design', 'comes with OpenMAIC'],
+    ['design', 'comes with Poet'],
     ['my-other', 'no such skill'],
   ])('refuses %s', async (name, said) => {
     const requests = await runtime(LIST);

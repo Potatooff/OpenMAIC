@@ -27,10 +27,10 @@ green (right) `#1E7B45` with light green `#E1F0D5`; chat bubbles `#DCE8F3` (lear
 Fonts (both are on the platform's slide font list): titles, big words, captions,
 stamps → `ZCOOL KuaiLe`; everything else → `Noto Sans SC`. Never bold ZCOOL.
 
-## 2. Page background (grid paper + pixel OpenMAIC mark)
+## 2. Page background (grid paper + pixel Poet mark)
 
 One `patch_stage` op per page: `{"op":"set","path":"/content/canvas/background","value": <the line for your theme>}`.
-The pixel **OpenMAIC** mark is part of this background (top-right, x 779–950, y 24–55):
+The pixel **Poet** mark is part of this background (top-right, x 779–950, y 24–55):
 keep that corner empty, never add the mark as an element, never paint over it.
 
 **cream**

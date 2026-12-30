@@ -1695,7 +1695,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
           libraryUnavailable ? 'pt-5' : 'pt-12',
         )}
       >
-        {slots?.footer ?? 'OpenMAIC Open Source Project'}
+        {slots?.footer ?? 'Poet Open Source Project'}
       </div>
     </div>
   );

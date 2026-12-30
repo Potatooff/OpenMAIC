@@ -1,3 +1,5 @@
+> **Poet** is a lean, self-hosted fork of OpenMAIC for one learner. What it changes is in [FORK.md](FORK.md); the rest of this README is upstream's.
+
 <!-- <p align="center">
   <img src="assets/logo-horizontal.png" alt="OpenMAIC" width="420"/>
 </p> -->

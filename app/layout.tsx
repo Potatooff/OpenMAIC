@@ -68,7 +68,7 @@ export async function generateViewport(): Promise<Viewport> {
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'OpenMAIC',
+    title: 'Poet',
     description:
       'The open-source AI interactive classroom. Upload a PDF to instantly generate an immersive, multi-agent learning experience.',
     ...(await valueOf<Metadata>(hostMetadata)),

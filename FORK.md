@@ -1,7 +1,7 @@
-# This fork: a lean, self-hosted OpenMAIC
+# Poet: a lean, self-hosted fork of OpenMAIC
 
-This fork trims OpenMAIC down to what one self-hosted learning app needs. It
-follows upstream OpenMAIC (`THU-MAIC/OpenMAIC`), and each change is on its own
+Poet is this fork's name. It trims OpenMAIC down to what one self-hosted learning
+app needs. It follows upstream OpenMAIC (`THU-MAIC/OpenMAIC`), and each change is on its own
 branch so it can be read, tested or dropped on its own.
 
 ## What changed

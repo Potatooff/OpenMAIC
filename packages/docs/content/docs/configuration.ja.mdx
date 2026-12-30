@@ -3,7 +3,7 @@ title: 設定
 description: モデルとプロバイダー（openmaic.yml とモデル設定）、アクセス制御、機能フラグ、その他のサーバーオプション。
 ---
 
-OpenMAIC には 3 つの設定ソースがあり、それぞれが 1 つの役割だけを担います。
+Poet には 3 つの設定ソースがあり、それぞれが 1 つの役割だけを担います。
 
 | ソース | 書く人 | 内容 | 反映タイミング |
 | --- | --- | --- | --- |
@@ -688,7 +688,7 @@ PDF_DEEPSEEK_OCR_API_KEY=
 PDF_DEEPSEEK_OCR_BASE_URL=https://api.deepseek.com/v1
 ```
 
-`unpdf` は OpenMAIC に組み込み済みで、基本的な PDF 解析に使えます。Office 文書、画像、OCR、表、数式、レイアウト解析が必要な教材は MinerU、AliDocMind または DeepSeek OCR の互換 provider を選択してください。
+`unpdf` は Poet に組み込み済みで、基本的な PDF 解析に使えます。Office 文書、画像、OCR、表、数式、レイアウト解析が必要な教材は MinerU、AliDocMind または DeepSeek OCR の互換 provider を選択してください。
 
 DeepSeek OCR（`deepseek-ocr`）は PDF、DOC、DOCX、PPT、PPTX、PNG、JPEG、WebP、GIF、BMP に対応し、1 ファイルあたり最大 100 MiB・1,000 ページです。サービス側で 1 リクエストは 180 秒に制限されます。出力は見出し、HTML の表、LaTeX の数式を含む Markdown です。図は PDF と画像から切り出され、Word と PowerPoint ファイルはテキストのみを抽出します。
 

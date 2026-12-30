@@ -73,8 +73,8 @@ const EXPLANATIONS: Record<string, Explanation> = {
     `Try again when its generation is over. See how far it is with: ${LIST_COMMAND.generation}`,
   ],
   COURSE_VERSION_UNSUPPORTED: [
-    'The course was written by a newer version of OpenMAIC',
-    'Update OpenMAIC and restart the runtime, then try again.',
+    'The course was written by a newer version of Poet',
+    'Update Poet and restart the runtime, then try again.',
   ],
   FOLDER_NOT_FOUND: [
     'There is no such folder, so the course was not moved',

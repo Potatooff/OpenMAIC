@@ -3,8 +3,8 @@ import { DEFAULT_BRAND } from '@/lib/brand/brand-config';
 
 describe('DEFAULT_BRAND (single-brand build)', () => {
   it('uses the original product identity for full chrome', () => {
-    expect(DEFAULT_BRAND.productName).toBe('OpenMAIC');
-    expect(DEFAULT_BRAND.shortName).toBe('OpenMAIC');
+    expect(DEFAULT_BRAND.productName).toBe('Poet');
+    expect(DEFAULT_BRAND.shortName).toBe('Poet');
     expect(DEFAULT_BRAND.markSrc).toBe('/openmaic-mark.png');
     // The browser chrome takes the redesign's ink color.
     expect(DEFAULT_BRAND.themeColor).toBe('#37352f');

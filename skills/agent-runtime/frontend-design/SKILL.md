@@ -5,7 +5,7 @@ title: "前端设计"
 license: Complete terms in LICENSE.txt
 ---
 
-> Adapted for OpenMAIC from Anthropic's `frontend-design` skill (github.com/anthropics/skills, commit 719bc4d), Apache License 2.0, see LICENSE.txt. OpenMAIC changes: a `title` in the frontmatter, and the section "In OpenMAIC" at the end.
+> Adapted for Poet from Anthropic's `frontend-design` skill (github.com/anthropics/skills, commit 719bc4d), Apache License 2.0, see LICENSE.txt. Poet changes: a `title` in the frontmatter, and the section "In Poet" at the end.
 
 # Frontend Design
 
@@ -73,7 +73,7 @@ Treat failure and emptiness as moments for direction, not mood. Explain what wen
 
 Keep the tone conversational: plain verbs, sentence case, no filler, with tone matched to the brand and the audience. Let each written element do exactly one job.
 
-## In OpenMAIC
+## In Poet
 
 This skill applies to interactive pages (a scene's `content.html`) and to the look of a course's slides.
 
