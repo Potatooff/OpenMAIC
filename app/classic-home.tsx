@@ -716,11 +716,9 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
       onMaterialOpen={mobile ? openMobileMaterials : undefined}
     />
   );
-  // Desktop top bar: the model picker alone (the set-up CTA when no model).
-  const topBarModelToolbar = (
-    <GenerationToolbar {...materialToolbarProps} variant="model" materialView="popover" />
-  );
-  // Desktop composer: the material attach (paperclip) alone.
+  // Desktop composer: the material attach (paperclip) alone. The model
+  // picker is deliberately not in the top bar — pick models in Settings
+  // (the phone options sheet keeps its full toolbar).
   const composerAttachToolbar = (
     <GenerationToolbar {...materialToolbarProps} variant="materials" materialView="popover" />
   );
@@ -763,42 +761,13 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
           <BrandMark />
           {!mobile && slots?.corner}
         </div>
-        {!mobile && (
-          <div className="home-topbar-creation flex min-w-0 items-center gap-2">
-            {topBarModelToolbar}
-            <div className="home-topbar-divider h-5 w-px bg-n-line" />
-            {/* Creation tools in one capsule: mode toggle + voice input. */}
-            <div className="flex items-center gap-0.5 rounded-full border border-n-line bg-muted/40 p-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <InteractiveModeButton
-                  pressed={form.interactiveMode}
-                  label={t('toolbar.interactiveModeLabel')}
-                  className="rounded-full"
-                  onPressedChange={(pressed) => updateForm('interactiveMode', pressed)}
-                />
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="text-[13px]">
-                {t('toolbar.interactiveModeHint')}
-              </TooltipContent>
-            </Tooltip>
-            <SpeechButton
-              className="home-speech rounded-full"
-              size="md"
-              onTranscription={(text) => {
-                setForm((prev) => {
-                  const next = prev.requirement + (prev.requirement ? ' ' : '') + text;
-                  return { ...prev, requirement: next };
-                });
-              }}
-            />
-            </div>
-          </div>
-        )}
+        {/* Model picking lives in Settings; creation tools (interactive mode,
+            voice, import) live in the composer. The top bar keeps only the
+            library tools: search and new folder. */}
         {!mobile && (
           <div className="home-topbar-recent flex items-center gap-2">
             <div className="home-topbar-divider h-5 w-px bg-n-line" />
-            {/* Library tools in one capsule: search, import, new folder. */}
+            {/* Library tools in one capsule: search and new folder. */}
             <div className="flex items-center gap-0.5 rounded-full border border-n-line bg-muted/40 p-1">
             {/* Search toggle — icon that expands into an input in place */}
             <AnimatePresence initial={false}>
@@ -882,16 +851,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
                 </motion.div>
               )}
             </AnimatePresence>
-            <button
-              data-testid="home-course-import"
-              onClick={triggerFileSelect}
-              disabled={importing}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Upload className="size-3.5" />
-              {t('import.classroom')}
-            </button>
-            {/* New folder — round icon button, matches the import affordance. */}
+            {/* New folder — round icon button. Import lives in the composer. */}
             {!currentFolderId && !isSearching && (
               <button
                 type="button"
@@ -1063,9 +1023,9 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
               rows={mobile ? 2 : 4}
             />
 
-            {/* Toolbar row: attach + send only. The model picker, interactive
-                mode and voice input live in the top bar (desktop); phones keep
-                them in the options sheet and the mic here. */}
+            {/* Toolbar row: attach on the left; on the right, icon tools
+                (import, interactive mode, voice) then send. Phones keep the
+                model picker in the options sheet and the mic here. */}
             <div className="home-composer-controls px-3 pb-3 flex items-end gap-2">
               <div className="home-desktop-generation flex-1 min-w-0">
                 {!mobile && composerAttachToolbar}
@@ -1117,6 +1077,53 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
                     });
                   }}
                 />
+              )}
+
+              {/* Desktop icon tools, right-aligned before send. */}
+              {!mobile && (
+                <div className="flex items-center gap-1">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        data-testid="home-course-import"
+                        onClick={triggerFileSelect}
+                        disabled={importing}
+                        aria-label={t('import.classroom')}
+                        className="inline-flex size-8 items-center justify-center rounded-full text-n-ink-2 hover:bg-n-hover hover:text-n-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <Upload className="size-4" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="text-[13px]">
+                      {t('import.classroom')}
+                    </TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <InteractiveModeButton
+                        pressed={form.interactiveMode}
+                        label={t('toolbar.interactiveModeLabel')}
+                        iconOnly
+                        className="size-8 rounded-full px-0"
+                        onPressedChange={(pressed) => updateForm('interactiveMode', pressed)}
+                      />
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="text-[13px]">
+                      {t('toolbar.interactiveModeHint')}
+                    </TooltipContent>
+                  </Tooltip>
+                  <SpeechButton
+                    className="home-speech rounded-full"
+                    size="md"
+                    onTranscription={(text) => {
+                      setForm((prev) => {
+                        const next = prev.requirement + (prev.requirement ? ' ' : '') + text;
+                        return { ...prev, requirement: next };
+                      });
+                    }}
+                  />
+                </div>
               )}
 
               {/* Send button */}

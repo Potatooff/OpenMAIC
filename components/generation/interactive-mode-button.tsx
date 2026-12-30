@@ -16,11 +16,13 @@ type InteractiveModeButtonProps = Omit<
     pressed: boolean;
     label: string;
     onPressedChange: (pressed: boolean) => void;
+    /** Icon only (no text label); the label becomes the accessible name. */
+    iconOnly?: boolean;
   };
 
 export const InteractiveModeButton = forwardRef<HTMLButtonElement, InteractiveModeButtonProps>(
   function InteractiveModeButton(
-    { pressed, label, onPressedChange, className, onClick, ...buttonProps },
+    { pressed, label, onPressedChange, className, onClick, iconOnly, ...buttonProps },
     ref,
   ) {
     return (
@@ -29,6 +31,7 @@ export const InteractiveModeButton = forwardRef<HTMLButtonElement, InteractiveMo
         ref={ref}
         type="button"
         aria-pressed={pressed}
+        aria-label={iconOnly ? label : undefined}
         onClick={(event) => {
           onClick?.(event);
           if (!event.defaultPrevented) onPressedChange(!pressed);
@@ -46,7 +49,7 @@ export const InteractiveModeButton = forwardRef<HTMLButtonElement, InteractiveMo
         ) : (
           <FlaskConical aria-hidden="true" className="relative z-10 size-4" strokeWidth={1.75} />
         )}
-        <span className="relative z-10">{label}</span>
+        {!iconOnly && <span className="relative z-10">{label}</span>}
       </button>
     );
   },
