@@ -1726,7 +1726,11 @@ export const ASR_PROVIDERS: Record<BuiltInASRProviderId, ASRProviderConfig> = {
       'vi',
       'zh',
     ],
-    supportedFormats: ['wav', 'mp3', 'webm', 'ogg', 'flac', 'm4a'],
+    // No 'webm': the native (transformers) server cannot decode the
+    // browser's WebM/Opus container, so recordings transcode to WAV
+    // client-side (normalizeASRUploadAudio). vLLM decodes webm, but the
+    // preset must work with either server.
+    supportedFormats: ['wav', 'mp3', 'ogg', 'flac', 'm4a'],
     endpointPath: '/audio/transcriptions',
   },
 };

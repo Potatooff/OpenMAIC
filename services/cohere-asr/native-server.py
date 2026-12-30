@@ -111,23 +111,54 @@ def _load():
         print("ready", flush=True)
 
 
-def transcribe(audio_bytes: bytes, filename: str, language: str | None) -> str:
-    _load()
-    # The processor loads audio from a path/URL or a 16 kHz mono array;
-    # save the upload to a temp file so any container format is decoded.
+def _decodeable_path(audio_bytes: bytes, filename: str) -> str:
+    """Path to a WAV the processor can read. soundfile (the processor's
+    decoder) cannot open WebM/Opus or other containers, so non-WAV uploads
+    are transcoded to 16 kHz mono WAV with ffmpeg when it is on PATH.
+    The caller owns the returned file and must delete it."""
+    import shutil
+    import subprocess
     import tempfile
 
-    suffix = os.path.splitext(filename or "audio.wav")[1] or ".wav"
-    tmp = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
-    try:
+    suffix = os.path.splitext(filename or "audio.wav")[1].lower() or ".wav"
+    if suffix == ".wav":
+        tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
         tmp.write(audio_bytes)
-        tmp.close()  # Windows: the decoder needs the file closed first
+        tmp.close()
+        return tmp.name
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise RuntimeError(
+            f"cannot decode {suffix} uploads: install ffmpeg, or send WAV audio"
+        )
+    src = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
+    try:
+        src.write(audio_bytes)
+        src.close()
+        dst = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
+        dst.close()
+        subprocess.run(
+            [ffmpeg, "-y", "-i", src.name, "-ar", "16000", "-ac", "1", dst.name],
+            check=True,
+            capture_output=True,
+            timeout=120,
+        )
+        return dst.name
+    finally:
+        os.unlink(src.name)
+
+
+def transcribe(audio_bytes: bytes, filename: str, language: str | None) -> str:
+    _load()
+    # The processor loads audio from a path; save the upload to a temp file.
+    path = _decodeable_path(audio_bytes, filename)
+    try:
         lang = language if language in LANGUAGES else None
-        inputs = _processor.apply_transcription_request(tmp.name, language=lang).to(
+        inputs = _processor.apply_transcription_request(path, language=lang).to(
             _model.device, dtype=_model.dtype
         )
     finally:
-        os.unlink(tmp.name)
+        os.unlink(path)
     with _infer_lock, torch.inference_mode():
         outputs = _model.generate(**inputs)
     return _processor.decode(outputs, skip_special_tokens=True, audio_chunk_index=inputs["audio_chunk_index"])[0]
