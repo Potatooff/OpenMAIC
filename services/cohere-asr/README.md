@@ -28,7 +28,7 @@ If the server fails to start with `Free memory … less than desired GPU memory
 utilization`, lower the value (or free other GPU processes). Check what the
 container actually uses with `nvidia-smi` while it serves.
 
-## Start
+## Start (Docker)
 
 ```bash
 cd services/cohere-asr
@@ -36,6 +36,22 @@ cp .env.example .env   # edit GPU_MEMORY_UTILIZATION for your card
 docker compose up -d
 docker compose logs -f cohere-asr   # ready at "Application startup complete"
 ```
+
+## Start (native, no Docker)
+
+If Docker Desktop/WSL is unavailable, run the same model directly on
+Windows with `transformers` — same wire API, same ~0.9 GB of bf16 weights
+(measured ~850 MB of VRAM alongside another GPU workload on an RTX 3090):
+
+```powershell
+cd services/cohere-asr
+.\setup-native.ps1   # creates venv, installs CUDA torch + transformers, starts server
+```
+
+Or with a venv you already have: `python native-server.py`. Env knobs:
+`PORT` (default 8000), `MODEL_ID`, `SERVED_MODEL_NAME` (default `cohere`),
+`DEVICE` (`auto|cuda|cpu`). The model loads with `use_kernels=False` — the
+kernels hub needs Triton, which has no Windows build.
 
 First start downloads the ~1 GB of weights into the `hf-cache` volume.
 On Windows, Docker Desktop with the WSL2 backend passes the GPU through;
