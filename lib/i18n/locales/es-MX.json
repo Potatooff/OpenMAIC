@@ -37,6 +37,13 @@
   },
   "home": {
     "brief": {
+      "lookQuestion": "¿Cómo quieres que se vean las diapositivas?",
+      "look": {
+        "dark": "Estudio (oscuro)",
+        "light": "Papel (claro)",
+        "notion": "Notion (blanco)",
+        "warm": "Libro (cálido)"
+      },
       "title": "Unas preguntas rápidas",
       "subtitle": "Tus respuestas dan forma al curso. Omite las que quieras.",
       "other": "O escribe tu propia respuesta",

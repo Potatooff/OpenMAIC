@@ -540,6 +540,7 @@ async function executeClaimedRun(
                 : {}),
               agents: agents().agents.agents,
               languageDirective,
+              ...(input.slideTemplate ? { slideTemplate: input.slideTemplate } : {}),
               // The first scene is generated with the session's requirements;
               // the classroom generates the rest with the task-engine flag only.
               requirements:

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeBriefQuestions, requirementWithAnswers } from '@/lib/course-brief/questions';
+import {
+  normalizeBriefQuestions,
+  normalizeBriefSlideTemplates,
+  requirementWithAnswers,
+} from '@/lib/course-brief/questions';
 
 describe('normalizeBriefQuestions', () => {
   it('keeps up to three questions with 2 to 4 distinct options', () => {
@@ -57,5 +61,20 @@ describe('requirementWithAnswers', () => {
     expect(requirementWithAnswers('Teach me Python', [], 'About the learner:')).toBe(
       'Teach me Python',
     );
+  });
+});
+
+describe('normalizeBriefSlideTemplates', () => {
+  it('keeps the known templates and the default', () => {
+    expect(
+      normalizeBriefSlideTemplates({
+        slideTemplates: { names: ['dark', 'neon', 'notion'], default: 'notion' },
+      }),
+    ).toEqual({ names: ['dark', 'notion'], default: 'notion' });
+  });
+
+  it('offers nothing when the server offers nothing', () => {
+    expect(normalizeBriefSlideTemplates({ questions: [], slideTemplates: null })).toBeNull();
+    expect(normalizeBriefSlideTemplates({})).toBeNull();
   });
 });

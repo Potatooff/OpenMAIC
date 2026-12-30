@@ -3,6 +3,11 @@
  * byte cap and checked into their typed shapes. A failure's message is
  * caller-facing.
  */
+import {
+  isSlideTemplateName,
+  SLIDE_TEMPLATE_NAMES,
+  type SlideTemplateName,
+} from '@openmaic/generation';
 import { capBodyStream } from '@/lib/server/capped-stream';
 import { normalizeSceneOutlines } from '@/lib/server/generation/outline-schema';
 import { MAX_CLASSROOM_MATERIALS } from '@/lib/server/classroom-materials';
@@ -125,6 +130,13 @@ export function parseRunInput(raw: unknown): Parsed<GenerationRunInput> {
   if (!interactive.ok) return interactive;
   const taskEngine = optionalBoolean(body.taskEngine, 'taskEngine');
   if (!taskEngine.ok) return taskEngine;
+  if (body.slideTemplate !== undefined && !isSlideTemplateName(body.slideTemplate)) {
+    return {
+      ok: false,
+      message: `slideTemplate must be one of ${SLIDE_TEMPLATE_NAMES.join(', ')}`,
+    };
+  }
+  const slideTemplate = body.slideTemplate as SlideTemplateName | undefined;
 
   let agents: GenerationRunInput['agents'] = { mode: 'auto' };
   if (body.agents !== undefined) {
@@ -212,6 +224,7 @@ export function parseRunInput(raw: unknown): Parsed<GenerationRunInput> {
       ...(learnerProfile ? { learnerProfile } : {}),
       outlineReview,
       ...(voice ? { voice } : {}),
+      ...(slideTemplate ? { slideTemplate } : {}),
       ...(releaseMaterials.value && materialIds.length > 0 ? { releaseMaterials: true } : {}),
     },
   };

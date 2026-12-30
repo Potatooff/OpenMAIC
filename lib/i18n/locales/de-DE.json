@@ -37,6 +37,13 @@
   },
   "home": {
     "brief": {
+      "lookQuestion": "Wie sollen die Folien aussehen?",
+      "look": {
+        "dark": "Studio (dunkel)",
+        "light": "Papier (hell)",
+        "notion": "Notion (weiß)",
+        "warm": "Buch (warm)"
+      },
       "title": "Ein paar kurze Fragen",
       "subtitle": "Ihre Antworten prägen den Kurs. Überspringen Sie, was Sie möchten.",
       "other": "Oder eigene Antwort eingeben",

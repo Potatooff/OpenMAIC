@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OpenMAIC Runtime",
-    "version": "0.37.0",
+    "version": "0.38.0",
     "description": "The public contract of the OpenMAIC Runtime kernel. Generated from the TypeBox schemas in runtime/contract; do not edit."
   },
   "security": [{ "bearer": [] }],
@@ -11023,6 +11023,15 @@
               "voiceId": { "type": "string", "minLength": 1, "maxLength": 256 },
               "speed": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 }
             }
+          },
+          "slideTemplate": {
+            "anyOf": [
+              { "type": "string", "const": "dark" },
+              { "type": "string", "const": "light" },
+              { "type": "string", "const": "notion" },
+              { "type": "string", "const": "warm" }
+            ],
+            "description": "The slide template the course is drawn in; the server default when left out."
           }
         }
       },
@@ -11058,6 +11067,15 @@
               "voiceId": { "type": "string", "minLength": 1, "maxLength": 256 },
               "speed": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 }
             }
+          },
+          "slideTemplate": {
+            "anyOf": [
+              { "type": "string", "const": "dark" },
+              { "type": "string", "const": "light" },
+              { "type": "string", "const": "notion" },
+              { "type": "string", "const": "warm" }
+            ],
+            "description": "The slide template the course is drawn in; the server default when left out."
           },
           "releaseMaterials": {
             "type": "boolean",

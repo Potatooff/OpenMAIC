@@ -37,6 +37,13 @@
   },
   "home": {
     "brief": {
+      "lookQuestion": "投影片想要什麼樣式？",
+      "look": {
+        "dark": "工作室（深色）",
+        "light": "紙張（淺色）",
+        "notion": "Notion（白色）",
+        "warm": "書本（暖色）"
+      },
       "title": "幾個簡單問題",
       "subtitle": "你的回答會決定課程的講法，可以跳過任何問題。",
       "other": "或輸入你自己的回答",

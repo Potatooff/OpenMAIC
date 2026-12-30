@@ -37,6 +37,13 @@
   },
   "home": {
     "brief": {
+      "lookQuestion": "Como os slides devem ficar?",
+      "look": {
+        "dark": "Estúdio (escuro)",
+        "light": "Papel (claro)",
+        "notion": "Notion (branco)",
+        "warm": "Livro (quente)"
+      },
       "title": "Algumas perguntas rápidas",
       "subtitle": "Suas respostas moldam o curso. Pule as que quiser.",
       "other": "Ou escreva sua resposta",

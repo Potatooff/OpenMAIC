@@ -58,9 +58,10 @@ import { Textarea as UITextarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { CourseBrief } from '@/components/home/course-brief';
 import {
-  fetchBriefQuestions,
+  fetchBrief,
   requirementWithAnswers,
-  type BriefQuestion,
+  type Brief,
+  type BriefSlideTemplate,
 } from '@/lib/course-brief/client';
 import { legacySectionToPage, settingsPageHref } from '@/components/settings-page/sections';
 import { GenerationToolbar } from '@/components/generation/generation-toolbar';
@@ -258,10 +259,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
   const [preparingGenerate, setPreparingGenerate] = useState(false);
   // The questions asked about the current request, once asked: `requirement`
   // is the text they were asked about, so an edit asks again.
-  const [brief, setBrief] = useState<{
-    requirement: string;
-    questions: BriefQuestion[];
-  } | null>(null);
+  const [brief, setBrief] = useState<(Brief & { requirement: string }) | null>(null);
   const [classrooms, setClassrooms] = useState<StageListItem[]>([]);
   // First-slide thumbnails load lazily, per card near the viewport: the list
   // renders as soon as the course list answers, never behind every course's
@@ -619,19 +617,21 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
     // First a few quick questions whose answers change the course, unless
     // this request was already asked about (answered or skipped). No
     // questions, or none that could be written, start the course as asked.
+    // The slide look is one of the questions wherever slides are made from
+    // templates, so the panel shows even when the model asks nothing.
     if (brief?.requirement !== form.requirement) {
       setPreparingGenerate(true);
-      const questions = await fetchBriefQuestions(form.requirement);
+      const next = await fetchBrief(form.requirement);
       setPreparingGenerate(false);
-      if (questions.length > 0) {
-        setBrief({ requirement: form.requirement, questions });
+      if (next.questions.length > 0 || next.slideTemplates) {
+        setBrief({ requirement: form.requirement, ...next });
         return;
       }
     }
     await startGeneration(form.requirement);
   };
 
-  const startGeneration = async (requirement: string) => {
+  const startGeneration = async (requirement: string, slideTemplate?: BriefSlideTemplate) => {
     if (preparingGenerate) return;
     setError(null);
 
@@ -651,6 +651,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
         requirement,
         materialIds,
         interactive: form.vocationalTestMode ? true : form.interactiveMode,
+        ...(slideTemplate ? { slideTemplate } : {}),
         taskEngine: form.vocationalTestMode,
         capabilities,
       });
@@ -1074,15 +1075,19 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
           </div>
         </div>
 
-        {brief && brief.requirement === form.requirement && brief.questions.length > 0 ? (
+        {brief &&
+        brief.requirement === form.requirement &&
+        (brief.questions.length > 0 || brief.slideTemplates) ? (
           <CourseBrief
             key={brief.requirement}
             questions={brief.questions}
+            slideTemplates={brief.slideTemplates}
             busy={preparingGenerate}
             onSkip={() => void startGeneration(form.requirement)}
-            onStart={(answers) =>
+            onStart={(answers, slideTemplate) =>
               void startGeneration(
                 requirementWithAnswers(form.requirement, answers, t('home.brief.answersHeading')),
+                slideTemplate,
               )
             }
           />

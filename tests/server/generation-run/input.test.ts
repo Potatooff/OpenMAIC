@@ -18,6 +18,17 @@ import {
 import { withRouteRetry } from '@/lib/server/generation/run/retry';
 
 describe('run input', () => {
+  it('keeps the slide template the learner picked, and refuses an unknown one', () => {
+    const picked = parseRunInput({ requirement: 'Teach Python', slideTemplate: 'notion' });
+    expect(picked.ok && picked.value.slideTemplate).toBe('notion');
+    const none = parseRunInput({ requirement: 'Teach Python' });
+    expect(none.ok && 'slideTemplate' in none.value).toBe(false);
+    expect(parseRunInput({ requirement: 'Teach Python', slideTemplate: 'neon' })).toEqual({
+      ok: false,
+      message: 'slideTemplate must be one of dark, light, notion, warm',
+    });
+  });
+
   it('fills the defaults: no materials, generated agents, waiting outline review', () => {
     expect(parseRunInput({ requirement: 'Teach fractions' })).toEqual({
       ok: true,

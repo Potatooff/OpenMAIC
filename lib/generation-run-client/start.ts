@@ -73,6 +73,8 @@ export async function startClassicRun(input: {
   interactive: boolean;
   taskEngine: boolean;
   capabilities: ModelCapabilities;
+  /** The slide template the learner picked; the server's default when left out. */
+  slideTemplate?: 'dark' | 'light' | 'notion' | 'warm';
 }): Promise<{ id: string }> {
   const agents = await selectedRunAgents();
   const materialIds = [...input.materialIds];
@@ -94,6 +96,7 @@ export async function startClassicRun(input: {
     materialIds,
     interactive: input.interactive,
     taskEngine: input.taskEngine,
+    ...(input.slideTemplate ? { slideTemplate: input.slideTemplate } : {}),
     agents,
     ...(learnerProfile ? { learnerProfile } : {}),
     ...(voice ? { voice } : {}),

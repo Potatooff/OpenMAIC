@@ -37,6 +37,13 @@
   },
   "home": {
     "brief": {
+      "lookQuestion": "Bạn muốn trang chiếu trông thế nào?",
+      "look": {
+        "dark": "Studio (tối)",
+        "light": "Giấy (sáng)",
+        "notion": "Notion (trắng)",
+        "warm": "Sách (ấm)"
+      },
       "title": "Vài câu hỏi nhanh",
       "subtitle": "Câu trả lời của bạn định hình khóa học. Bỏ qua câu nào cũng được.",
       "other": "Hoặc tự nhập câu trả lời",

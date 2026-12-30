@@ -79,6 +79,14 @@ const NarrationVoice = Type.Object({
   speed: Type.Optional(Type.Number({ exclusiveMinimum: 0, maximum: 4 })),
 });
 
+/** The slide template a course is drawn in (palette, fonts, spacing). */
+const SlideTemplate = Type.Optional(
+  Type.Union(
+    [Type.Literal('dark'), Type.Literal('light'), Type.Literal('notion'), Type.Literal('warm')],
+    { description: 'The slide template the course is drawn in; the server default when left out.' },
+  ),
+);
+
 /**
  * The body of `POST /v1/generations`. No keys and no models: every model
  * resolves through the owner's model settings.
@@ -96,6 +104,7 @@ export const StartGenerationBody = Type.Object({
   learnerProfile: Type.Optional(LearnerProfile),
   outlineReview: Type.Optional(OutlineReview),
   voice: Type.Optional(NarrationVoice),
+  slideTemplate: SlideTemplate,
 });
 export type StartGenerationBody = Static<typeof StartGenerationBody>;
 
@@ -109,6 +118,7 @@ export const GenerationInput = Type.Object({
   learnerProfile: Type.Optional(LearnerProfile),
   outlineReview: OutlineReview,
   voice: Type.Optional(NarrationVoice),
+  slideTemplate: SlideTemplate,
   releaseMaterials: Type.Optional(
     Type.Boolean({ description: 'Accepted from older clients; has no effect.' }),
   ),

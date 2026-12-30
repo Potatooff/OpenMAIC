@@ -1,17 +1,33 @@
-import { normalizeBriefQuestions, type BriefQuestion } from './questions';
+import {
+  normalizeBriefQuestions,
+  normalizeBriefSlideTemplates,
+  type BriefQuestion,
+  type BriefSlideTemplates,
+} from './questions';
 
 export { requirementWithAnswers } from './questions';
-export type { BriefAnswer, BriefQuestion } from './questions';
+export type {
+  BriefAnswer,
+  BriefQuestion,
+  BriefSlideTemplate,
+  BriefSlideTemplates,
+} from './questions';
+
+export interface Brief {
+  questions: BriefQuestion[];
+  /** Offered when slides are made from templates; null otherwise. */
+  slideTemplates: BriefSlideTemplates | null;
+}
 
 /** How long the home page waits for questions before starting the course without them. */
 const BRIEF_WAIT_MS = 25_000;
 
 /**
- * The questions to ask before generating a course from `requirement`. Never
- * throws: a refusal, a timeout or no questions all give an empty list, so the
- * course always starts.
+ * What to ask before generating a course from `requirement`. Never throws: a
+ * refusal or a timeout gives nothing to ask, so the course always starts.
  */
-export async function fetchBriefQuestions(requirement: string): Promise<BriefQuestion[]> {
+export async function fetchBrief(requirement: string): Promise<Brief> {
+  const none: Brief = { questions: [], slideTemplates: null };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), BRIEF_WAIT_MS);
   try {
@@ -22,10 +38,14 @@ export async function fetchBriefQuestions(requirement: string): Promise<BriefQue
       signal: controller.signal,
       credentials: 'same-origin',
     });
-    if (!response.ok) return [];
-    return normalizeBriefQuestions(await response.json());
+    if (!response.ok) return none;
+    const body: unknown = await response.json();
+    return {
+      questions: normalizeBriefQuestions(body),
+      slideTemplates: normalizeBriefSlideTemplates(body),
+    };
   } catch {
-    return [];
+    return none;
   } finally {
     clearTimeout(timer);
   }

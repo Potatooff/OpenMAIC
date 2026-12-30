@@ -15,6 +15,29 @@ export interface BriefAnswer {
   answer: string;
 }
 
+/** The slide templates a course can be drawn in, as the brief offers them. */
+export const BRIEF_SLIDE_TEMPLATES = ['dark', 'light', 'notion', 'warm'] as const;
+export type BriefSlideTemplate = (typeof BRIEF_SLIDE_TEMPLATES)[number];
+
+export interface BriefSlideTemplates {
+  names: BriefSlideTemplate[];
+  /** The server's template, used when the learner skips. */
+  default: BriefSlideTemplate;
+}
+
+const isTemplate = (value: unknown): value is BriefSlideTemplate =>
+  typeof value === 'string' && (BRIEF_SLIDE_TEMPLATES as readonly string[]).includes(value);
+
+/** The templates the server offers, or null when slides aren't made from layouts. */
+export function normalizeBriefSlideTemplates(value: unknown): BriefSlideTemplates | null {
+  const record = (value ?? {}) as { slideTemplates?: { names?: unknown; default?: unknown } };
+  const offered = record.slideTemplates;
+  if (!offered || !Array.isArray(offered.names)) return null;
+  const names = offered.names.filter(isTemplate);
+  if (names.length < 2) return null;
+  return { names, default: isTemplate(offered.default) ? offered.default : names[0] };
+}
+
 export const MAX_BRIEF_QUESTIONS = 3;
 const MAX_OPTIONS = 4;
 const MAX_QUESTION_CHARS = 160;

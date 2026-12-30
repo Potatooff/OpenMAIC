@@ -4,12 +4,34 @@ import { useState } from 'react';
 import { ArrowUp, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/hooks/use-i18n';
-import type { BriefAnswer, BriefQuestion } from '@/lib/course-brief/questions';
+import type {
+  BriefAnswer,
+  BriefQuestion,
+  BriefSlideTemplate,
+  BriefSlideTemplates,
+} from '@/lib/course-brief/questions';
+
+/**
+ * How each template looks, for its swatch: page, card, title ink and accent.
+ * Mirrors `SLIDE_THEMES` in `@openmaic/generation` (kept here so the home page
+ * does not load the generation package).
+ */
+const SWATCH: Record<
+  BriefSlideTemplate,
+  { page: string; card: string; ink: string; accent: string }
+> = {
+  dark: { page: '#1f2433', card: '#283044', ink: '#e8ecf4', accent: '#7cb4ff' },
+  light: { page: '#f4f6f5', card: '#e6eaee', ink: '#1d2430', accent: '#2f62c9' },
+  notion: { page: '#ffffff', card: '#f1f1ef', ink: '#37352f', accent: '#2383e2' },
+  warm: { page: '#f7f3ea', card: '#efe7d7', ink: '#2b2622', accent: '#b4532a' },
+};
 
 export interface CourseBriefProps {
   readonly questions: readonly BriefQuestion[];
-  /** Starts the course with the answers given (some may be left out). */
-  readonly onStart: (answers: BriefAnswer[]) => void;
+  /** The slide looks to offer; none when slides aren't made from templates. */
+  readonly slideTemplates?: BriefSlideTemplates | null;
+  /** Starts the course with the answers given (some may be left out) and the look picked. */
+  readonly onStart: (answers: BriefAnswer[], slideTemplate?: BriefSlideTemplate) => void;
   /** Starts the course as asked, without answers. */
   readonly onSkip: () => void;
   readonly busy?: boolean;
@@ -19,10 +41,17 @@ export interface CourseBriefProps {
  * A few quick questions before a course is generated: the learner taps an
  * answer or types their own, and can skip any question or all of them.
  */
-export function CourseBrief({ questions, onStart, onSkip, busy }: CourseBriefProps) {
+export function CourseBrief({
+  questions,
+  slideTemplates,
+  onStart,
+  onSkip,
+  busy,
+}: CourseBriefProps) {
   const { t } = useI18n();
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [typed, setTyped] = useState<Record<string, string>>({});
+  const [look, setLook] = useState<BriefSlideTemplate | undefined>(slideTemplates?.default);
 
   const answers = (): BriefAnswer[] =>
     questions.flatMap((q) => {
@@ -84,6 +113,56 @@ export function CourseBrief({ questions, onStart, onSkip, busy }: CourseBriefPro
             </div>
           </li>
         ))}
+        {slideTemplates ? (
+          <li className="flex flex-col gap-2">
+            <p className="text-sm font-medium text-n-ink">
+              <span className="mr-1.5 text-n-ink-3">{questions.length + 1}.</span>
+              {t('home.brief.lookQuestion')}
+            </p>
+            <div
+              className="flex flex-wrap gap-2"
+              role="radiogroup"
+              aria-label={t('home.brief.lookQuestion')}
+            >
+              {slideTemplates.names.map((name) => {
+                const on = look === name;
+                const c = SWATCH[name];
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    disabled={busy}
+                    data-template={name}
+                    onClick={() => setLook(name)}
+                    className={cn(
+                      'flex w-[7.5rem] flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-colors',
+                      on ? 'border-n-ink ring-1 ring-n-ink' : 'border-n-line hover:bg-n-hover',
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className="flex h-14 flex-col gap-1 rounded-md p-2"
+                      style={{ background: c.page, boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / 0.06)' }}
+                    >
+                      <span className="h-1.5 w-12 rounded-full" style={{ background: c.ink }} />
+                      <span className="flex flex-1 gap-1">
+                        <span className="flex-1 rounded-sm" style={{ background: c.card }} />
+                        <span className="flex-1 rounded-sm" style={{ background: c.card }} />
+                      </span>
+                      <span className="h-1 w-8 rounded-full" style={{ background: c.accent }} />
+                    </span>
+                    <span className="flex items-center gap-1 px-0.5 text-[12px] text-n-ink">
+                      {on ? <Check className="size-3" /> : null}
+                      {t(`home.brief.look.${name}`)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </li>
+        ) : null}
       </ol>
       <div className="mt-5 flex items-center justify-end gap-2">
         <button
@@ -99,7 +178,7 @@ export function CourseBrief({ questions, onStart, onSkip, busy }: CourseBriefPro
           type="button"
           data-testid="course-brief-start"
           disabled={busy}
-          onClick={() => onStart(answers())}
+          onClick={() => onStart(answers(), look)}
           className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {t('home.brief.start')}

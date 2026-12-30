@@ -37,6 +37,13 @@
   },
   "home": {
     "brief": {
+      "lookQuestion": "Quel style pour les diapositives ?",
+      "look": {
+        "dark": "Studio (sombre)",
+        "light": "Papier (clair)",
+        "notion": "Notion (blanc)",
+        "warm": "Livre (chaud)"
+      },
       "title": "Quelques questions rapides",
       "subtitle": "Vos réponses façonnent le cours. Passez celles que vous voulez.",
       "other": "Ou écrivez votre réponse",

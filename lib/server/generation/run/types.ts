@@ -8,6 +8,7 @@
  * start a run, follow its ordered event log and send it commands; none of them
  * drives the steps.
  */
+import type { SlideTemplateName } from '@openmaic/generation';
 import type { AgentInfo } from '@openmaic/generation';
 
 import type { AgentConfig } from '@/lib/orchestration/registry/types';
@@ -98,6 +99,11 @@ export interface GenerationRunInput {
    * preference, not a model); the provider's default voice otherwise.
    */
   voice?: { providerId: string; voiceId: string; speed?: number };
+  /**
+   * The slide template the learner picked before generating; slides made from
+   * layouts are drawn in it. The server's default when left out.
+   */
+  slideTemplate?: SlideTemplateName;
   /** Accepted for older clients; successful uploads are retained regardless. */
   releaseMaterials?: boolean;
   /**

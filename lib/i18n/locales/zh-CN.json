@@ -37,6 +37,13 @@
   },
   "home": {
     "brief": {
+      "lookQuestion": "幻灯片想要什么样式？",
+      "look": {
+        "dark": "工作室（深色）",
+        "light": "纸张（浅色）",
+        "notion": "Notion（白色）",
+        "warm": "书本（暖色）"
+      },
       "title": "几个简单问题",
       "subtitle": "你的回答会决定课程的讲法，可以跳过任意问题。",
       "other": "或输入你自己的回答",

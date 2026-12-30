@@ -3,7 +3,7 @@
  * TypeBox schemas in runtime/contract; do not edit.
  */
 
-export const CONTRACT_VERSION = '0.37.0';
+export const CONTRACT_VERSION = '0.38.0';
 
 export const IDEMPOTENCY_KEY_HEADER = 'idempotency-key';
 export const PRINCIPAL_HEADER = 'x-openmaic-principal';
@@ -344,6 +344,8 @@ export type StartGenerationBody = {
     voiceId: string;
     speed?: number;
   };
+  /** The slide template the course is drawn in; the server default when left out. */
+  slideTemplate?: 'dark' | 'light' | 'notion' | 'warm';
 };
 
 export type GenerationInput = {
@@ -364,6 +366,8 @@ export type GenerationInput = {
     voiceId: string;
     speed?: number;
   };
+  /** The slide template the course is drawn in; the server default when left out. */
+  slideTemplate?: 'dark' | 'light' | 'notion' | 'warm';
   /** Accepted from older clients; has no effect. */
   releaseMaterials?: boolean;
   /** Set for a media-only generation (`POST /v1/generations/media`); the other fields then say nothing. */

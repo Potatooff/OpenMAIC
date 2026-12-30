@@ -23,6 +23,7 @@ import type {
 } from '@/lib/types/generation';
 import { resolveVocationalActive } from '@/lib/config/feature-flags';
 import { isSlideLayoutsEnabled, slideLayoutTheme } from '@/lib/config/slide-layouts';
+import type { SlideTemplateName } from '@openmaic/generation';
 import { MAX_VISION_IMAGES } from '@/lib/constants/generation';
 import { sortDocumentImagesForVision } from '@/lib/document/bundle';
 import { generatePBLV2Project } from '@/lib/pbl/v2/agents/planner';
@@ -65,6 +66,8 @@ export interface SceneContentInput {
   model: StepLanguageModel;
   /** The course's web research for this scene's part, appended to its content prompt. */
   researchContext?: string;
+  /** The slide template the learner picked; the server's default when left out. */
+  slideTemplate?: SlideTemplateName;
 }
 
 export type SceneContentRefusal = 'generation-failed';
@@ -271,7 +274,7 @@ export async function generateSceneContent(
     userRequirements: requirements,
     allowProceduralSkill: vocationalActive,
     slideLayouts: isSlideLayoutsEnabled(),
-    slideTheme: slideLayoutTheme(),
+    slideTheme: input.slideTemplate ?? slideLayoutTheme(),
     ...(effectiveOutline.type === 'pbl'
       ? {
           pblLoopFallback: (plannerInput) =>
