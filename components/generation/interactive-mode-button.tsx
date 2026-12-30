@@ -38,13 +38,14 @@ export const InteractiveModeButton = forwardRef<HTMLButtonElement, InteractiveMo
         }}
         className={cn(
           'relative inline-flex h-8 shrink-0 cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-n-ink',
+          iconOnly && 'justify-center p-0',
           pressed
             ? 'bg-n-hover text-n-ink'
             : 'bg-transparent text-n-ink-2 hover:bg-n-hover hover:text-n-ink',
           className,
         )}
       >
-        <MousePointerClick aria-hidden="true" className="relative z-10 size-4" strokeWidth={1.75} />
+        <MousePointerClick aria-hidden="true" className="shrink-0 size-4" strokeWidth={1.75} />
         {!iconOnly && <span className="relative z-10">{label}</span>}
       </button>
     );

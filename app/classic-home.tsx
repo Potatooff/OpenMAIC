@@ -1105,7 +1105,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
                         pressed={form.interactiveMode}
                         label={t('toolbar.interactiveModeLabel')}
                         iconOnly
-                        className="size-8 rounded-full px-0"
+                        className="size-8 rounded-full"
                         onPressedChange={(pressed) => updateForm('interactiveMode', pressed)}
                       />
                     </TooltipTrigger>
