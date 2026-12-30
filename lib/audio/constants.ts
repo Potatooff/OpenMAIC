@@ -1700,7 +1700,9 @@ export const ASR_PROVIDERS: Record<BuiltInASRProviderId, ASRProviderConfig> = {
   // operator's own machine.
   'cohere-asr': {
     id: 'cohere-asr',
-    name: 'Cohere Transcribe',
+    // Displayed as Poet's own native ASR; the internal id and served model
+    // stay `cohere-asr` / `cohere` (the Cohere Transcribe 2.0 Nano weights).
+    name: 'Poet Native ASR',
     requiresApiKey: false,
     defaultBaseUrl: 'http://localhost:8000/v1',
     models: [{ id: 'cohere', name: 'Cohere Transcribe 2.0 Nano' }],
