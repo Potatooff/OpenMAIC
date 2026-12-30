@@ -87,6 +87,13 @@ providers:
   #   preset: minimax-tts
   #   apiKey: ${TTS_MINIMAX_API_KEY}
 
+  # Speech-to-text on a machine of your own (services/cohere-asr). Its key is
+  # printed when that server first starts. Slot it with `asr: cohere-asr`.
+  # cohere-asr:
+  #   preset: cohere-asr
+  #   baseUrl: http://192.168.1.50:8000/v1
+  #   apiKey: ${COHERE_ASR_API_KEY}
+
   # Any OpenAI-compatible server: baseUrl is required, and models lists what
   # the web settings offer from it.
   # local:

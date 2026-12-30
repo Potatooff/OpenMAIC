@@ -1,0 +1,42 @@
+# Cohere Transcribe 2.0 Nano — local STT server for Poet, Intel Arc GPUs
+# (for example an Arc A310, 4 GB). NVIDIA cards: use docker-compose.yml.
+#
+#   docker compose -f docker-compose.xpu.yml up -d --build
+#   docker compose -f docker-compose.xpu.yml exec cohere-asr-xpu cat /keys/api-key
+#
+# Runs native-server.py on PyTorch's XPU build. Same endpoints as the NVIDIA
+# variant, but answers {"text": ...} only (no word timestamps). Every /v1
+# request needs the API key, made on first start in the asr-keys volume.
+services:
+  cohere-asr-xpu:
+    build:
+      context: .
+      dockerfile: Dockerfile.xpu
+    image: poet/cohere-asr-xpu:local
+    container_name: cohere-asr-xpu
+    restart: unless-stopped
+    ports:
+      - "${ASR_PORT:-8000}:8000"
+    # The Intel GPU. Root in the container can open /dev/dri; on hosts that
+    # restrict it further, add the host's render group id with group_add.
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      DEVICE: "${DEVICE:-xpu}"
+      ASR_API_KEY: "${ASR_API_KEY:-}"
+      MODEL_ID: "${NATIVE_MODEL_ID:-CohereLabs/cohere-transcribe-2.0-nano}"
+      SERVED_MODEL_NAME: "${SERVED_MODEL_NAME:-cohere}"
+    volumes:
+      # Cache the ~1 GB of weights across restarts.
+      - hf-cache-xpu:/root/.cache/huggingface
+      - asr-keys:/keys
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+volumes:
+  hf-cache-xpu:
+  asr-keys:

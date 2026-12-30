@@ -1,9 +1,11 @@
-# Cohere Transcribe 2.0 Nano — local STT server for OpenMAIC.
+# Cohere Transcribe 2.0 Nano — local STT server for Poet, NVIDIA GPUs.
+# (Intel Arc GPUs: use docker-compose.xpu.yml instead.)
 #
 # Official vLLM image + vLLM-layout weights (CohereLabs/cohere-transcribe-2.0-nano-vllm),
 # served behind the OpenAI-compatible POST /v1/audio/transcriptions endpoint.
-# The OpenMAIC client links to it via Settings → Voice → Cohere Transcribe
-# (base URL http://localhost:8000/v1, model `cohere`, no API key).
+# Every /v1 request needs the API key; it is made on first start and kept in
+# the asr-keys volume:  docker compose exec cohere-asr cat /keys/api-key
+# Link it from Poet's openmaic.yml (see README).
 #
 # Default profile is LOW-VRAM: 450M parameters in bf16 ≈ 0.9 GB of weights.
 # With --max-num-seqs 2 and a small token budget the KV cache stays tiny, so
@@ -13,7 +15,7 @@
 #   4 GB card  → 0.30 (≈1.2 GB)   2 GB card → 0.55 (≈1.1 GB)
 #
 # For throughput instead (many concurrent users), raise GPU_MEMORY_UTILIZATION,
-# MAX_NUM_SEQS and MAX_NUM_BATCHED_TOKENS and drop ENFORCE_EAGER — see README.
+# MAX_NUM_SEQS and MAX_NUM_BATCHED_TOKENS and set ENFORCE_EAGER=0 — see README.
 services:
   cohere-asr:
     image: ${VLLM_IMAGE:-vllm/vllm-openai:cohere-asr-v2}
@@ -31,7 +33,17 @@ services:
               count: all
               capabilities: [gpu]
     ipc: host
+    # vllm-start.sh makes or reads the API key, then runs `vllm serve` with it.
+    entrypoint: ["/bin/sh", "/vllm-start.sh"]
     environment:
+      ASR_API_KEY: "${ASR_API_KEY:-}"
+      MODEL_ID: "${MODEL_ID:-CohereLabs/cohere-transcribe-2.0-nano-vllm}"
+      SERVED_MODEL_NAME: "${SERVED_MODEL_NAME:-cohere}"
+      GPU_MEMORY_UTILIZATION: "${GPU_MEMORY_UTILIZATION:-0.05}"
+      MAX_NUM_SEQS: "${MAX_NUM_SEQS:-2}"
+      MAX_NUM_BATCHED_TOKENS: "${MAX_NUM_BATCHED_TOKENS:-2048}"
+      MAX_MODEL_LEN: "${MAX_MODEL_LEN:-4096}"
+      ENFORCE_EAGER: "${ENFORCE_EAGER:-1}"
       VLLM_USE_V2_MODEL_RUNNER: "1"
       VLLM_MAX_AUDIO_PREPROCESS_WORKERS: "${AUDIO_PREPROCESS_WORKERS:-1}"
       # Audio longer than this (seconds) or larger than this (MB) is refused
@@ -43,20 +55,8 @@ services:
     volumes:
       # Cache the ~1 GB of weights across restarts.
       - hf-cache:/root/.cache/huggingface
-    command:
-      - ${MODEL_ID:-CohereLabs/cohere-transcribe-2.0-nano-vllm}
-      - --served-model-name
-      - ${SERVED_MODEL_NAME:-cohere}
-      - --trust-remote-code
-      - --gpu-memory-utilization
-      - ${GPU_MEMORY_UTILIZATION:-0.05}
-      - --max-num-seqs
-      - ${MAX_NUM_SEQS:-2}
-      - --max-num-batched-tokens
-      - ${MAX_NUM_BATCHED_TOKENS:-2048}
-      - --max-model-len
-      - ${MAX_MODEL_LEN:-4096}
-      - --enforce-eager
+      - asr-keys:/keys
+      - ./vllm-start.sh:/vllm-start.sh:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
       interval: 30s
@@ -66,3 +66,4 @@ services:
 
 volumes:
   hf-cache:
+  asr-keys:

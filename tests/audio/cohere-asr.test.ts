@@ -76,11 +76,20 @@ describe('Cohere Transcribe ASR', () => {
       wavBuffer(),
     );
 
-    expect(mockFetch.mock.calls[0][0]).toBe(
-      'http://host:9000/v1/audio/transcriptions',
-    );
+    expect(mockFetch.mock.calls[0][0]).toBe('http://host:9000/v1/audio/transcriptions');
     const formData = mockFetch.mock.calls[0][1].body as FormData;
     expect(formData.get('language')).toBe('fr');
+  });
+
+  it("sends the server's API key as a bearer token", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ text: 'hello' }),
+    });
+
+    await transcribeAudio({ providerId: 'cohere-asr', apiKey: 'asr-secret' }, wavBuffer());
+
+    expect(mockFetch.mock.calls[0][1].headers).toEqual({ Authorization: 'Bearer asr-secret' });
   });
 
   it('surfaces server errors instead of swallowing them', async () => {
@@ -91,8 +100,8 @@ describe('Cohere Transcribe ASR', () => {
       text: async () => 'boom',
     });
 
-    await expect(
-      transcribeAudio({ providerId: 'cohere-asr' }, wavBuffer()),
-    ).rejects.toThrow(/Custom ASR API error \(500\)/);
+    await expect(transcribeAudio({ providerId: 'cohere-asr' }, wavBuffer())).rejects.toThrow(
+      /Custom ASR API error \(500\)/,
+    );
   });
 });

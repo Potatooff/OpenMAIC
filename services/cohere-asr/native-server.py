@@ -1,19 +1,31 @@
 #!/usr/bin/env python3
 """Cohere Transcribe 2.0 Nano — native (no Docker) OpenAI-compatible server.
 
-Same wire API as the Docker/vLLM variant: GET /health, GET /v1/models,
+The same endpoints as the Docker/vLLM variant: GET /health, GET /v1/models,
 POST /v1/audio/transcriptions (multipart: file, model, optional language).
-Loads the 450M model in bf16 on CUDA (~0.9 GB weights) and falls back to
-CPU if no GPU is available. Run with the venv from setup-native.ps1:
+It answers {"text": ...} only: no verbose_json and no word timestamps.
+Loads the 450M model in bf16 (~0.9 GB weights) on an NVIDIA GPU (cuda), an
+Intel Arc GPU (xpu) or the CPU, whichever is found first. Run it with the venv
+from setup-native.ps1 / setup-native.sh, or in Docker (Dockerfile.xpu):
 
-    .\\venv\\Scripts\\python.exe native-server.py
+    python native-server.py              # serve
+    python native-server.py --print-key  # print the API key and exit
 
-Env: MODEL_ID, PORT (default 8000), SERVED_MODEL_NAME (default cohere),
-DEVICE (auto|cuda|cpu), MAX_AUDIO_SECONDS (default 600).
+Every request except GET /health needs the API key as
+`Authorization: Bearer <key>`. The key is ASR_API_KEY when set; otherwise it
+is read from ASR_KEY_FILE (default: data/api-key next to this file), and made
+and saved there on first start. ASR_API_KEY=off turns the check off (only for
+a server that nothing else on the network can reach).
+
+Env: MODEL_ID, PORT (default 8000), HOST (default 0.0.0.0), SERVED_MODEL_NAME
+(default cohere), DEVICE (auto|cuda|xpu|cpu), ASR_API_KEY, ASR_KEY_FILE.
 """
 
-import io
+import argparse
+import hmac
 import os
+import secrets
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -23,7 +35,9 @@ from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
 MODEL_ID = os.environ.get("MODEL_ID", "CohereLabs/cohere-transcribe-2.0-nano")
 SERVED_MODEL_NAME = os.environ.get("SERVED_MODEL_NAME", "cohere")
 PORT = int(os.environ.get("PORT", "8000"))
-MAX_AUDIO_SECONDS = float(os.environ.get("MAX_AUDIO_SECONDS", "600"))
+HOST = os.environ.get("HOST", "0.0.0.0")
+HERE = os.path.dirname(os.path.abspath(__file__))
+KEY_FILE = os.environ.get("ASR_KEY_FILE") or os.path.join(HERE, "data", "api-key")
 
 LANGUAGES = {
     "ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh",
@@ -33,6 +47,49 @@ _processor = None
 _model = None
 _device = None
 _load_lock = threading.Lock()
+# One transcription at a time: the threads share one model on one GPU.
+_infer_lock = threading.Lock()
+
+
+def resolve_api_key() -> str | None:
+    """The key requests must carry, or None when the check is off.
+
+    ASR_API_KEY wins; otherwise the key file is read, or made on first start
+    (readable by its owner only) so the operator can always find it there.
+    """
+    env_key = os.environ.get("ASR_API_KEY", "").strip()
+    if env_key.lower() == "off":
+        return None
+    if env_key:
+        return env_key
+    try:
+        with open(KEY_FILE, encoding="utf-8") as handle:
+            saved = handle.read().strip()
+        if saved:
+            return saved
+    except FileNotFoundError:
+        pass
+    key = "asr-" + secrets.token_urlsafe(32)
+    os.makedirs(os.path.dirname(KEY_FILE) or ".", exist_ok=True)
+    fd = os.open(KEY_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(key + "\n")
+    return key
+
+
+API_KEY: str | None = None
+
+
+def pick_device() -> str:
+    """auto: an NVIDIA GPU, then an Intel GPU, then the CPU."""
+    want = os.environ.get("DEVICE", "auto").lower()
+    if want in ("cuda", "xpu", "cpu"):
+        return want
+    if torch.cuda.is_available():
+        return "cuda"
+    if hasattr(torch, "xpu") and torch.xpu.is_available():
+        return "xpu"
+    return "cpu"
 
 
 def _load():
@@ -42,8 +99,7 @@ def _load():
     with _load_lock:
         if _model is not None:
             return
-        want = os.environ.get("DEVICE", "auto").lower()
-        _device = "cuda" if (want == "cuda" or (want == "auto" and torch.cuda.is_available())) else "cpu"
+        _device = pick_device()
         print(f"loading {MODEL_ID} on {_device} (bf16)...", flush=True)
         _processor = AutoProcessor.from_pretrained(MODEL_ID)
         # use_kernels=False: the kernels hub needs Triton, which has no
@@ -72,7 +128,7 @@ def transcribe(audio_bytes: bytes, filename: str, language: str | None) -> str:
         )
     finally:
         os.unlink(tmp.name)
-    with torch.inference_mode():
+    with _infer_lock, torch.inference_mode():
         outputs = _model.generate(**inputs)
     return _processor.decode(outputs, skip_special_tokens=True, audio_chunk_index=inputs["audio_chunk_index"])[0]
 
@@ -124,15 +180,35 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _authorized(self) -> bool:
+        """Checks the bearer key; answers 401 itself when it is wrong."""
+        if API_KEY is None:
+            return True
+        header = self.headers.get("Authorization", "")
+        given = header[7:].strip() if header[:7].lower() == "bearer " else ""
+        if given and hmac.compare_digest(given.encode(), API_KEY.encode()):
+            return True
+        # Drain the body so the connection stays usable for the reply.
+        length = int(self.headers.get("Content-Length", "0") or 0)
+        if length > 0:
+            self.rfile.read(length)
+        self._send_json(401, {"error": {"message": "missing or wrong API key", "type": "invalid_api_key"}})
+        return False
+
     def do_GET(self):
         if self.path == "/health":
             self._send_json(200, {"status": "ok"})
-        elif self.path == "/v1/models":
+            return
+        if not self._authorized():
+            return
+        if self.path == "/v1/models":
             self._send_json(200, {"object": "list", "data": [{"id": SERVED_MODEL_NAME, "object": "model"}]})
         else:
             self._send_json(404, {"error": {"message": f"unknown path {self.path}"}})
 
     def do_POST(self):
+        if not self._authorized():
+            return
         if self.path != "/v1/audio/transcriptions":
             self._send_json(404, {"error": {"message": f"unknown path {self.path}"}})
             return
@@ -161,9 +237,22 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    global API_KEY
+    parser = argparse.ArgumentParser(description="Cohere Transcribe server")
+    parser.add_argument("--print-key", action="store_true", help="print the API key and exit")
+    args = parser.parse_args()
+    API_KEY = resolve_api_key()
+    if args.print_key:
+        print(API_KEY or "off")
+        return
     _load()  # fail fast on startup if the model cannot load
-    print(f"serving on http://localhost:{PORT} as model '{SERVED_MODEL_NAME}'", flush=True)
-    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+    if API_KEY is None:
+        print("WARNING: ASR_API_KEY=off, anyone who can reach this port can use it", flush=True)
+    else:
+        source = "ASR_API_KEY" if os.environ.get("ASR_API_KEY", "").strip() else KEY_FILE
+        print(f"API key ({source}): {API_KEY}", flush=True)
+    print(f"serving on http://{HOST}:{PORT} as model '{SERVED_MODEL_NAME}' on {_device}", flush=True)
+    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
 
 
 if __name__ == "__main__":

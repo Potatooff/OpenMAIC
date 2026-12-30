@@ -2,3 +2,5 @@
 *.log
 venv/
 __pycache__/
+# The API key the native server makes on first start.
+data/

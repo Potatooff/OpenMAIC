@@ -1,34 +1,42 @@
 # Cohere Transcribe 2.0 Nano — local STT server
 
-Speech-to-text for OpenMAIC, running on your own machine. The model is
-**Cohere Transcribe 2.0 Nano**: 450M parameters, 14 languages, word-level
-timestamps, Apache 2.0. It is served with the official
-[vLLM image](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano-vllm)
-behind the OpenAI-compatible `POST /v1/audio/transcriptions` endpoint, so the
-OpenMAIC client needs no special integration — just a URL.
+Speech-to-text for Poet, running on a machine of your own. The model is
+**Cohere Transcribe 2.0 Nano**: 450M parameters, 14 languages, Apache 2.0.
+It is served behind the OpenAI-compatible `POST /v1/audio/transcriptions`
+endpoint, so Poet needs no special integration, just a URL and a key.
 
-## VRAM budget
+Pick the variant for the GPU you have:
 
-The weights in bf16 are ≈ 0.9 GB. The default compose profile keeps the KV
-cache tiny (`--max-num-seqs 2`, `--max-num-batched-tokens 2048`,
-`--enforce-eager`, no CUDA-graph capture), so the server should fit in
-**~1–1.25 GB of VRAM**. `GPU_MEMORY_UTILIZATION` is a fraction of the *whole*
-GPU, so set it for your card:
-
-| GPU memory | `GPU_MEMORY_UTILIZATION` | Reserved |
+| GPU | How | Word timestamps |
 | --- | --- | --- |
-| 24 GB (RTX 3090) | `0.05` | ~1.2 GB |
-| 12 GB | `0.10` | ~1.2 GB |
-| 8 GB (RTX 3060) | `0.15` | ~1.2 GB |
-| 6 GB | `0.20` | ~1.2 GB |
-| 4 GB | `0.30` | ~1.2 GB |
-| 2 GB | `0.55` | ~1.1 GB |
+| NVIDIA | `docker-compose.yml` (official vLLM image) | Yes |
+| Intel Arc (for example an A310) | `docker-compose.xpu.yml`, or `setup-native.sh intel` / `setup-native.ps1 -Gpu intel` | No |
+| None | `setup-native.sh cpu` / `setup-native.ps1 -Gpu cpu` (slow) | No |
 
-If the server fails to start with `Free memory … less than desired GPU memory
-utilization`, lower the value (or free other GPU processes). Check what the
-container actually uses with `nvidia-smi` while it serves.
+The Intel and CPU variants run `native-server.py` on `transformers`. It has
+the same endpoints as vLLM but answers `{"text": ...}` only.
 
-## Start (Docker)
+## The API key
+
+Every request except `GET /health` needs `Authorization: Bearer <key>`.
+You don't have to make one:
+
+- **First start makes it.** With `ASR_API_KEY` unset, the server makes a key,
+  saves it and prints it in its log (`API key: asr-…`).
+- **Where to find it later:**
+  - NVIDIA Docker: `docker compose exec cohere-asr cat /keys/api-key`
+  - Intel Docker: `docker compose -f docker-compose.xpu.yml exec cohere-asr-xpu cat /keys/api-key`
+  - Native: `data/api-key` next to `native-server.py`, or
+    `python native-server.py --print-key`
+- **Your own key instead:** set `ASR_API_KEY` in `.env` (Docker) or the
+  environment (native).
+- **No key:** the native server accepts `ASR_API_KEY=off`. Use that only when
+  nothing else on your network can reach the port.
+
+The key files (`data/`, `.env`) are git-ignored. Deleting the key file and
+restarting makes a new key; update Poet's config to match.
+
+## Start (NVIDIA, Docker)
 
 ```bash
 cd services/cohere-asr
@@ -37,25 +45,69 @@ docker compose up -d
 docker compose logs -f cohere-asr   # ready at "Application startup complete"
 ```
 
-## Start (native, no Docker)
+Docker Desktop with the WSL2 backend passes the GPU through on Windows; on
+Linux you need the NVIDIA Container Toolkit. First start downloads the ~1 GB
+of weights into the `hf-cache` volume.
 
-If Docker Desktop/WSL is unavailable, run the same model directly on
-Windows with `transformers` — same wire API, same ~0.9 GB of bf16 weights
-(measured ~850 MB of VRAM alongside another GPU workload on an RTX 3090):
+### VRAM budget (NVIDIA)
 
-```powershell
+The weights in bf16 are about 0.9 GB. The default profile keeps the KV cache
+tiny (`--max-num-seqs 2`, `--max-num-batched-tokens 2048`, `--enforce-eager`),
+so the server should fit in **about 1 to 1.25 GB**. `GPU_MEMORY_UTILIZATION` is
+a fraction of the *whole* GPU, so set it for your card:
+
+| GPU memory | `GPU_MEMORY_UTILIZATION` | Reserved |
+| --- | --- | --- |
+| 24 GB (RTX 3090) | `0.05` | ~1.2 GB |
+| 12 GB | `0.10` | ~1.2 GB |
+| 8 GB (RTX 3060) | `0.15` | ~1.2 GB |
+| 6 GB | `0.20` | ~1.2 GB |
+| 4 GB | `0.30` | ~1.2 GB |
+
+If it fails with `Free memory … less than desired GPU memory utilization`,
+lower the value or free other GPU processes. For many users at once, raise
+`GPU_MEMORY_UTILIZATION`, `MAX_NUM_SEQS` and `MAX_NUM_BATCHED_TOKENS` and set
+`ENFORCE_EAGER=0`.
+
+## Start (Intel Arc, Docker)
+
+The host needs the Intel GPU kernel driver (`i915` or `xe`), so that `/dev/dri`
+exists. Check with `ls /dev/dri` (you should see `renderD128`). The image brings
+Intel's compute runtime and PyTorch's Intel GPU (XPU) build itself.
+
+```bash
 cd services/cohere-asr
-.\setup-native.ps1   # creates venv, installs CUDA torch + transformers, starts server
+cp .env.example .env
+docker compose -f docker-compose.xpu.yml up -d --build
+docker compose -f docker-compose.xpu.yml logs -f cohere-asr-xpu   # "serving on … on xpu"
 ```
 
-Or with a venv you already have: `python native-server.py`. Env knobs:
-`PORT` (default 8000), `MODEL_ID`, `SERVED_MODEL_NAME` (default `cohere`),
-`DEVICE` (`auto|cuda|cpu`). The model loads with `use_kernels=False` — the
-kernels hub needs Triton, which has no Windows build.
+If the log says `on cpu` instead of `on xpu`, the container can't see the GPU:
+check `/dev/dri` on the host, and on hosts that restrict it add the host's
+`render` group id under `group_add` in `docker-compose.xpu.yml`.
 
-First start downloads the ~1 GB of weights into the `hf-cache` volume.
-On Windows, Docker Desktop with the WSL2 backend passes the GPU through;
-on Linux you need the NVIDIA Container Toolkit.
+About 0.9 GB of the A310's 4 GB goes to this model; leave room for the other
+models that share the card.
+
+## Start (native, no Docker)
+
+```bash
+./setup-native.sh intel      # Linux: nvidia | intel | cpu
+```
+
+```powershell
+.\setup-native.ps1 -Gpu intel   # Windows: nvidia | intel | cpu
+```
+
+Each creates `venv/`, installs torch for that GPU and `transformers`, then
+starts the server. For an Intel GPU on Linux, install Intel's compute runtime
+on the host first (Ubuntu 24.04: `ppa:kobuk-team/intel-graphics`, then
+`libze-intel-gpu1 libze1 intel-opencl-icd`), and add yourself to the `render`
+group. On Windows, a current Intel graphics driver is enough.
+
+Env knobs: `PORT` (default 8000), `HOST` (default `0.0.0.0`), `MODEL_ID`,
+`SERVED_MODEL_NAME` (default `cohere`), `DEVICE` (`auto|cuda|xpu|cpu`; auto
+tries NVIDIA, then Intel, then CPU), `ASR_API_KEY`, `ASR_KEY_FILE`.
 
 ## Test it
 
@@ -64,48 +116,44 @@ on Linux you need the NVIDIA Container Toolkit.
 ./smoke-test.sh /path/to/speech.wav  # or your own audio
 ```
 
-Or by hand:
+It reads the key from `ASR_API_KEY` or `data/api-key`. Or by hand:
 
 ```bash
-curl -s localhost:8000/v1/audio/transcriptions \
+curl -s localhost:8000/v1/audio/transcriptions -H "Authorization: Bearer $KEY" \
   -F model=cohere -F language=en -F file=@speech.wav
-
-# with word timestamps (80 ms resolution):
-curl -s localhost:8000/v1/audio/transcriptions \
-  -F model=cohere -F language=en -F response_format=verbose_json \
-  -F 'timestamp_granularities[]=word' -F file=@speech.wav
 ```
 
-`language` is one of `ar de el en es fr it ja ko nl pl pt vi zh`, or omit it
-to auto-detect (auto-detection is reliable on clips ≥ 4 s; pass an explicit
-language for shorter clips when you know it). Omit `response_format` for plain
-`{"text": "..."}`.
+`language` is one of `ar de el en es fr it ja ko nl pl pt vi zh`, or leave it
+out to auto-detect (reliable on clips of 4 s or more).
 
-## Link it from OpenMAIC
+## Link it from Poet
 
-1. Start this server (above).
-2. In OpenMAIC: **Settings → Voice → Speech-to-text (ASR) → Cohere Transcribe**.
-3. Base URL: `http://localhost:8000/v1` (the preset default), model
-   `cohere`, no API key. Save — the mic in the composer and classroom chat
-   now transcribe locally.
+Declare the server in Poet's `openmaic.yml` (the file keeps its name). This is
+the way that works for a server on another device: Poet refuses a local or
+private address typed into **Settings → Voice**, but trusts one the server's
+own config names.
 
-The app only talks to the server through `POST {baseUrl}/audio/transcriptions`
-(multipart `file`, `model`, optional `language`, `response_format=json`), so
-any other OpenAI-compatible transcription server can be linked the same way
-via a custom ASR provider.
+```yaml
+providers:
+  cohere-asr:
+    preset: cohere-asr
+    baseUrl: http://192.168.1.50:8000/v1   # the speech machine's address
+    apiKey: ${COHERE_ASR_API_KEY}
 
-## Throughput profile (optional)
+slots:
+  asr: cohere-asr
+```
 
-The defaults favour a small footprint over speed. For many concurrent users,
-raise the knobs in `.env` (`GPU_MEMORY_UTILIZATION=0.9`, `MAX_NUM_SEQS=1024`,
-`MAX_NUM_BATCHED_TOKENS=16384`) and drop `--enforce-eager` — see the tuned
-command in the
-[vLLM model repo](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano-vllm).
+Put the key in Poet's environment (`.env.local`, or the Docker env file):
+`COHERE_ASR_API_KEY=asr-…`. Restart Poet. The mic in the composer and the
+classroom chat now go to your server.
 
 ## Limits
 
 - Offline transcription only (no streaming); long audio is chunked server-side.
-- No speaker diarization, no free-form prompting — language and
-  verbatim/clean mode are the only controls.
-- Audio over 600 s or 50 MB is refused (tunable via
-  `MAX_AUDIO_DURATION_S` / `MAX_AUDIO_FILESIZE_MB` in `.env`).
+- No speaker diarization and no free-form prompting.
+- The NVIDIA variant refuses audio over 600 s or 50 MB (`MAX_AUDIO_DURATION_S`,
+  `MAX_AUDIO_FILESIZE_MB`). The native server has no upload limit.
+- The NVIDIA image (`vllm/vllm-openai:cohere-asr-v2`) runs with
+  `--trust-remote-code`, so it runs code from the model's Hugging Face repo
+  at start.
