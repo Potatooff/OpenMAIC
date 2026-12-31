@@ -13,6 +13,7 @@ import path from 'path';
 import type { PromptId, LoadedPrompt, PromptVariableDefaults, SnippetId } from './types';
 import { createLogger } from '@/lib/logger';
 import {
+  formatCourseSizeForPrompt,
   formatOutlineAspectRatios,
   loadSnippet as loadGenerationSnippet,
   type SnippetId as GenerationSnippetId,
@@ -22,7 +23,11 @@ const log = createLogger('PromptLoader');
 /** Values a template variable takes when the caller does not supply one. */
 const PROMPT_VARIABLE_DEFAULTS: PromptVariableDefaults = {
   // The video instructions snippet lists the aspect ratios the outline may request.
-  'interactive-outlines': { videoAspectRatios: formatOutlineAspectRatios() },
+  'interactive-outlines': {
+    videoAspectRatios: formatOutlineAspectRatios(),
+    // No size picked: the model sizes the course from the request.
+    courseSize: formatCourseSizeForPrompt(null),
+  },
 };
 
 /**

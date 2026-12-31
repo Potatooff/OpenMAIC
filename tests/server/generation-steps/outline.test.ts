@@ -159,4 +159,20 @@ describe('outline step', () => {
     expect(mocks.capabilities).not.toHaveBeenCalled();
     expect(mocks.resolveMediaSlot).not.toHaveBeenCalled();
   });
+  it('writes the outline to the size the learner picked, else to the material', async () => {
+    streams(OUTLINE_TEXT);
+    await generateOutlines({ ...body, courseSize: { preset: 'short' }, model }, stepContext([]));
+    const picked = JSON.stringify(mocks.streamLLM.mock.calls[0]![0]);
+    expect(picked).toContain('The learner chose a short course');
+    expect(picked).toContain('Plan 5 to 7 teaching scenes');
+
+    const material = Array.from({ length: 4_000 }, (_, i) => `word${i}`).join(' ');
+    await generateOutlines({ ...body, pdfText: material, model }, stepContext([]));
+    const sized = JSON.stringify(mocks.streamLLM.mock.calls[1]![0]);
+    expect(sized).toContain('The course is sized from the uploaded material');
+    expect(sized).toContain('Plan 8 to 11 teaching scenes');
+
+    await generateOutlines({ ...body, model }, stepContext([]));
+    expect(JSON.stringify(mocks.streamLLM.mock.calls[2]![0])).toContain('No size was chosen');
+  });
 });

@@ -29,6 +29,28 @@ describe('run input', () => {
     });
   });
 
+  it('keeps the course size the learner picked, and refuses a malformed one', () => {
+    const preset = parseRunInput({ requirement: 'Teach Python', courseSize: { preset: 'short' } });
+    expect(preset.ok && preset.value.courseSize).toEqual({ preset: 'short' });
+    const custom = parseRunInput({
+      requirement: 'Teach Python',
+      courseSize: { preset: 'custom', slides: 9, practiceEvery: 3 },
+    });
+    expect(custom.ok && custom.value.courseSize).toEqual({
+      preset: 'custom',
+      slides: 9,
+      practiceEvery: 3,
+    });
+    const none = parseRunInput({ requirement: 'Teach Python' });
+    expect(none.ok && 'courseSize' in none.value).toBe(false);
+    expect(
+      parseRunInput({
+        requirement: 'Teach Python',
+        courseSize: { preset: 'custom', slides: 99, practiceEvery: 3 },
+      }),
+    ).toEqual({ ok: false, message: 'courseSize.slides must be a whole number from 2 to 40' });
+  });
+
   it('fills the defaults: no materials, generated agents, waiting outline review', () => {
     expect(parseRunInput({ requirement: 'Teach fractions' })).toEqual({
       ok: true,

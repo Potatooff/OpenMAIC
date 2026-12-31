@@ -134,3 +134,17 @@ export {
   interactiveLibraryPrompt,
   interactiveLibraryUrl,
 } from './interactive-libraries.js';
+export {
+  COURSE_SIZE_PRESETS,
+  COURSE_SIZE_SHAPES,
+  CUSTOM_PRACTICE_EVERY_RANGE,
+  CUSTOM_SLIDES_RANGE,
+  countOutlineScenes,
+  customPracticeCount,
+  formatCourseSizeForPrompt,
+  isCourseSizePreset,
+  parseCourseSize,
+  planCourseSize,
+  presetForMaterial,
+} from './course-size.js';
+export type { CourseSize, CourseSizePlan, CourseSizePreset } from './course-size.js';

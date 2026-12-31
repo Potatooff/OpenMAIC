@@ -40,7 +40,8 @@ import type {
 import { DEFAULT_LANGUAGE_DIRECTIVE } from './outline-generator.js';
 import { postProcessInteractiveHtml } from './interactive-post-processor.js';
 import { generateLayoutSlide } from './layouts/generate.js';
-import type { SlideTemplateName } from './layouts/theme.js';
+import { applySlideTemplate } from './layouts/apply-template.js';
+import { isSlideTemplateName, SLIDE_THEMES, type SlideTemplateName } from './layouts/theme.js';
 import { findInteractiveScriptSyntaxFailure } from './interactive-script-validator.js';
 import { parseActionsFromStructuredOutput } from './action-parser.js';
 import { parseJsonResponse, parseJsonResponseWithCandidate } from './json-repair.js';
@@ -252,6 +253,20 @@ function buildWidgetOutline(
 /**
  * Step 3.1: Generate content based on outline
  */
+/** The outline with the course template's colors and fonts added to its design notes. */
+function withTemplateDesign(outline: SceneOutline, template: SlideTemplateName): SceneOutline {
+  const theme = SLIDE_THEMES[template];
+  const fonts = theme.font
+    ? ` Fonts: ${theme.titleFont ?? theme.font} for titles, ${theme.font} for text.`
+    : '';
+  const line =
+    `Draw this slide in the course's slide template "${theme.label}": page background ${theme.background}, ` +
+    `titles ${theme.title}, body text ${theme.text}, cards ${theme.panel}, accent ${theme.accent}.${fonts} ` +
+    `Keep the page background exactly ${theme.background}; use no other page color.`;
+  const design = outline.design?.trim();
+  return { ...outline, design: design ? `${design}\n\n${line}` : line };
+}
+
 export async function generateSceneContent(
   outline: SceneOutline,
   aiCall: AICallFn,
@@ -322,8 +337,13 @@ export async function generateSceneContent(
         if (fromLayout) return fromLayout;
         log.warn(`Layouts failed for "${outline.title}"; using free-form slide generation`);
       }
-      return generateSlideContent(
-        outline,
+      // Where the course is drawn in a template, a free-form slide (with a
+      // picture or a video, a layout that failed, an edit) is asked for in
+      // the template's colors and then put in it, so it matches the others.
+      const template =
+        options.slideLayouts && isSlideTemplateName(options.slideTheme) ? options.slideTheme : null;
+      const freeForm = await generateSlideContent(
+        template ? withTemplateDesign(outline, template) : outline,
         aiCall,
         assignedImages,
         imageMapping,
@@ -337,6 +357,7 @@ export async function generateSceneContent(
         log,
         options.onFailure,
       );
+      return freeForm && template ? applySlideTemplate(freeForm, template) : freeForm;
     }
     case 'quiz':
       return generateQuizContent(outline, aiCall, languageDirective, log, options.onFailure);

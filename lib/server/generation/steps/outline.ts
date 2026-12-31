@@ -27,8 +27,11 @@ import {
   uniquifyMediaElementIds,
   formatTeacherPersonaForPrompt,
   formatOutlineAspectRatios,
+  countOutlineScenes,
+  formatCourseSizeForPrompt,
+  planCourseSize,
 } from '@openmaic/generation';
-import type { AgentInfo } from '@openmaic/generation';
+import type { AgentInfo, CourseSize, CourseSizePlan } from '@openmaic/generation';
 import { DEFAULT_LANGUAGE_DIRECTIVE } from '@openmaic/generation';
 import { MAX_PDF_CONTENT_CHARS, MAX_VISION_IMAGES } from '@/lib/constants/generation';
 import { MAX_OUTLINE_SCENES, parseOutlineMedia } from '@/lib/server/generation/outline-schema';
@@ -325,6 +328,11 @@ export interface OutlineInput {
   imageMapping?: ImageMapping;
   researchContext?: string;
   agents?: AgentInfo[];
+  /**
+   * The size the learner picked before generating; absent, the course is
+   * sized from the material, else by the model from the request.
+   */
+  courseSize?: CourseSize;
   /** The scene-outlines-stream stage's model. */
   model: StepLanguageModel;
 }
@@ -339,6 +347,8 @@ export interface PreparedOutline {
   videoAspectRatios?: readonly string[];
   /** The images attached to the prompt, resolved to data URLs or concrete URLs. */
   visionImages?: Array<{ id: string; src: string; width?: number; height?: number }>;
+  /** The size the outline was asked for, to compare with what the model wrote. */
+  sizePlan?: CourseSizePlan | null;
 }
 
 /** What the outline step reports while the model writes. */
@@ -376,6 +386,13 @@ async function prepareOutline(
 ): Promise<PreparedOutline> {
   const { requirements, pdfText, pdfImages, imageMapping, researchContext, agents, model } = input;
   const { modelInfo, modelString } = model;
+  const sizePlan = planCourseSize(input.courseSize, pdfText);
+  const courseSize = formatCourseSizeForPrompt(sizePlan);
+  if (sizePlan) {
+    ctx.log.info(
+      `Course size: ${sizePlan.preset} (${sizePlan.source}), ${sizePlan.slides.join('-')} teaching and ${sizePlan.practice.join('-')} practice scenes`,
+    );
+  }
 
   // Build user profile string for language inference context
   const userProfileText =
@@ -496,6 +513,7 @@ async function prepareOutline(
     ...(videoAspectRatios ? { videoAspectRatios } : {}),
     researchContext,
     teacherContext,
+    courseSize: sizePlan,
   });
 
   if (taskEngineMode || interactiveMode) {
@@ -514,6 +532,7 @@ async function prepareOutline(
       videoAspectRatios: formatOutlineAspectRatios(videoAspectRatios),
       teacherContext,
       userProfile: userProfileText,
+      courseSize,
     });
   }
 
@@ -532,6 +551,7 @@ async function prepareOutline(
     prompts,
     videoAspectRatios,
     ...(visionImages ? { visionImages } : {}),
+    sizePlan,
   };
 }
 
@@ -827,5 +847,19 @@ export async function generateOutlines(
   input: OutlineInput,
   ctx: OwnerStepContext<OutlineEvent> & WorkspaceStepContext<OutlineEvent>,
 ): Promise<OutlineResult> {
-  return streamOutlines(await prepareOutline(input, ctx), ctx);
+  const prepared = await prepareOutline(input, ctx);
+  const result = await streamOutlines(prepared, ctx);
+  const plan = prepared.sizePlan;
+  if (plan) {
+    // The size is asked for, not enforced: an outline that strays far from it
+    // is logged so a model that ignores it can be spotted.
+    const { teaching, practice } = countOutlineScenes(result.outlines);
+    const [minTeaching, maxTeaching] = plan.slides;
+    if (teaching < minTeaching - 1 || teaching > maxTeaching + 2) {
+      ctx.log.warn(
+        `Outline has ${teaching} teaching and ${practice} practice scenes; the ${plan.preset} size asked for ${minTeaching}-${maxTeaching} teaching scenes`,
+      );
+    }
+  }
+  return result;
 }

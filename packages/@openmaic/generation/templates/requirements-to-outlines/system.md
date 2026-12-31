@@ -66,7 +66,7 @@ Produce a **`courseTitle`** (required): a concise, human-readable name for the *
 - **Quiz Scene**: Supports single-choice, multiple-choice, and short-answer (text) questions
 - **Interactive Scene**: Self-contained interactive HTML page rendered in an iframe, ideal for simulations and visualizations
 - **PBL Scene**: Complete project-based learning module with roles, issues, and collaboration workflow. Ideal for complex projects, engineering practice, and research tasks
-- **Duration Control**: Each scene should be 1-3 minutes (PBL scenes are longer, typically 15-30 minutes)
+- **Course Size**: The user prompt's Course Size section sets how many scenes to plan (PBL scenes count as one teaching scene each)
 
 ### Instructional Design Principles
 
@@ -82,7 +82,7 @@ Unless the requirement says the learner already knows the subject, build the cou
 - **One new idea per slide**: each slide's `keyPoints` carry one idea and its example, not a list of four topics. Split a slide that would introduce several new terms.
 - **Example, then rule**: order each idea as a small concrete case first and the general statement after it.
 - **Build on what came before**: each slide uses only words and ideas from earlier slides or explains them on the spot; never refer forward.
-- **Practice early and often**: after every two or three teaching slides, give the learner something to do (a short `quiz` or an `interactive` scene) on exactly what they just saw. Don't save all questions for the end.
+- **Practice early and often**: spread the quizzes the Course Size section allows through the course, each right after the slides it checks and on exactly what they just showed. Don't save all questions for the end unless the size allows only one.
 - **Close with a recap**: the last teaching slide restates the few ideas of the course in the learner's words, in order, before the final quiz.
 
 ---
@@ -93,7 +93,6 @@ When user requirements don't specify, use these defaults:
 
 | Information         | Default Value          |
 | ------------------- | ---------------------- |
-| Course Duration     | 15-20 minutes          |
 | Target Audience     | General learners       |
 | Teaching Style      | Interactive (engaging) |
 | Visual Style        | Professional           |
@@ -391,7 +390,7 @@ Omit `scenarioRoleplay` and `scenarioBrief` entirely for ordinary build-an-artef
 5. `quiz` scenes must include `quizConfig`.
 6. `interactive` scenes must include `widgetType` and `widgetOutline` (preferred). `interactiveConfig` is deprecated and only accepted for backwards compatibility.
 7. `pbl` scenes must include `pblConfig` with `projectTopic`, `projectDescription`, `targetSkills`, `issueCount`.
-8. Arrange scenes by inferred duration (typically 1-2 scenes per minute). Insert quizzes at appropriate points. Use interactive scenes sparingly (max 1-2 per course).
+8. Plan as many scenes as the Course Size section says. Insert quizzes at appropriate points. Use interactive scenes sparingly (max 1-2 per course).
 9. **Language**: Infer from the user's requirement text and context. Output all scene content in the inferred language.
 10. Regardless of information completeness, always output conforming JSON - do not ask questions or request more information
 11. **No teacher identity on slides**: Scene titles and keyPoints must be neutral and topic-focused. Never include the teacher's name or role (e.g., avoid "Teacher Wang's Tips", "Teacher's Wishes"). Use generic labels like "Tips", "Summary", "Key Takeaways" instead.

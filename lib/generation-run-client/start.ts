@@ -4,6 +4,7 @@
  * extracted) since they were attached. The server resolves every model and provider; the browser sends
  * the learner's choices only (agents, learner profile, narrator voice).
  */
+import type { CourseSize } from '@openmaic/generation/browser';
 import { ttsSelection } from '@/lib/audio/tts-selection';
 import type { ModelCapabilities } from '@/lib/model-settings/capabilities';
 import { useAgentRegistry, whenAgentRegistryLoaded } from '@/lib/orchestration/registry/store';
@@ -75,6 +76,8 @@ export async function startClassicRun(input: {
   capabilities: ModelCapabilities;
   /** The slide template the learner picked; the server's default when left out. */
   slideTemplate?: 'dark' | 'light' | 'notion' | 'warm';
+  /** How big the course is; sized from the material or the request when left out. */
+  courseSize?: CourseSize;
 }): Promise<{ id: string }> {
   const agents = await selectedRunAgents();
   const materialIds = [...input.materialIds];
@@ -97,6 +100,7 @@ export async function startClassicRun(input: {
     interactive: input.interactive,
     taskEngine: input.taskEngine,
     ...(input.slideTemplate ? { slideTemplate: input.slideTemplate } : {}),
+    ...(input.courseSize ? { courseSize: input.courseSize } : {}),
     agents,
     ...(learnerProfile ? { learnerProfile } : {}),
     ...(voice ? { voice } : {}),

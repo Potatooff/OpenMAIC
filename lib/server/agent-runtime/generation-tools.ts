@@ -5,8 +5,10 @@ import { createHash } from 'node:crypto';
 import { Type } from 'typebox';
 import type { AgentTool } from '@earendil-works/pi-agent-core';
 import { isActionType } from '@openmaic/dsl';
+import { isSlideLayoutsEnabled } from '@/lib/config/slide-layouts';
 import {
   buildCompleteScene,
+  courseSlideTemplate,
   generateSceneActions,
   generateSceneContent,
   PBLGenerationError,
@@ -492,6 +494,16 @@ export function buildGenerationTools(deps: GenerationToolDeps): AgentTool<never,
         imageMapping[id] = src;
       }
       const agents = doc.stage.generatedAgentConfigs;
+      // A course drawn in a slide template keeps it for the slides added or
+      // changed here (read from its layout slides); other courses keep
+      // free-form slides as before.
+      const template = isSlideLayoutsEnabled()
+        ? courseSlideTemplate(
+            doc.scenes.flatMap((scene) =>
+              scene.content.type === 'slide' ? [scene.content.canvas] : [],
+            ),
+          )
+        : null;
       let content: Awaited<ReturnType<typeof generateSceneContent>>;
       let contentFailure: SceneContentFailureCode | undefined;
       try {
@@ -506,6 +518,7 @@ export function buildGenerationTools(deps: GenerationToolDeps): AgentTool<never,
           ...(assignedImages.length ? { assignedImages, imageMapping } : {}),
           ...(params.instruction ? { editDirective: params.instruction } : {}),
           ...(baseline ? { baselineContent: baseline } : {}),
+          ...(template ? { slideLayouts: true, slideTheme: template } : {}),
           onFailure: (failure) => {
             contentFailure = failure.code;
           },

@@ -843,6 +843,7 @@ async function executeClaimedRun(
             ...(pdfText ? { pdfText } : {}),
             ...materialImages(),
             ...(research?.context ? { researchContext: research.context } : {}),
+            ...(input.courseSize ? { courseSize: input.courseSize } : {}),
           },
           { log, signal: callSignal, emit },
         ),

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OpenMAIC Runtime",
-    "version": "0.38.0",
+    "version": "0.39.0",
     "description": "The public contract of the OpenMAIC Runtime kernel. Generated from the TypeBox schemas in runtime/contract; do not edit."
   },
   "security": [{ "bearer": [] }],
@@ -11032,6 +11032,45 @@
               { "type": "string", "const": "warm" }
             ],
             "description": "The slide template the course is drawn in; the server default when left out."
+          },
+          "courseSize": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": ["preset"],
+                "properties": {
+                  "preset": {
+                    "anyOf": [
+                      { "type": "string", "const": "quick" },
+                      { "type": "string", "const": "short" },
+                      { "type": "string", "const": "standard" },
+                      { "type": "string", "const": "deep" },
+                      { "type": "string", "const": "full" }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["preset", "slides", "practiceEvery"],
+                "properties": {
+                  "preset": { "type": "string", "const": "custom" },
+                  "slides": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 40,
+                    "description": "Teaching scenes."
+                  },
+                  "practiceEvery": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8,
+                    "description": "A quiz after every this many teaching scenes (2 to 8); 0 for one quiz at the end."
+                  }
+                }
+              }
+            ],
+            "description": "How big the course is. Left out: sized from the uploaded material, else by the outline model from the request."
           }
         }
       },
@@ -11076,6 +11115,45 @@
               { "type": "string", "const": "warm" }
             ],
             "description": "The slide template the course is drawn in; the server default when left out."
+          },
+          "courseSize": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": ["preset"],
+                "properties": {
+                  "preset": {
+                    "anyOf": [
+                      { "type": "string", "const": "quick" },
+                      { "type": "string", "const": "short" },
+                      { "type": "string", "const": "standard" },
+                      { "type": "string", "const": "deep" },
+                      { "type": "string", "const": "full" }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["preset", "slides", "practiceEvery"],
+                "properties": {
+                  "preset": { "type": "string", "const": "custom" },
+                  "slides": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 40,
+                    "description": "Teaching scenes."
+                  },
+                  "practiceEvery": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8,
+                    "description": "A quiz after every this many teaching scenes (2 to 8); 0 for one quiz at the end."
+                  }
+                }
+              }
+            ],
+            "description": "How big the course is. Left out: sized from the uploaded material, else by the outline model from the request."
           },
           "releaseMaterials": {
             "type": "boolean",
