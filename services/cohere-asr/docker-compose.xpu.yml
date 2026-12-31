@@ -5,7 +5,8 @@
 #   docker compose -f docker-compose.xpu.yml exec cohere-asr-xpu cat /keys/api-key
 #
 # Runs native-server.py on PyTorch's XPU build. Same endpoints as the NVIDIA
-# variant, but answers {"text": ...} only (no word timestamps). Every /v1
+# variant, but answers {"text": ...} only (no word timestamps), and can stream
+# live words (LIVE_MODEL). Every /v1
 # request needs the API key, made on first start in the asr-keys volume.
 services:
   cohere-asr-xpu:
@@ -26,8 +27,13 @@ services:
       ASR_API_KEY: "${ASR_API_KEY:-}"
       MODEL_ID: "${NATIVE_MODEL_ID:-CohereLabs/cohere-transcribe-2.0-nano}"
       SERVED_MODEL_NAME: "${SERVED_MODEL_NAME:-cohere}"
+      # Live words (TinyASR on the CPU, ~100 MB of RAM): a pack name such as
+      # en-ru-uk turns them on; empty leaves them off. See README.
+      LIVE_MODEL: "${LIVE_MODEL:-}"
+      LIVE_LANGUAGE: "${LIVE_LANGUAGE:-}"
+      LIVE_THREADS: "${LIVE_THREADS:-2}"
     volumes:
-      # Cache the ~1 GB of weights across restarts.
+      # Cache the ~1 GB of weights (and the live-words pack) across restarts.
       - hf-cache-xpu:/root/.cache/huggingface
       - asr-keys:/keys
     healthcheck:

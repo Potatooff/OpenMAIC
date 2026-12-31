@@ -290,6 +290,12 @@ export interface ASRProviderConfig {
    * Xiaomi MiMo's 10 MB input_audio limit) declares a lower bound here.
    */
   maxChunkSeconds?: number;
+  /**
+   * The path under the base URL where the provider streams live words (the
+   * protocol of `services/cohere-asr/live.py`). Omitted: recordings are sent
+   * whole when the learner stops.
+   */
+  livePath?: string;
 }
 
 /**

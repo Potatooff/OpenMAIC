@@ -57,13 +57,20 @@ export function SpeechButton({
     toast.error(error);
   }, []);
 
-  const { isStarting, isRecording, isProcessing, startRecording, stopRecording, cancelRecording } =
-    useAudioRecorder({
-      onTranscription: stableOnTranscription,
-      onError: handleError,
-      continuous,
-      inCourse,
-    });
+  const {
+    isStarting,
+    isRecording,
+    isProcessing,
+    liveWords,
+    startRecording,
+    stopRecording,
+    cancelRecording,
+  } = useAudioRecorder({
+    onTranscription: stableOnTranscription,
+    onError: handleError,
+    continuous,
+    inCourse,
+  });
 
   useEffect(() => {
     if (shouldCancelRecordingOnDisable({ continuous, disabled, isRecording })) {
@@ -112,7 +119,17 @@ export function SpeechButton({
         : t('roundtable.voiceInputDisabled');
 
   return (
-    <Tooltip>
+    <Tooltip open={liveWords ? false : undefined}>
+      {liveWords && (
+        <span className="relative">
+          <span
+            aria-live="polite"
+            className="absolute bottom-full right-0 z-50 mb-2 w-max max-w-xs rounded-lg border border-n-line bg-background px-3 py-1.5 text-sm leading-5 text-n-ink shadow-sm line-clamp-3"
+          >
+            {liveWords}
+          </span>
+        </span>
+      )}
       <TooltipTrigger asChild>
         <button
           type="button"

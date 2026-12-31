@@ -81,9 +81,8 @@ export function SpokenAnswerInput({
     },
     [finishMeter, onChange],
   );
-  const { isStarting, isRecording, isProcessing, startRecording, stopRecording } = useAudioRecorder(
-    { onTranscription, onError: () => finishMeter(), inCourse: true },
-  );
+  const { isStarting, isRecording, isProcessing, liveWords, startRecording, stopRecording } =
+    useAudioRecorder({ onTranscription, onError: () => finishMeter(), inCourse: true });
 
   const recording = isStarting || isRecording;
   const start = () => {
@@ -178,6 +177,11 @@ export function SpokenAnswerInput({
           </button>
         )}
       </div>
+      {liveWords && (recording || isProcessing) && (
+        <p aria-live="polite" className="text-sm leading-6 text-n-ink-2">
+          {liveWords}
+        </p>
+      )}
       {value && !recording && (
         <div className="space-y-1">
           <p className="text-xs font-medium text-n-ink-2">{t('quiz.whatYouSaid')}</p>

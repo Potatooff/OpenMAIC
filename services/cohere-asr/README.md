@@ -14,7 +14,8 @@ Pick the variant for the GPU you have:
 | None | `setup-native.sh cpu` / `setup-native.ps1 -Gpu cpu` (slow) | No |
 
 The Intel and CPU variants run `native-server.py` on `transformers`. It has
-the same endpoints as vLLM but answers `{"text": ...}` only.
+the same endpoints as vLLM but answers `{"text": ...}` only. It can also show
+live words while the learner speaks (see "Live words").
 
 ## The API key
 
@@ -133,6 +134,55 @@ curl -s localhost:8000/v1/audio/transcriptions -H "Authorization: Bearer $KEY" \
 `language` is one of `ar de el en es fr it ja ko nl pl pt vi zh`, or leave it
 out to auto-detect (reliable on clips of 4 s or more).
 
+## Live words
+
+Cohere doesn't stream, so on its own the learner sees nothing until they stop
+talking. With live words on, [TinyASR](https://github.com/dkaraush/tinyasr)
+(Apache 2.0) writes the open sentence as they speak, on the CPU, and each
+finished sentence goes to Cohere at once. Cohere's text replaces TinyASR's
+sentence by sentence, so when the learner stops only the last sentence is
+left to finish. Poet uses live words by itself when the server has them, and
+records the usual way when it doesn't. The NVIDIA (vLLM) variant has none.
+
+- **Cost:** a ~35 MB pack, downloaded once from Hugging Face, and about 100 MB
+  of RAM. It runs on the CPU, so it leaves the GPU to Cohere.
+- **Turn it on:** set `LIVE_MODEL` to a pack that holds the learner's language.
+  `.env.example` sets `en-ru-uk` (English, Russian, Ukrainian). Other packs:
+  `en-es-it-pt`, `fr-de`, `zh`, `ja`, `ko`, `ar`, `vi`, `el`, `pl-cs-sk`,
+  `nl-sv-no-da-is-af`, `tr-az`, `hi-mr-ur`, and more in TinyASR's `models/`.
+  A pack recognizes one language at a time: the one Poet asks for when the
+  pack has it, else `LIVE_LANGUAGE`, else the pack's first.
+- **Intel Docker:** the image builds TinyASR's library itself. Set
+  `LIVE_MODEL` in `.env` and rebuild:
+  `docker compose -f docker-compose.xpu.yml up -d --build`. The log says
+  `live words: TinyASR en-ru-uk (en, ru, uk)`.
+- **Native:** build the library once (needs git and Rust from
+  [rustup.rs](https://rustup.rs)), then start the server with `LIVE_MODEL`:
+
+  ```bash
+  ./build-tinyasr.sh                     # Linux, macOS: lib/libtinyasr.so
+  LIVE_MODEL=en-ru-uk ./setup-native.sh intel
+  ```
+
+  ```powershell
+  .\build-tinyasr.ps1                   # Windows: lib\tinyasr.dll
+  $env:LIVE_MODEL = "en-ru-uk"; .\setup-native.ps1 -Gpu intel
+  ```
+
+Env knobs: `LIVE_MODEL` (a pack name, or a path to a `.tzf` or `.tzf.gz`),
+`LIVE_LANGUAGE`, `LIVE_THREADS` (default 2), `LIVE_MAX_SECONDS` (longest
+utterance, default 600), `LIVE_SESSIONS` (at most this many at once, default
+4), `LIVE_LIB`, `LIVE_MODEL_DIR`. The text changes a little when Cohere's
+version of a sentence lands: that is expected. If Cohere fails on a sentence,
+TinyASR's text stays.
+
+The protocol, for other servers: `POST /v1/audio/live` (`{"language"}` →
+`{"id", "sample_rate"}`), `POST /v1/audio/live/<id>` (raw 16 kHz mono 16-bit
+PCM → transcript), `POST /v1/audio/live/<id>/finish` (→ final transcript),
+`DELETE /v1/audio/live/<id>`. A transcript is
+`{"segments": [{"text", "final"}], "partial", "done"}`, always the whole
+utterance so far. Tests: `python -m unittest test_live` (no model needed).
+
 ## Link it from Poet
 
 Declare the server in Poet's `openmaic.yml` (the file keeps its name). This is
@@ -157,7 +207,8 @@ classroom chat now go to your server.
 
 ## Limits
 
-- Offline transcription only (no streaming); long audio is chunked server-side.
+- The NVIDIA (vLLM) variant transcribes whole recordings only; live words
+  need the native or Intel Arc server. Long audio is chunked server-side.
 - No speaker diarization and no free-form prompting.
 - The NVIDIA variant refuses audio over 600 s or 50 MB (`MAX_AUDIO_DURATION_S`,
   `MAX_AUDIO_FILESIZE_MB`). The native server has no upload limit.

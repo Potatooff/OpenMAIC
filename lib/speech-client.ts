@@ -18,7 +18,7 @@ import { courseHeader } from '@/lib/service-course';
 const log = createLogger('Speech');
 
 /** No token: the web server resolves the owner from the page's own identity. */
-const runtimeFor = (courseId?: string) =>
+export const speechRuntimeFor = (courseId?: string) =>
   createRuntimeClient({
     baseUrl: '/api',
     fetch: (url, init) =>
@@ -30,7 +30,7 @@ const runtimeFor = (courseId?: string) =>
       }),
   });
 
-export const speechRuntime = runtimeFor();
+export const speechRuntime = speechRuntimeFor();
 
 /** The code of a refusal; undefined for any other failure, such as a lost connection. */
 export function speechErrorCode(error: unknown): string | undefined {
@@ -78,7 +78,7 @@ export async function synthesizeSpeech(
   const speed = body.speed && Math.min(body.speed, MAX_SPEED);
   const metadata = hostMetadata(body.metadata);
   try {
-    return await runtimeFor(courseId).synthesizeSpeech(
+    return await speechRuntimeFor(courseId).synthesizeSpeech(
       { body: { ...body, speed, metadata } },
       { signal },
     );
@@ -110,7 +110,7 @@ export async function transcribeRecording(
   if (recording.size > MAX_RECORDING_BYTES) {
     throw new RuntimeApiError(413, 'ASR_INPUT_TOO_LARGE', 'The recording is too large');
   }
-  return runtimeFor(courseId).transcribe(
+  return speechRuntimeFor(courseId).transcribe(
     {
       body: {
         audio: await blobToBase64(recording),

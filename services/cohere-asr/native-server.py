@@ -19,6 +19,9 @@ a server that nothing else on the network can reach).
 
 Env: MODEL_ID, PORT (default 8000), HOST (default 0.0.0.0), SERVED_MODEL_NAME
 (default cohere), DEVICE (auto|cuda|xpu|cpu), ASR_API_KEY, ASR_KEY_FILE.
+
+With LIVE_MODEL set, it also streams live words (live.py): TinyASR on the CPU
+while the learner speaks, then Cohere's text for each finished sentence.
 """
 
 import argparse
@@ -27,10 +30,13 @@ import os
 import secrets
 import sys
 import threading
+import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import torch
 from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+
+import live as live_words
 
 MODEL_ID = os.environ.get("MODEL_ID", "CohereLabs/cohere-transcribe-2.0-nano")
 SERVED_MODEL_NAME = os.environ.get("SERVED_MODEL_NAME", "cohere")
@@ -148,20 +154,44 @@ def _decodeable_path(audio_bytes: bytes, filename: str) -> str:
         os.unlink(src.name)
 
 
-def transcribe(audio_bytes: bytes, filename: str, language: str | None) -> str:
+def _transcribe_path(path: str, language: str | None) -> str:
     _load()
-    # The processor loads audio from a path; save the upload to a temp file.
-    path = _decodeable_path(audio_bytes, filename)
-    try:
-        lang = language if language in LANGUAGES else None
-        inputs = _processor.apply_transcription_request(path, language=lang).to(
-            _model.device, dtype=_model.dtype
-        )
-    finally:
-        os.unlink(path)
+    lang = language if language in LANGUAGES else None
+    inputs = _processor.apply_transcription_request(path, language=lang).to(
+        _model.device, dtype=_model.dtype
+    )
     with _infer_lock, torch.inference_mode():
         outputs = _model.generate(**inputs)
     return _processor.decode(outputs, skip_special_tokens=True, audio_chunk_index=inputs["audio_chunk_index"])[0]
+
+
+def transcribe(audio_bytes: bytes, filename: str, language: str | None) -> str:
+    # The processor loads audio from a path; save the upload to a temp file.
+    path = _decodeable_path(audio_bytes, filename)
+    try:
+        return _transcribe_path(path, language)
+    finally:
+        os.unlink(path)
+
+
+def transcribe_pcm16(pcm: bytes, language: str | None) -> str:
+    """Cohere's text for 16 kHz mono 16-bit PCM: one sentence of live words."""
+    import tempfile
+
+    tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
+    tmp.close()
+    try:
+        with wave.open(tmp.name, "wb") as out:
+            out.setnchannels(1)
+            out.setsampwidth(2)
+            out.setframerate(live_words.SAMPLE_RATE)
+            out.writeframes(pcm)
+        return _transcribe_path(tmp.name, language)
+    finally:
+        os.unlink(tmp.name)
+
+
+LIVE: "live_words.Live | None" = None
 
 
 def _parse_multipart(body: bytes, boundary: str) -> dict[str, tuple[str, str, bytes]]:
@@ -237,8 +267,52 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._send_json(404, {"error": {"message": f"unknown path {self.path}"}})
 
+    def _read_body(self) -> bytes:
+        length = int(self.headers.get("Content-Length", "0") or 0)
+        return self.rfile.read(length) if length > 0 else b""
+
+    def _live(self, method: str) -> bool:
+        """Answers a /v1/audio/live request; False for any other path."""
+        path = self.path.split("?", 1)[0]
+        if path != "/v1/audio/live" and not path.startswith("/v1/audio/live/"):
+            return False
+        import json
+
+        body = self._read_body()
+        if LIVE is None:
+            self._send_json(501, {"error": {"message": "live words are off (LIVE_MODEL unset)", "type": "live_off"}})
+            return True
+        parts = path[len("/v1/audio/live"):].strip("/").split("/")
+        try:
+            if method == "POST" and parts == [""]:
+                request = json.loads(body or b"{}")
+                language = request.get("language") if isinstance(request, dict) else None
+                self._send_json(200, LIVE.start(language if isinstance(language, str) else None))
+            elif method == "POST" and len(parts) == 1:
+                self._send_json(200, LIVE.push(parts[0], body))
+            elif method == "POST" and len(parts) == 2 and parts[1] == "finish":
+                self._send_json(200, LIVE.finish(parts[0]))
+            elif method == "DELETE" and len(parts) == 1:
+                LIVE.stop(parts[0])
+                self._send_json(200, {"stopped": True})
+            else:
+                self._send_json(404, {"error": {"message": f"unknown path {path}"}})
+        except live_words.LiveError as exc:
+            self._send_json(exc.status, {"error": {"message": str(exc), "type": exc.kind}})
+        except ValueError:
+            self._send_json(400, {"error": {"message": "the body must be JSON"}})
+        return True
+
+    def do_DELETE(self):
+        if not self._authorized():
+            return
+        if not self._live("DELETE"):
+            self._send_json(404, {"error": {"message": f"unknown path {self.path}"}})
+
     def do_POST(self):
         if not self._authorized():
+            return
+        if self._live("POST"):
             return
         if self.path != "/v1/audio/transcriptions":
             self._send_json(404, {"error": {"message": f"unknown path {self.path}"}})
@@ -268,7 +342,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global API_KEY
+    global API_KEY, LIVE
     parser = argparse.ArgumentParser(description="Cohere Transcribe server")
     parser.add_argument("--print-key", action="store_true", help="print the API key and exit")
     args = parser.parse_args()
@@ -277,6 +351,7 @@ def main():
         print(API_KEY or "off")
         return
     _load()  # fail fast on startup if the model cannot load
+    LIVE = live_words.from_env(transcribe_pcm16, LANGUAGES)
     if API_KEY is None:
         print("WARNING: ASR_API_KEY=off, anyone who can reach this port can use it", flush=True)
     else:
