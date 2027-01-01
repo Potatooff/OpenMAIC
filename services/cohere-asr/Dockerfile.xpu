@@ -2,6 +2,20 @@
 # Runs native-server.py with PyTorch's Intel GPU (XPU) build. Built and
 # started by docker-compose.xpu.yml; the host needs the Intel GPU kernel
 # driver (i915 or xe) so that /dev/dri exists.
+
+# TinyASR's library for live words (live.py): built from source, no models
+# (the server downloads the pack LIVE_MODEL names on first start).
+FROM rust:1-slim AS tinyasr
+ARG TINYASR_REF=388ffb2eb7d3ba39d9c6b39272f2d6a47b1dc454
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+RUN git init -q /src && cd /src \
+ && git remote add origin https://github.com/dkaraush/tinyasr \
+ && git fetch -q --depth 1 --filter=blob:none origin "$TINYASR_REF" \
+ && git sparse-checkout set --no-cone /Cargo.toml /src/ /include/ \
+ && git checkout -q FETCH_HEAD \
+ && cargo rustc --release --features c-api --lib --crate-type cdylib
+
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -33,10 +47,12 @@ RUN pip install --upgrade pip \
  && (pip uninstall -y kernels || true)
 
 WORKDIR /app
-COPY native-server.py /app/native-server.py
+COPY native-server.py live.py /app/
+COPY --from=tinyasr /src/target/release/libtinyasr.so /app/lib/libtinyasr.so
 
 ENV DEVICE=xpu \
     PORT=8000 \
-    ASR_KEY_FILE=/keys/api-key
+    ASR_KEY_FILE=/keys/api-key \
+    LIVE_MODEL_DIR=/root/.cache/huggingface/tinyasr
 EXPOSE 8000
 CMD ["python", "/app/native-server.py"]

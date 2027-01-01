@@ -419,59 +419,66 @@ export function Roundtable({
   }, [inputValue]);
 
   // Audio recording
-  const { isStarting, isRecording, isProcessing, startRecording, stopRecording, cancelRecording } =
-    useAudioRecorder({
-      transcriptionFields,
-      inCourse: true,
-      onTranscription: (text, attribution) => {
-        if (!text.trim()) {
-          toast.info(t('roundtable.noSpeechDetected'));
-          setIsVoiceOpen(false);
-          return;
-        }
-        if (mobile) {
-          hasSpeechInput.current = true;
-          if (attribution?.callId) transcriptionCalls.current.push(attribution.callId);
-          const transcript = text.trim();
-          setInputValue((draft) => {
-            const separator = draft && !/\s$/.test(draft) ? ' ' : '';
-            return draft + separator + transcript;
-          });
-          setIsVoiceOpen(false);
-          return;
-        }
-        // Block if in send cooldown (e.g. text was sent while voice was processing)
-        if (isSendCooldownRef.current) {
-          setIsVoiceOpen(false);
-          return;
-        }
+  const {
+    isStarting,
+    isRecording,
+    isProcessing,
+    liveWords,
+    startRecording,
+    stopRecording,
+    cancelRecording,
+  } = useAudioRecorder({
+    transcriptionFields,
+    inCourse: true,
+    onTranscription: (text, attribution) => {
+      if (!text.trim()) {
+        toast.info(t('roundtable.noSpeechDetected'));
+        setIsVoiceOpen(false);
+        return;
+      }
+      if (mobile) {
         hasSpeechInput.current = true;
-        // Desktop replaces the draft; only mobile appends successive transcripts.
-        transcriptionCalls.current = attribution?.callId ? [attribution.callId] : [];
-        if (canSendMessage?.() === false) {
-          setInputValue(text);
-          setIsInputOpen(true);
-          setIsVoiceOpen(false);
-          return;
-        }
-        showLocalUserMessage(text);
-        onMessageSend?.(text, {
-          inputSource: 'speech',
-          ...(transcriptionCalls.current.length
-            ? { transcriptionCallIds: [...transcriptionCalls.current] }
-            : {}),
+        if (attribution?.callId) transcriptionCalls.current.push(attribution.callId);
+        const transcript = text.trim();
+        setInputValue((draft) => {
+          const separator = draft && !/\s$/.test(draft) ? ' ' : '';
+          return draft + separator + transcript;
         });
-        transcriptionCalls.current = [];
-        hasSpeechInput.current = false;
-        setIsSendCooldown(true);
-        isSendCooldownRef.current = true;
         setIsVoiceOpen(false);
-      },
-      onError: (error) => {
-        toast.error(error);
+        return;
+      }
+      // Block if in send cooldown (e.g. text was sent while voice was processing)
+      if (isSendCooldownRef.current) {
         setIsVoiceOpen(false);
-      },
-    });
+        return;
+      }
+      hasSpeechInput.current = true;
+      // Desktop replaces the draft; only mobile appends successive transcripts.
+      transcriptionCalls.current = attribution?.callId ? [attribution.callId] : [];
+      if (canSendMessage?.() === false) {
+        setInputValue(text);
+        setIsInputOpen(true);
+        setIsVoiceOpen(false);
+        return;
+      }
+      showLocalUserMessage(text);
+      onMessageSend?.(text, {
+        inputSource: 'speech',
+        ...(transcriptionCalls.current.length
+          ? { transcriptionCallIds: [...transcriptionCalls.current] }
+          : {}),
+      });
+      transcriptionCalls.current = [];
+      hasSpeechInput.current = false;
+      setIsSendCooldown(true);
+      isSendCooldownRef.current = true;
+      setIsVoiceOpen(false);
+    },
+    onError: (error) => {
+      toast.error(error);
+      setIsVoiceOpen(false);
+    },
+  });
 
   const handleSendMessage = () => {
     if (!inputValue.trim() || isSendCooldown || canSendMessage?.() === false) return;
@@ -1648,6 +1655,14 @@ export function Roundtable({
                       >
                         {isProcessing ? t('roundtable.processing') : t('roundtable.listening')}
                       </motion.div>
+                      {liveWords && (
+                        <p
+                          aria-live="polite"
+                          className="max-w-xs text-right text-sm leading-5 text-n-ink bg-white/90 dark:bg-gray-800/90 px-3 py-1.5 rounded-lg border border-purple-100/50 dark:border-purple-800/50 mr-1 line-clamp-3"
+                        >
+                          {liveWords}
+                        </p>
+                      )}
                     </div>
 
                     <div

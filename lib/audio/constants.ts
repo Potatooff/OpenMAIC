@@ -1732,6 +1732,9 @@ export const ASR_PROVIDERS: Record<BuiltInASRProviderId, ASRProviderConfig> = {
     // preset must work with either server.
     supportedFormats: ['wav', 'mp3', 'ogg', 'flac', 'm4a'],
     endpointPath: '/audio/transcriptions',
+    // Live words while the learner speaks, when the server runs with
+    // LIVE_MODEL (native and Intel Arc servers; vLLM answers 404).
+    livePath: '/audio/live',
   },
 };
 

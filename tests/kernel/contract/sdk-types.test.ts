@@ -49,6 +49,10 @@ type SdkTypes = {
   SynthesizedSpeech: Sdk.SynthesizedSpeech;
   TranscribeBody: Sdk.TranscribeBody;
   Transcription: Sdk.Transcription;
+  StartLiveTranscriptionBody: Sdk.StartLiveTranscriptionBody;
+  LiveTranscriptionStarted: Sdk.LiveTranscriptionStarted;
+  ContinueLiveTranscriptionBody: Sdk.ContinueLiveTranscriptionBody;
+  LiveTranscript: Sdk.LiveTranscript;
   VoiceList: Sdk.VoiceList;
   RegisterVoiceBody: Sdk.RegisterVoiceBody;
   RegisteredVoice: Sdk.RegisteredVoice;

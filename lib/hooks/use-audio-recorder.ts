@@ -10,6 +10,7 @@ import {
   BROWSER_SPEECH_SERVICE_ERRORS,
   browserSpeechRecognitionUsable,
 } from '@/lib/audio/browser-speech';
+import { liveCapable, startLiveCapture, type LiveCapture } from '@/lib/audio/live-capture';
 
 const log = createLogger('AudioRecorder');
 
@@ -100,6 +101,8 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
+  /** The words heard so far, while a service with live words listens. */
+  const [liveWords, setLiveWords] = useState('');
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -112,6 +115,7 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
   const sessionRef = useRef(0);
   const streamRef = useRef<MediaStream | null>(null);
   const transcriptionAbortRef = useRef<AbortController | null>(null);
+  const liveRef = useRef<LiveCapture | null>(null);
 
   const isCurrentSession = useCallback(
     (session: number) => mountedRef.current && sessionRef.current === session,
@@ -130,6 +134,8 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
     clearRecordingTimer();
     transcriptionAbortRef.current?.abort();
     transcriptionAbortRef.current = null;
+    liveRef.current?.cancel();
+    liveRef.current = null;
     const recognition = speechRecognitionRef.current;
     speechRecognitionRef.current = null;
     if (recognition) {
@@ -213,10 +219,30 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
           busyRef.current = false;
           setIsProcessing(false);
           setRecordingTime(0);
+          setLiveWords('');
         }
       }
     },
     [onTranscription, onError, isCurrentSession],
+  );
+
+  // Stop a live capture: its text when it held, else the recording sent whole.
+  const finishLive = useCallback(
+    async (capture: LiveCapture, session: number) => {
+      setIsProcessing(true);
+      const result = await capture.finish();
+      if (!isCurrentSession(session)) return;
+      if ('recording' in result) {
+        await transcribeAudio(result.recording, session);
+        return;
+      }
+      onTranscription?.(result.text);
+      busyRef.current = false;
+      setIsProcessing(false);
+      setRecordingTime(0);
+      setLiveWords('');
+    },
+    [isCurrentSession, onTranscription, transcribeAudio],
   );
 
   // Start recording
@@ -363,6 +389,40 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
       }
       streamRef.current = stream;
 
+      // A service with live words hears the audio as it comes.
+      const setup = await asrSetup(localeRef.current);
+      if (setup && liveCapable(setup.providerId)) {
+        const courseId = inCourse
+          ? (await import('@/lib/store/stage')).useStageStore.getState().stage?.id
+          : undefined;
+        const capture = await startLiveCapture({
+          stream,
+          language: setup.language,
+          courseId,
+          onWords: (words) => {
+            if (isCurrentSession(session)) setLiveWords(words);
+          },
+        }).catch((error: unknown) => {
+          log.warn('Live words could not start:', error);
+          return null;
+        });
+        if (!isCurrentSession(session)) {
+          capture?.cancel();
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        if (capture) {
+          liveRef.current = capture;
+          setIsStarting(false);
+          setIsRecording(true);
+          setRecordingTime(0);
+          timerRef.current = setInterval(() => {
+            setRecordingTime((prev) => prev + 1);
+          }, 1000);
+          return;
+        }
+      }
+
       // Create MediaRecorder
       const mediaRecorder = new MediaRecorder(stream, {
         mimeType: 'audio/webm',
@@ -424,10 +484,21 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
     isCurrentSession,
     releaseResources,
     clearRecordingTimer,
+    inCourse,
   ]);
 
   // Explicit stop preserves the final transcription; cancellation discards it.
   const stopRecording = useCallback(() => {
+    const capture = liveRef.current;
+    if (capture) {
+      liveRef.current = null;
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      setIsRecording(false);
+      clearRecordingTimer();
+      void finishLive(capture, sessionRef.current);
+      return;
+    }
     if (speechRecognitionRef.current) {
       setIsProcessing(true);
       speechRecognitionRef.current.stop();
@@ -444,7 +515,7 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
       setIsProcessing(true);
       clearRecordingTimer();
     }
-  }, [clearRecordingTimer]);
+  }, [clearRecordingTimer, finishLive]);
 
   const cancelRecording = useCallback(() => {
     sessionRef.current += 1;
@@ -454,6 +525,7 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
       setIsRecording(false);
       setIsProcessing(false);
       setRecordingTime(0);
+      setLiveWords('');
     }
   }, [releaseResources]);
 
@@ -462,6 +534,7 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
     isRecording,
     isProcessing,
     recordingTime,
+    liveWords,
     startRecording,
     stopRecording,
     cancelRecording,

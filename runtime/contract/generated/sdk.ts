@@ -2096,6 +2096,42 @@ export type Transcription = {
   text: string;
 };
 
+export type StartLiveTranscriptionBody = {
+  /** Left out: the service picks its own. */
+  language?: string;
+  /** Another configured provider than the one the model settings chose, to try it out. */
+  preview?: {
+    provider: string;
+    model?: string;
+  };
+};
+
+export type LiveTranscriptionStarted = {
+  id: string;
+  /** Of the audio to send: mono 16-bit PCM. */
+  sampleRate: number;
+};
+
+export type ContinueLiveTranscriptionBody = {
+  /** Base64 of little-endian 16-bit mono PCM at `sampleRate`; may be empty. */
+  audio: string;
+  /** true: the learner stopped. The answer is the final text. */
+  finish?: boolean;
+};
+
+export type LiveTranscript = {
+  /** The finished sentences, in order. */
+  segments: Array<{
+    text: string;
+    /** The service’s better text is in. */
+    final: boolean;
+  }>;
+  /** The open sentence; replaces the last one shown. */
+  partial: string;
+  /** Finished, and every sentence is final. */
+  done: boolean;
+};
+
 export type VoiceList = {
   voices: Array<{
     id: string;
@@ -3186,6 +3222,20 @@ export const OPERATIONS = {
     command: false,
     answer: 'json',
   },
+  startLiveTranscription: {
+    method: 'POST',
+    path: '/v1/transcriptions/live',
+    query: [],
+    command: false,
+    answer: 'json',
+  },
+  continueLiveTranscription: {
+    method: 'POST',
+    path: '/v1/transcriptions/live/{id}',
+    query: [],
+    command: false,
+    answer: 'json',
+  },
   listVoices: {
     method: 'GET',
     path: '/v1/voices',
@@ -4136,6 +4186,15 @@ export type TranscribeInput = {
   body: TranscribeBody;
 };
 
+export type StartLiveTranscriptionInput = {
+  body: StartLiveTranscriptionBody;
+};
+
+export type ContinueLiveTranscriptionInput = {
+  id: string;
+  body: ContinueLiveTranscriptionBody;
+};
+
 export type ListVoicesInput = {
   provider: string;
   /** The account, as the caller last saw it. */
@@ -4770,6 +4829,16 @@ export interface RuntimeClient {
   ): Promise<SynthesizedSpeech>;
   /** POST /v1/transcriptions: Write down what a recording says. */
   transcribe(input: TranscribeInput, options?: RequestOptions): Promise<Transcription>;
+  /** POST /v1/transcriptions/live: Start writing down speech as it comes. */
+  startLiveTranscription(
+    input: StartLiveTranscriptionInput,
+    options?: RequestOptions,
+  ): Promise<LiveTranscriptionStarted>;
+  /** POST /v1/transcriptions/live/{id}: Send the next audio of a live transcription, or finish it. */
+  continueLiveTranscription(
+    input: ContinueLiveTranscriptionInput,
+    options?: RequestOptions,
+  ): Promise<LiveTranscript>;
   /** GET /v1/voices: The voices of the speech service the model settings chose. */
   listVoices(input: ListVoicesInput, options?: RequestOptions): Promise<VoiceList>;
   /** POST /v1/voices: Make sure the speech service has a voice: from a recording or from words. */

@@ -108,6 +108,8 @@ import {
   registerVoice,
   synthesizeSpeech,
   transcribe,
+  startLiveTranscription,
+  continueLiveTranscription,
 } from '@/runtime/handlers/speech';
 import { getGenerationOptions, getUsage } from '@/runtime/handlers/usage';
 import type { Authenticator } from '@/runtime/server/auth';
@@ -255,6 +257,8 @@ const handlers: HandlerTable = {
   updateSandboxSettings,
   synthesizeSpeech,
   transcribe,
+  startLiveTranscription,
+  continueLiveTranscription,
   listVoices,
   registerVoice,
   deleteVoice,

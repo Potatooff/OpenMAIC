@@ -157,7 +157,7 @@ import {
   deepseekToolsEndpoint,
 } from '@/lib/web-search/deepseek-endpoint';
 import { audioEndpointPolicy, audioProviderFetch } from '@/lib/server/audio-provider-fetch';
-import { runServiceCall } from '@/lib/server/service-calls/scope';
+import { acceptedServiceCallId, runServiceCall } from '@/lib/server/service-calls/scope';
 
 /**
  * A request to the speech service that ends with the call it belongs to: when
@@ -932,3 +932,123 @@ function wavDurationSeconds(bytes: Uint8Array): number | null {
 
 // Re-export from constants for convenience
 export { getAllASRProviders, getASRProvider, getASRSupportedLanguages } from './constants';
+
+/**
+ * Live words: the protocol of `services/cohere-asr/live.py`, for a provider
+ * whose entry names a `livePath`. The service streams the open sentence and
+ * replaces each finished one with its better text; every answer is the whole
+ * utterance so far.
+ */
+export interface LiveASRTranscript {
+  segments: Array<{ text: string; final: boolean }>;
+  partial: string;
+  done: boolean;
+}
+
+/** The service refused a live request; `status` is its HTTP status. */
+export class LiveASRError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'LiveASRError';
+  }
+}
+
+/** The address of a provider's live words, or undefined when it has none. */
+export function liveASRUrl(config: ASRModelConfig): string | undefined {
+  const provider = ASR_PROVIDERS[config.providerId as keyof typeof ASR_PROVIDERS];
+  if (!provider?.livePath) return undefined;
+  const baseUrl = (config.baseUrl || provider.defaultBaseUrl || '').replace(/\/$/, '');
+  return baseUrl ? `${baseUrl}${provider.livePath}` : undefined;
+}
+
+async function liveRequest<T>(
+  config: ASRModelConfig,
+  path: string,
+  init: RequestInit,
+  resume?: string,
+): Promise<{ answer: T; callId?: string }> {
+  const base = liveASRUrl(config);
+  if (!base) throw new LiveASRError(501, `${config.providerId} has no live words`);
+  return runServiceCall({ kind: 'asr', purpose: 'live-transcription', resume }, async () => {
+    const response = await asrFetch(
+      `${base}${path}`,
+      { ...init, headers: { ...getOptionalBearerAuthHeaders(config.apiKey), ...init.headers } },
+      audioEndpointPolicy(config),
+    );
+    if (!response.ok) {
+      const text = await response.text().catch(() => response.statusText);
+      throw new LiveASRError(response.status, `Live ASR error (${response.status}): ${text}`);
+    }
+    return { answer: (await response.json()) as T, callId: acceptedServiceCallId() };
+  });
+}
+
+/** Opens a live transcription at the service; its id there and the service call it is. */
+export async function startLiveASR(
+  config: ASRModelConfig,
+): Promise<{ id: string; sampleRate: number; callId?: string }> {
+  const language = config.language && config.language !== 'auto' ? config.language : undefined;
+  const { answer, callId } = await liveRequest<{ id?: unknown; sample_rate?: unknown }>(
+    config,
+    '',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(language ? { language } : {}),
+    },
+  );
+  if (typeof answer.id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(answer.id)) {
+    throw new LiveASRError(502, 'The live service answered without a usable id');
+  }
+  const sampleRate = typeof answer.sample_rate === 'number' ? answer.sample_rate : 16000;
+  return { id: answer.id, sampleRate, callId };
+}
+
+/** Sends 16-bit PCM (possibly none) and, with `finish`, ends the utterance. */
+export async function sendLiveASR(
+  config: ASRModelConfig,
+  id: string,
+  pcm: Uint8Array,
+  { finish, resume }: { finish: boolean; resume?: string },
+): Promise<LiveASRTranscript> {
+  const at = `/${encodeURIComponent(id)}`;
+  if (pcm.byteLength > 0) {
+    const { answer } = await liveRequest<LiveASRTranscript>(
+      config,
+      at,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: new Blob([pcm as Uint8Array<ArrayBuffer>]),
+      },
+      resume,
+    );
+    if (!finish) return liveTranscript(answer);
+  } else if (!finish) {
+    throw new LiveASRError(400, 'Nothing to send');
+  }
+  const { answer } = await liveRequest<LiveASRTranscript>(
+    config,
+    `${at}/finish`,
+    { method: 'POST' },
+    resume,
+  );
+  return liveTranscript(answer);
+}
+
+/** Only the fields the protocol names, so a service cannot pass anything else on. */
+function liveTranscript(answer: unknown): LiveASRTranscript {
+  const value = (answer ?? {}) as Partial<LiveASRTranscript>;
+  const segments = Array.isArray(value.segments) ? value.segments : [];
+  return {
+    segments: segments.map((segment) => ({
+      text: typeof segment?.text === 'string' ? segment.text : '',
+      final: segment?.final === true,
+    })),
+    partial: typeof value.partial === 'string' ? value.partial : '',
+    done: value.done === true,
+  };
+}

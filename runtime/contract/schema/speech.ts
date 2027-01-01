@@ -147,3 +147,51 @@ export type DeleteVoiceBody = Static<typeof DeleteVoiceBody>;
 
 export const DeletedVoice = Type.Object({ voiceId: Type.String() });
 export type DeletedVoice = Static<typeof DeletedVoice>;
+
+/** Ten seconds of 16 kHz 16-bit PCM in base64: more than a page sends at once. */
+const LIVE_AUDIO_BASE64_CHARS = 4 * Math.ceil((10 * 16000 * 2) / 3);
+export const LIVE_AUDIO_BODY_BYTES = LIVE_AUDIO_BASE64_CHARS + 1024;
+
+export const StartLiveTranscriptionBody = Type.Object(
+  {
+    language: Type.Optional(
+      Type.String({ maxLength: 35, description: 'Left out: the service picks its own.' }),
+    ),
+    preview: Type.Optional(Preview),
+  },
+  { additionalProperties: false },
+);
+export type StartLiveTranscriptionBody = Static<typeof StartLiveTranscriptionBody>;
+
+export const LiveTranscriptionStarted = Type.Object({
+  id: Type.String(),
+  sampleRate: Type.Integer({ description: 'Of the audio to send: mono 16-bit PCM.' }),
+});
+export type LiveTranscriptionStarted = Static<typeof LiveTranscriptionStarted>;
+
+export const ContinueLiveTranscriptionBody = Type.Object(
+  {
+    audio: Type.String({
+      maxLength: LIVE_AUDIO_BASE64_CHARS,
+      description: 'Base64 of little-endian 16-bit mono PCM at `sampleRate`; may be empty.',
+    }),
+    finish: Type.Optional(
+      Type.Boolean({ description: 'true: the learner stopped. The answer is the final text.' }),
+    ),
+  },
+  { additionalProperties: false },
+);
+export type ContinueLiveTranscriptionBody = Static<typeof ContinueLiveTranscriptionBody>;
+
+export const LiveTranscript = Type.Object({
+  segments: Type.Array(
+    Type.Object({
+      text: Type.String(),
+      final: Type.Boolean({ description: 'The service’s better text is in.' }),
+    }),
+    { description: 'The finished sentences, in order.' },
+  ),
+  partial: Type.String({ description: 'The open sentence; replaces the last one shown.' }),
+  done: Type.Boolean({ description: 'Finished, and every sentence is final.' }),
+});
+export type LiveTranscript = Static<typeof LiveTranscript>;

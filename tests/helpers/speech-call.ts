@@ -11,6 +11,8 @@ import { operations } from '@/runtime/contract';
 type SpeechOperation =
   | 'synthesizeSpeech'
   | 'transcribe'
+  | 'startLiveTranscription'
+  | 'continueLiveTranscription'
   | 'listVoices'
   | 'registerVoice'
   | 'deleteVoice';
@@ -18,7 +20,7 @@ type SpeechOperation =
 interface SpeechRequest {
   body?: Record<string, unknown>;
   query?: Record<string, unknown>;
-  /** The voice of `deleteVoice`. */
+  /** The voice of `deleteVoice`, the live transcription of `continueLiveTranscription`. */
   id?: string;
   principal?: Partial<OwnerPrincipal>;
   signal?: AbortSignal;

@@ -4,3 +4,5 @@ venv/
 __pycache__/
 # The API key the native server makes on first start.
 data/
+# TinyASR library built by build-tinyasr.sh / build-tinyasr.ps1.
+lib/

@@ -16,6 +16,10 @@ import {
   synthesizeSpeech as synthesize,
   transcribe as transcribeAudio,
 } from '@/lib/server/audio/speech';
+import {
+  continueLiveTranscription as continueLive,
+  startLiveTranscription as startLive,
+} from '@/lib/server/audio/live-transcription';
 import { SpeechRefusal } from '@/lib/server/audio/speech-call';
 import {
   deleteVoice as removeVoice,
@@ -50,6 +54,14 @@ export const synthesizeSpeech: OperationHandler<'synthesizeSpeech'> = (context) 
 export const transcribe: OperationHandler<'transcribe'> = (context) =>
   call(context.headers, () =>
     transcribeAudio(context.caller.principal, context.body, context.signal),
+  );
+
+export const startLiveTranscription: OperationHandler<'startLiveTranscription'> = (context) =>
+  call(context.headers, () => startLive(context.caller.principal, context.body, context.signal));
+
+export const continueLiveTranscription: OperationHandler<'continueLiveTranscription'> = (context) =>
+  call(context.headers, () =>
+    continueLive(context.caller.principal, context.params.id!, context.body),
   );
 
 export const listVoices: OperationHandler<'listVoices'> = (context) =>
