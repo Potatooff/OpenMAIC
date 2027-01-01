@@ -328,7 +328,8 @@
     "interactiveMoreBelow": "下に続きがあります",
     "tabs": {
       "lecture": "ノート",
-      "chat": "チャット"
+      "chat": "チャット",
+      "skills": "スキル"
     },
     "lectureNotes": {
       "empty": "講義の再生後にノートがここに表示されます",
@@ -342,6 +343,26 @@
       "qa": "Q&A",
       "discussion": "議論",
       "lecture": "講義"
+    },
+    "skillMap": {
+      "title": "スキルマップ",
+      "summary": "{{total}}件中{{done}}件が目標に到達",
+      "loading": "スキルを読み込み中…",
+      "failed": "スキルマップを読み込めませんでした。次の回答のあとに再試行します。",
+      "empty": "このコースにはスキルマップがありません",
+      "emptyHint": "これから作るコースではここにスキルが表示されます。",
+      "finalCheck": "最終チェックを受ける",
+      "finalCheckHint": "チューターがスキルごとに1問、最後にまとめの1問を出します。",
+      "finalCheckTitle": "最終チェック",
+      "levelOf": "{{name}}：レベル {{level}} / 5",
+      "level": {
+        "unaware": "まだ知らない",
+        "heardOf": "聞いたことがある",
+        "follow": "ついていける",
+        "withHelp": "助けがあればできる",
+        "alone": "一人でできる",
+        "teach": "教えられる"
+      }
     }
   },
   "actions": {

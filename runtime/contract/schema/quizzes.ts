@@ -67,6 +67,35 @@ export const QuizAttempts = Type.Object({
 });
 export type QuizAttempts = Static<typeof QuizAttempts>;
 
+export const SkillLevel = Type.Object({
+  name: Type.String({ description: 'The skill, as the course outline names it.' }),
+  level: Type.Integer({
+    minimum: 0,
+    maximum: 5,
+    description:
+      '0 unaware, 1 heard of it, 2 can follow along, 3 can do with help, 4 can do alone, 5 can teach it. Worked out from the answers, never set.',
+  }),
+  startLevel: Type.Integer({
+    minimum: 0,
+    maximum: 3,
+    description: 'Where the questions before the course placed the learner.',
+  }),
+  answers: Type.Integer({ minimum: 0, description: 'Answers recorded for it.' }),
+  lastChecked: Type.Optional(
+    Type.String({ description: 'When an answer was last recorded, ISO 8601.' }),
+  ),
+  sceneIds: Type.Array(Type.String(), { description: 'The pages that teach or check it.' }),
+});
+export type SkillLevel = Static<typeof SkillLevel>;
+
+export const SkillMap = Type.Object({
+  skills: Type.Array(SkillLevel, {
+    description: 'In the order the course teaches them. Empty for a course with no skills.',
+  }),
+  target: Type.Integer({ minimum: 1, maximum: 5, description: 'The level the course aims for.' }),
+});
+export type SkillMap = Static<typeof SkillMap>;
+
 const attemptFields = {
   attemptId: AttemptId,
   previous: Type.Union([Type.String(), Type.Null()], {

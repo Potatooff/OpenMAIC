@@ -131,6 +131,10 @@ export function buildCallAgentTool(opts: {
     content: string;
     metadata?: Readonly<ElementReferenceEvidence>;
   }>;
+  /** More tools for the agent, such as the tutor's `record_check`. */
+  extraTools?: AgentTool[];
+  /** Appended to the agent's system prompt, such as the tutor's skill map. */
+  extraSystemPrompt?: string;
 }): AgentTool<typeof CallAgentParams> & { awaitAbortCleanup: true } {
   return {
     name: 'call_agent',
@@ -272,6 +276,7 @@ export function buildCallAgentTool(opts: {
               })
             : []),
         ];
+        nativeTools.push(...(opts.extraTools ?? []));
         const webTools: AgentTool[] = [
           buildNativeWebSearchTool({ config: opts.nativeWebSearchConfig }),
         ];
@@ -332,7 +337,8 @@ export function buildCallAgentTool(opts: {
               capturedScene,
             ) +
             '\n' +
-            availableSkillsPromptBlock(classroomSkills),
+            availableSkillsPromptBlock(classroomSkills) +
+            (opts.extraSystemPrompt ? `\n${opts.extraSystemPrompt}` : ''),
           prompt: buildNativeChildTurnPrompt(params.instruction, agent.role, {
             scene: sceneEvidence?.content,
             element: elementReferenceEvidence?.content,

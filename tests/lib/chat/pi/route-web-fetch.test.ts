@@ -211,10 +211,9 @@ describe('POST /api/chat/pi classroom fetch_url (#1925)', () => {
     expect(children[1].toolResults.join('\n')).not.toContain('End of article.');
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(mocks.searchWeb).not.toHaveBeenCalled();
-    const director = transportRecords.find((transport) => transport.source === 'pi-chat-director');
-    expect(director?.tools).not.toContain('fetch_url');
-    expect(director?.system).toContain('Child web_search: configured and available.');
-    expect(director?.system).toContain('Child fetch_url: available.');
+    expect(transportRecords.some((transport) => transport.source === 'pi-chat-director')).toBe(
+      false,
+    );
   }, 15_000);
 
   it('reads a page that web_search returned', async () => {
@@ -252,8 +251,6 @@ describe('POST /api/chat/pi classroom fetch_url (#1925)', () => {
     expect(children[0].tools).toContain('web_search');
     expect(children[0].tools).not.toContain('fetch_url');
     expect(children[0].system).not.toContain('# Reading web evidence');
-    const director = transportRecords.find((transport) => transport.source === 'pi-chat-director');
-    expect(director?.system).not.toContain('fetch_url');
     expect(
       events.filter((event) => event.type === 'action').map((event) => event.data.actionName),
     ).toEqual(['web_search']);

@@ -157,6 +157,19 @@ export interface SceneOutline {
   keyPoints: string[]; // 3-5 core key points
   /** Slide only: a designer brief for the page's look, never page text. */
   design?: string;
+  /**
+   * The one skill this scene teaches (slides, interactive pages, projects), in
+   * a few words. Scenes that teach the same skill use the same name; the
+   * course's skill map is the list of these names.
+   */
+  skill?: string;
+  /** Quiz only: the skills its questions check, by the names the other scenes use. */
+  skills?: string[];
+  /**
+   * The learner's starting level for `skill`, 0 to 3, placed from their
+   * answers to the questions before the course (0 when nothing shows).
+   */
+  learnerLevel?: number;
   teachingObjective?: string;
   estimatedDuration?: number; // seconds
   order: number;

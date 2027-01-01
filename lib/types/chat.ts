@@ -298,8 +298,6 @@ export interface LectureNoteEntry {
 import type { Stage, Scene, StageMode } from '@/lib/types/stage';
 import type { SceneOutline } from '@/lib/types/generation';
 import type { AgentTurnSummary, WhiteboardActionRecord } from '@/lib/orchestration/types';
-import type { DirectorCompactionTrace } from '@/lib/chat/pi/director-compaction';
-import type { DirectorToolTraceEntry } from '@/lib/chat/pi/types';
 
 /**
  * Accumulated director state passed between per-agent requests.
@@ -480,8 +478,6 @@ export type StatelessEvent =
         cueUserReceived?: boolean;
         sessionClosed?: boolean;
         endReason?: string;
-        directorCompaction?: DirectorCompactionTrace;
-        directorToolTrace?: DirectorToolTraceEntry[];
         directorState?: DirectorState;
       };
     }

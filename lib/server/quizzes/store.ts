@@ -19,6 +19,8 @@ import { authorizeCourseRead } from '@/lib/server/courses/access';
 import { lockLearnerState, putLearnerRecord } from '@/lib/server/courses/learner-record';
 import { readCourseScenes } from '@/lib/server/courses/read';
 import type { OwnerPrincipal } from '@/lib/server/identity/types';
+import { quizEvidence } from '@/lib/server/tutor/quiz-evidence';
+import { addSkillEvidenceIn } from '@/lib/server/tutor/skill-evidence';
 
 const KIND = 'quizAttempt';
 /** The id of a new attempt. Sessions of other kinds have ids of their own form, which a client may not take. */
@@ -360,6 +362,12 @@ async function settle(db: Queryable, where: Put, attempt: StoredAttempt): Promis
   if (open.length === 0) {
     const reviewed = complete(attempt.questions!, results);
     const saved = await put(db, where, { ...attempt, phase: 'reviewed', results: reviewed });
+    await addSkillEvidenceIn(
+      db,
+      where.ownerId,
+      where.courseId,
+      quizEvidence(where.attemptId, where.sceneId, attempt.questions!, attempt.answers, reviewed),
+    );
     return { attempt: view(saved, undefined, Date.now()) };
   }
   const startedAt = Date.now();
@@ -455,6 +463,7 @@ export async function finishGrading(work: GradingWork, graded: StoredResult[]): 
     if (!rows[0]) return;
     const { stored, seq, sceneId } = toAttempt(rows[0]);
     if (stored.phase !== 'submitted' || stored.gradingStartedAt !== work.startedAt) return;
+    const results = complete(stored.questions!, [...(stored.results ?? []), ...graded]);
     await put(
       db,
       {
@@ -466,11 +475,13 @@ export async function finishGrading(work: GradingWork, graded: StoredResult[]): 
         replaces: seq,
         at: new Date(),
       },
-      {
-        ...stored,
-        phase: 'reviewed',
-        results: complete(stored.questions!, [...(stored.results ?? []), ...graded]),
-      },
+      { ...stored, phase: 'reviewed', results },
+    );
+    await addSkillEvidenceIn(
+      db,
+      session.learner_key,
+      session.stage_id,
+      quizEvidence(work.attemptId, sceneId, stored.questions!, stored.answers, results),
     );
   });
 }

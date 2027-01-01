@@ -4,7 +4,7 @@ import { BrowserRuntimeStore, RuntimeAppendConflictError } from '@openmaic/stora
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
 
-import { summarizeDirectorElement } from '@/lib/chat/pi/director-tail-state';
+import { summarizeDirectorElement } from '@/lib/chat/pi/element-summary';
 import {
   createChildTailStateTransform,
   summarizeChildElement,

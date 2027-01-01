@@ -328,7 +328,8 @@
     "interactiveMoreBelow": "下方還有內容",
     "tabs": {
       "lecture": "筆記",
-      "chat": "對話"
+      "chat": "對話",
+      "skills": "技能"
     },
     "lectureNotes": {
       "empty": "播放課程後，筆記將在此顯示",
@@ -342,6 +343,26 @@
       "qa": "Q&A",
       "discussion": "討論",
       "lecture": "授課"
+    },
+    "skillMap": {
+      "title": "你的技能圖",
+      "summary": "{{total}} 項技能中有 {{done}} 項達標",
+      "loading": "正在載入技能…",
+      "failed": "無法載入技能圖，下次作答後會重試。",
+      "empty": "這門課還沒有技能圖",
+      "emptyHint": "今後產生的課程會在這裡列出技能。",
+      "finalCheck": "進行最終檢測",
+      "finalCheckHint": "導師會每項技能問一題，最後出一道綜合題。",
+      "finalCheckTitle": "最終檢測",
+      "levelOf": "{{name}}：第 {{level}} 級，共 5 級",
+      "level": {
+        "unaware": "尚未接觸",
+        "heardOf": "聽說過",
+        "follow": "能跟上",
+        "withHelp": "有幫助能做",
+        "alone": "能獨立完成",
+        "teach": "能教別人"
+      }
     }
   },
   "actions": {

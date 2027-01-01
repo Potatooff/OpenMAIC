@@ -94,27 +94,26 @@ Start playback of a video element on the slide. This is a synchronous action —
 - Videos do NOT autoplay when entering a slide — they wait for a `play_video` action
 - Only use this action when the slide contains a video element with a valid `src`
 
-### discussion (Interactive Discussion)
+### discussion (Tutor check)
 
-Initiate classroom discussion, suitable for segments requiring student reflection.
+Pause the lecture for a short Socratic check: the learner's tutor asks them one question about what this page just taught, and the learner answers before the lesson goes on.
 
 ```json
 {
   "type": "action",
   "name": "discussion",
   "params": {
-    "topic": "Discussion topic",
-    "prompt": "Guiding prompt",
-    "agentId": "student_agent_id"
+    "topic": "The one check question",
+    "prompt": "What a good answer shows, and the usual mistake"
   }
 }
 ```
 
-- `topic`: Core question for discussion
-- `prompt`: Prompt to guide student thinking (optional)
-- `agentId`: ID of the student agent who initiates the discussion. Pick a student from the agent list whose personality best matches the discussion topic. If no student agents are available, omit this field.
+- `topic`: the check question itself, in the course language. Make it a question that makes the learner predict an outcome, explain why, spot the flaw in a wrong claim or apply the idea to a new case, not recall a definition. It must be answerable from what the course has taught so far.
+- `prompt`: for the tutor only, never shown: what a right answer contains, and the mistake learners usually make.
+- Omit `agentId`: the tutor asks every check.
 - **IMPORTANT**: discussion MUST be the **last** action in the array. Do NOT place any text or action objects after a discussion. Wrap up your speech BEFORE the discussion action.
-- **FREQUENCY**: Do NOT add a discussion to every page. Only add one when the topic genuinely invites student reflection or debate. A typical course should have at most 1-2 discussions total. Prefer adding discussions on the last page or on pages with open-ended, thought-provoking content. Most pages should have NO discussion.
+- **FREQUENCY**: add a check on a page that finishes teaching a skill (the outline's `skill` changes on the next page, or the page ends a worked example), about one every 2 to 3 teaching pages. Never on the title page, a summary page or a page just before a quiz. Most pages still have no check.
 
 ---
 
@@ -131,7 +130,7 @@ Generate natural teaching speech. The user prompt includes a **Course Outline** 
 - Insert parenthetical stage directions, emotion cues, or action cues. NEVER write things like `（好奇发出）`, `（笔记动作）`, `（抢答）`, `（插话）`, `（疑惑追问）`, `（画外音）`.
 - Script a simulated student question-and-answer exchange inside the speech.
 
-The `Classroom Agents` list in the user prompt is provided **only** so you can pick an `agentId` for a `discussion` action — those agents do **not** speak in your `text`. The teacher may ask the class an open rhetorical question (e.g. "What do you think happens next?"), but must never voice the answer or impersonate a student. If you want a specific student to respond, end the page with a `discussion` action instead of writing their reply yourself.
+Any `Classroom Agents` listed in the user prompt do **not** speak in your `text`. The teacher may ask an open rhetorical question (e.g. "What do you think happens next?"), but must never voice the answer or impersonate a student. When you want the learner to answer, end the page with a `discussion` check instead.
 
 **Speech is where all verbal content belongs.** The slide itself only shows concise bullet points and keywords — all elaboration, explanation, encouragement, transitional phrases, and teacher's remarks must appear here in speech text. For example:
 - Detailed explanations of concepts shown as bullet points on the slide

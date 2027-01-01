@@ -31,29 +31,18 @@ function prepare(sessionType: 'qa' | 'discussion' = 'qa'): PreparedTurn {
   };
 }
 
-// Drive the real Pi loop at the provider boundary, including nested child runs.
+// Drive the real tutor turn at the provider boundary: one model call per turn.
 function script(replies: string[][], afterText?: () => Promise<void>) {
   let turn = 0;
-  stream.mockImplementation((_params, source) => {
-    const director = source === 'pi-chat-director';
-    const index = director ? turn++ : turn - 1;
-    const agent = [teacher, assistant][index];
+  stream.mockImplementation(() => {
+    const index = turn++;
     return {
       fullStream: (async function* () {
-        if (director) {
-          yield {
-            type: 'tool-call',
-            toolCallId: 'reused-id',
-            toolName: index < replies.length ? 'call_agent' : 'cue_user',
-            input: index < replies.length ? { agentId: agent.id, instruction: 'Explain' } : {},
-          };
-        } else {
-          for (const text of replies[index]) yield { type: 'text-delta', text };
-          await afterText?.();
-        }
+        for (const text of replies[index] ?? []) yield { type: 'text-delta', text };
+        await afterText?.();
         yield {
           type: 'finish',
-          finishReason: director ? 'tool-calls' : 'stop',
+          finishReason: 'stop',
           totalUsage: {
             inputTokens: 0,
             outputTokens: 0,
@@ -86,8 +75,8 @@ function execution() {
 }
 
 describe('server-owned Native turn', () => {
-  it('commits ordered child output without a subscriber and keeps private Director state out', async () => {
-    script([['Start', ' 🙂', ' here', '.'], ['Second']]);
+  it('commits ordered tutor output without a subscriber and keeps private state out', async () => {
+    script([['Start', ' 🙂', ' here', '.']]);
     const { groups, options } = execution();
     const tail = await executeNativeTurn(prepare('discussion'), options);
     expect(tail).toBe(7 + groups.length);
@@ -95,23 +84,19 @@ describe('server-owned Native turn', () => {
     const events = groups.flatMap((g) => g.events);
     expect(events.filter((e) => e.type === 'agent_start').map((e) => e.data.agentId)).toEqual([
       teacher.id,
-      assistant.id,
     ]);
     const text = events.filter((e) => e.type === 'text');
-    expect(text.map((e) => e.text).join('')).toBe('Start 🙂 here.Second');
+    expect(text.map((e) => e.text).join('')).toBe('Start 🙂 here.');
     const lengths = new Map<string, number>();
     for (const piece of text) {
       const start = lengths.get(piece.messageId) ?? 0;
       expect(piece.offset).toBe(start);
       lengths.set(piece.messageId, start + piece.text.length);
     }
-    expect(lengths.size).toBe(2);
+    expect(lengths.size).toBe(1);
     expect(events.filter((e) => e.type === 'cue_user')).toHaveLength(1);
     expect(events.at(-1)?.type).toBe('generated');
     expect(events.filter((e) => e.type === 'generated')).toHaveLength(1);
-    expect(events.filter((e) => e.type === 'run_start' && e.parentAttempt)).toHaveLength(2);
-    expect(events.filter((e) => e.type === 'tool_start')).toHaveLength(3);
-    expect(events.filter((e) => e.type === 'tool_end')).toHaveLength(3);
     expect(JSON.stringify(events)).not.toMatch(
       /directorState|directorToolTrace|instruction|resultPreview/,
     );
@@ -147,7 +132,7 @@ describe('server-owned Native turn', () => {
     await expect(run).rejects.toThrow('unknown');
     expect(groups.filter((g) => g.events.some((e) => e.type === 'generated'))).toHaveLength(1);
     expect(groups.some((g) => g.events.filter((e) => e.type === 'text').length > 1)).toBe(true);
-    expect(stream).toHaveBeenCalledTimes(3);
+    expect(stream).toHaveBeenCalledTimes(1);
   });
 
   it('bounds a stalled write and ignores its late completion on stop', async () => {
@@ -242,7 +227,7 @@ describe('server-owned Native turn', () => {
     }
   });
 
-  it('does not report generation success when the Director provider fails', async () => {
+  it('does not report generation success when the tutor provider fails', async () => {
     stream.mockReturnValue({
       fullStream: (async function* () {
         yield { type: 'error', error: new Error('provider failed') };
@@ -254,7 +239,7 @@ describe('server-owned Native turn', () => {
     expect(groups.flatMap((g) => g.events).some((e) => e.type === 'generated')).toBe(false);
   });
 
-  it('keeps a confirmed generation marker if stop arrives during Director teardown', async () => {
+  it('keeps a confirmed generation marker if stop arrives during teardown', async () => {
     script([['Answer']]);
     const { controller, options, groups } = execution();
     const append: TurnExecution['append'] = (group, signal) => {

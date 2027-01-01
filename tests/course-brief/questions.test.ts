@@ -6,7 +6,7 @@ import {
 } from '@/lib/course-brief/questions';
 
 describe('normalizeBriefQuestions', () => {
-  it('keeps up to three questions with 2 to 4 distinct options', () => {
+  it('keeps up to five questions with 2 to 4 distinct options', () => {
     const questions = normalizeBriefQuestions({
       questions: [
         { question: 'Have you written any code before?', options: ['Never', 'A little', 'Yes'] },
@@ -17,6 +17,8 @@ describe('normalizeBriefQuestions', () => {
         },
         { question: 'How do you like to learn?', options: ['Examples first', 'Theory first'] },
         { question: 'A fourth question', options: ['a', 'b'] },
+        { question: 'A fifth question', options: ['c', 'd'] },
+        { question: 'A sixth question', options: ['e', 'f'] },
       ],
     });
     expect(questions).toEqual([
@@ -31,6 +33,8 @@ describe('normalizeBriefQuestions', () => {
         question: 'How do you like to learn?',
         options: ['Examples first', 'Theory first'],
       },
+      { id: 'q4', question: 'A fourth question', options: ['a', 'b'] },
+      { id: 'q5', question: 'A fifth question', options: ['c', 'd'] },
     ]);
   });
 

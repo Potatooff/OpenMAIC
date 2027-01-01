@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import type { Queryable } from '@openmaic/storage/runtime/pg';
 import { readNativeChatPage } from '@/lib/persistence/native-chat-log';
-import { summarizeRevealed } from '@/lib/chat/pi/director-compaction';
+import { summarizeRevealed } from '@/lib/chat/pi/history-summary';
 import { createCallLlmStreamFn } from '@/lib/agent/runtime/stream-fn';
 import {
   appendLocked,

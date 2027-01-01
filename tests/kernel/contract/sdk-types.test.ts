@@ -138,6 +138,8 @@ type SdkTypes = {
   QuizResult: Sdk.QuizResult;
   QuizAttempt: Sdk.QuizAttempt;
   QuizAttempts: Sdk.QuizAttempts;
+  SkillLevel: Sdk.SkillLevel;
+  SkillMap: Sdk.SkillMap;
   PutQuizDraftBody: Sdk.PutQuizDraftBody;
   PutQuizSubmissionBody: Sdk.PutQuizSubmissionBody;
   PutQuizGradingBody: Sdk.PutQuizGradingBody;

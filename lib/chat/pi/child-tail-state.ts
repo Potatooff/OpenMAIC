@@ -6,7 +6,7 @@ import type { AgentStepKey } from '@/lib/agent/runtime/tool-observer';
 import type { PPTElement } from '@openmaic/dsl';
 import { createLogger } from '@/lib/logger';
 import type { WhiteboardRuntimeService } from '@/lib/whiteboard/runtime/store';
-import { summarizeDirectorElement } from './director-tail-state';
+import { summarizeDirectorElement } from './element-summary';
 import type { NativeWhiteboardObservation } from './whiteboard-observation';
 
 const log = createLogger('ChildTailState');

@@ -1,8 +1,8 @@
 /**
- * Pi Director Chat API Endpoint
+ * Classroom chat API endpoint
  *
- * POST /api/chat/pi - runs the in-class multi-agent chain as a single
- * server-side Pi agent loop.
+ * POST /api/chat/pi - one turn of the Socratic tutor (`lib/chat/pi/tutor-turn.ts`),
+ * with the course's skill map, streamed as server-sent events.
  */
 import { connectionsOf, hideConnections } from '@/lib/server/connection-text';
 import { runFailureCode } from '@/lib/server/generation/run/failure-code';
@@ -18,7 +18,9 @@ import { createLogger } from '@/lib/logger';
 import { resolveAgentConfigs } from '@/lib/chat/pi/config';
 import { createWhiteboardPreview } from '@/lib/chat/pi/whiteboard-preview';
 import { getRenderServiceCapability } from '@/lib/server/render-service';
-import { runPiDirectorLoop } from '@/lib/chat/pi/director-loop';
+import { runTutorTurn, type TutorSkills } from '@/lib/chat/pi/tutor-turn';
+import { addSkillEvidence, readSkillStatesFor } from '@/lib/server/tutor/skill-evidence';
+import type { Queryable } from '@openmaic/storage/document/pg';
 import type { SendEvent } from '@/lib/chat/pi/types';
 import { requestWorkspaceId } from '@/lib/server/model-config/runtime';
 import { resolveModel } from '@/lib/server/resolve-model';
@@ -47,6 +49,36 @@ import {
 import { answerForOwner } from '@/lib/server/service-calls/request';
 
 const log = createLogger('Pi Chat API');
+
+/**
+ * The course's skill map for the tutor, and where its answers are kept. None
+ * without a saved course or a database; a failed read teaches without it.
+ */
+async function loadTutorSkills(
+  principal: OwnerPrincipal,
+  body: StatelessChatRequest,
+  stageId: string | undefined,
+): Promise<TutorSkills | undefined> {
+  const outlines = body.storeState.outlines ?? [];
+  if (!stageId || outlines.length === 0 || !process.env.DATABASE_URL) return undefined;
+  try {
+    const { pool } = await getServerPersistenceProvider(process.env.DATABASE_URL);
+    const states = await readSkillStatesFor(
+      pool as unknown as Queryable,
+      principal.ownerId,
+      stageId,
+      outlines,
+    );
+    if (states.length === 0) return undefined;
+    return {
+      states,
+      record: (item) => addSkillEvidence(principal, stageId, [item]),
+    };
+  } catch (error) {
+    log.warn('Skill map unavailable for this chat turn:', error);
+    return undefined;
+  }
+}
 
 export async function POST(req: NextRequest) {
   // Like every owner-resolving route, a request whose credential an owner
@@ -294,8 +326,11 @@ async function chat(req: NextRequest, principal: OwnerPrincipal): Promise<Respon
             ? createWhiteboardPreview(principal.ownerId, validRequestStartStageId)
             : undefined;
 
-        await runPiDirectorLoop({
+        const skills = await loadTutorSkills(principal, body, validRequestStartStageId);
+
+        await runTutorTurn({
           body,
+          skills,
           elementReference,
           interactiveStateNote,
           agentConfigs,

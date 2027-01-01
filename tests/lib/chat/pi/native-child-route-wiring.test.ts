@@ -421,15 +421,13 @@ describe('PR2 Native Child route production wiring', () => {
       });
       expect(snapshots.map((s) => s.elements.length)).toEqual(imagesEnabled ? [1, 2, 3] : []);
       if (imagesEnabled) expect(snapshots[1].elements[1].content).toContain('First &gt; label');
-      expect(childWire).toHaveLength(4);
+      expect(childWire).toHaveLength(3);
+      expect(directorWire).toHaveLength(0);
       const imageParts = (wire: (typeof childWire)[number]) =>
         wire.messages
           .flatMap((m) => (Array.isArray(m.content) ? m.content : []))
           .filter((part) => part.type === 'image_url');
       expect(childWire.map((wire) => imageParts(wire).length)).toEqual(
-        imagesEnabled ? [1, 1, 1, 1] : [0, 0, 0, 0],
-      );
-      expect(directorWire.map((wire) => imageParts(wire).length)).toEqual(
         imagesEnabled ? [1, 1, 1] : [0, 0, 0],
       );
       for (const wire of [...childWire, ...directorWire]) {
@@ -455,34 +453,17 @@ describe('PR2 Native Child route production wiring', () => {
           imageFor(1),
           imageFor(2),
           imageFor(3),
-          imageFor(3),
-        ]);
-        expect(directorWire.map((wire) => imageParts(wire)[0].image_url.url)).toEqual([
-          imageFor(1),
-          imageFor(3),
-          imageFor(3),
         ]);
       }
       expect(JSON.stringify(childWire[2].messages.at(-1))).toContain('lastSeq');
-      // No writes in the second Child: it and both later Director rounds reuse the same render.
       expect(healthProbes).toEqual(probed ? ['http://render.test/health'] : []);
       expect(mocks.previewFetch).toHaveBeenCalledTimes((probed ? 1 : 0) + (imagesEnabled ? 3 : 0));
     },
     15000,
   );
 
-  it('executes read_scene → valid call_agent → Native Spotlight → same-Child continuation', async () => {
-    const directorResponses = [
-      [toolCall('read-1', 'read_scene', { sceneId: 'scene-current' }), finish('tool-calls')],
-      [
-        toolCall('delegate-1', 'call_agent', {
-          agentId: 'teacher-1',
-          instruction: 'Explain the exact current-slide concept.',
-        }),
-        finish('tool-calls'),
-      ],
-      [toolCall('cue-1', 'cue_user', { prompt: 'Any question?' }), finish('tool-calls')],
-    ];
+  it('reads the current scene, then runs Native Spotlight and the same-Child continuation', async () => {
+    const directorResponses: Array<Array<Record<string, unknown>>> = [];
     const childResponses = [
       [
         toolCall('spotlight-1', 'spotlight', { elementId: 'evidence-element' }),
@@ -504,14 +485,11 @@ describe('PR2 Native Child route production wiring', () => {
 
     expect(response.status).toBe(200);
     expect(mocks.resolveModel).toHaveBeenCalledTimes(1);
-    expect(payloads).toHaveLength(5);
+    expect(payloads).toHaveLength(2);
     expect(payloads.every((payload) => payload.options.model === resolvedModel)).toBe(true);
     expect(payloads.map((payload) => payload.source)).toEqual([
-      'pi-chat-director',
-      'pi-chat-director',
       'pi-chat-native-child',
       'pi-chat-native-child',
-      'pi-chat-director',
     ]);
 
     const childPayloads = payloads.filter((payload) => payload.source === 'pi-chat-native-child');
@@ -1179,7 +1157,7 @@ describe('PR2 Native Child route production wiring', () => {
     const directorPayload = payloads.find((payload) => payload.source === 'pi-chat-director');
     const childPayload = payloads.find((payload) => payload.source === 'pi-chat-native-child');
 
-    expect(directorPayload?.options.tools).not.toHaveProperty('web_search');
+    expect(directorPayload).toBeUndefined();
     expect(childPayload?.options.tools).toHaveProperty('web_search');
   }, 15_000);
 

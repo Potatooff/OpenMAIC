@@ -328,7 +328,8 @@
     "interactiveMoreBelow": "Weiter unten geht es weiter",
     "tabs": {
       "lecture": "Notizen",
-      "chat": "Chat"
+      "chat": "Chat",
+      "skills": "Fähigkeiten"
     },
     "lectureNotes": {
       "empty": "Nach der Wiedergabe des Vortrags erscheinen hier Notizen",
@@ -342,6 +343,26 @@
       "qa": "Q&A",
       "discussion": "Disk.",
       "lecture": "Vortrag"
+    },
+    "skillMap": {
+      "title": "Deine Fähigkeiten",
+      "summary": "{{done}} von {{total}} Fähigkeiten am Ziel",
+      "loading": "Fähigkeiten werden geladen…",
+      "failed": "Deine Fähigkeiten konnten nicht geladen werden. Nach der nächsten Antwort neuer Versuch.",
+      "empty": "Keine Fähigkeitenkarte für diesen Kurs",
+      "emptyHint": "Ab jetzt erstellte Kurse zeigen ihre Fähigkeiten hier.",
+      "finalCheck": "Abschlusstest starten",
+      "finalCheckHint": "Dein Tutor stellt eine Frage pro Fähigkeit und dann eine, die sie verbindet.",
+      "finalCheckTitle": "Abschlusstest",
+      "levelOf": "{{name}}: Stufe {{level}} von 5",
+      "level": {
+        "unaware": "Noch nicht gesehen",
+        "heardOf": "Schon davon gehört",
+        "follow": "Kann folgen",
+        "withHelp": "Kann es mit Hilfe",
+        "alone": "Kann es allein",
+        "teach": "Kann es erklären"
+      }
     }
   },
   "actions": {

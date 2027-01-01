@@ -194,7 +194,7 @@ describe('trace viewer (pnpm agent:trace)', () => {
     try {
       const listed = cli('list', join(process.cwd(), 'tests/agent-debug/fixtures'));
       expect(listed.status).toBe(0);
-      expect(listed.stdout).toContain('pi-chat-director');
+      expect(listed.stdout).toContain('agent-runtime');
       const out = join(dir, 'view.html');
       const html = cli('html', join(process.cwd(), 'tests/agent-debug/fixtures'), out);
       expect(html.status).toBe(0);

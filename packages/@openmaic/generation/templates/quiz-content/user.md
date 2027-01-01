@@ -1,7 +1,9 @@
 Title: {{title}}
 Description: {{description}}
 Test Points: {{keyPoints}}
-Question Count: {{questionCount}}, Difficulty: {{difficulty}}, Question Types: {{questionTypes}}
+Question Count: {{questionCount}}, Difficulty: {{difficulty}}, Question Types: {{questionTypes}}{{#if skills}}
+Skills checked: {{skills}}
+Give every question a `"skill"` field: the one skill above it checks, copied exactly. Spread the questions across the skills. Prefer questions that make the learner predict, explain why, spot the flaw in a wrong claim or apply the idea to a new case, over recalling a definition.{{/if}}
 
 ## Language Directive
 {{languageDirective}}

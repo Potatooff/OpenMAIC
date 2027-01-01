@@ -30,7 +30,7 @@ vi.mock('@/lib/server/provider-config', async (original) => ({
   resolveProxy: () => undefined,
 }));
 vi.mock('@/lib/ai/llm', () => ({ callLLM: mocks.callLLM }));
-vi.mock('@/lib/chat/pi/director-loop', () => ({ runPiDirectorLoop: mocks.pi }));
+vi.mock('@/lib/chat/pi/tutor-turn', () => ({ runTutorTurn: mocks.pi }));
 vi.mock('@/lib/server/identity/resolve', async (original) => ({
   ...(await original<typeof import('@/lib/server/identity/resolve')>()),
   resolveRequestOwner: async () =>

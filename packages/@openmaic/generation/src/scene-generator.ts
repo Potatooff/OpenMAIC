@@ -1219,6 +1219,7 @@ async function generateQuizContent(
     questionCount: quizConfig.questionCount,
     difficulty: quizConfig.difficulty,
     questionTypes: quizConfig.questionTypes.join(', '),
+    skills: (outline.skills ?? []).map((name) => JSON.stringify(name)).join(', '),
     languageDirective: languageDirective || '',
   });
 
@@ -1246,12 +1247,18 @@ async function generateQuizContent(
     const options = isText ? undefined : normalizeQuizOptions(q.options);
     // The answer format is a text question's; a value the model made up is
     // dropped, and the question is answered in writing.
-    const { answerFormat, ...rest } = q;
+    const { answerFormat, skill, ...rest } = q;
     const format =
       isText && answerFormat && QUIZ_ANSWER_FORMATS.includes(answerFormat) ? { answerFormat } : {};
+    // The skill is kept only as one the outline gave the quiz.
+    const named = typeof skill === 'string' ? skill.trim() : '';
+    const known = (outline.skills ?? []).find(
+      (name) => name.trim().toLowerCase() === named.toLowerCase(),
+    );
     return {
       ...rest,
       ...format,
+      ...(known ? { skill: known } : {}),
       id: q.id || `q_${nanoid(8)}`,
       options,
       answer: isText

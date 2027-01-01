@@ -218,6 +218,12 @@ export interface QuizQuestion {
    * Choice questions ignore it.
    */
   answerFormat?: QuizAnswerFormat;
+  /**
+   * The course skill the question checks, by the name the course's outline
+   * gives it. A graded answer moves that skill's level on the learner's skill
+   * map; a question without one moves none.
+   */
+  skill?: string;
 }
 
 /** How a `short_answer` question is answered. */

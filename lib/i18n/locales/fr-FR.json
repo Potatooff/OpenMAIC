@@ -328,7 +328,8 @@
     "interactiveMoreBelow": "Suite plus bas",
     "tabs": {
       "lecture": "Notes",
-      "chat": "Discussion"
+      "chat": "Discussion",
+      "skills": "Compétences"
     },
     "lectureNotes": {
       "empty": "Les notes apparaîtront ici après la lecture du cours",
@@ -342,6 +343,26 @@
       "qa": "Q/R",
       "discussion": "DISC",
       "lecture": "COURS"
+    },
+    "skillMap": {
+      "title": "Vos compétences",
+      "summary": "{{done}} sur {{total}} compétences atteintes",
+      "loading": "Chargement de vos compétences…",
+      "failed": "Impossible de charger vos compétences. Nouvel essai après la prochaine réponse.",
+      "empty": "Pas de carte de compétences pour ce cours",
+      "emptyHint": "Les cours créés à partir de maintenant listent leurs compétences ici.",
+      "finalCheck": "Passer le contrôle final",
+      "finalCheckHint": "Votre tuteur pose une question par compétence, puis une qui les relie.",
+      "finalCheckTitle": "Contrôle final",
+      "levelOf": "{{name}} : niveau {{level}} sur 5",
+      "level": {
+        "unaware": "Pas encore vu",
+        "heardOf": "J'en ai entendu parler",
+        "follow": "Je suis",
+        "withHelp": "Je sais faire avec de l'aide",
+        "alone": "Je sais faire seul",
+        "teach": "Je peux l'enseigner"
+      }
     }
   },
   "actions": {

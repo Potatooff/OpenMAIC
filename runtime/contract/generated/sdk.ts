@@ -3,7 +3,7 @@
  * TypeBox schemas in runtime/contract; do not edit.
  */
 
-export const CONTRACT_VERSION = '0.40.0';
+export const CONTRACT_VERSION = '0.41.0';
 
 export const IDEMPOTENCY_KEY_HEADER = 'idempotency-key';
 export const PRINCIPAL_HEADER = 'x-openmaic-principal';
@@ -714,6 +714,28 @@ export type QuizAttempt = {
 export type QuizAttempts = {
   /** The latest attempt at each quiz that was begun. */
   attempts: QuizAttempt[];
+};
+
+export type SkillLevel = {
+  /** The skill, as the course outline names it. */
+  name: string;
+  /** 0 unaware, 1 heard of it, 2 can follow along, 3 can do with help, 4 can do alone, 5 can teach it. Worked out from the answers, never set. */
+  level: number;
+  /** Where the questions before the course placed the learner. */
+  startLevel: number;
+  /** Answers recorded for it. */
+  answers: number;
+  /** When an answer was last recorded, ISO 8601. */
+  lastChecked?: string;
+  /** The pages that teach or check it. */
+  sceneIds: string[];
+};
+
+export type SkillMap = {
+  /** In the order the course teaches them. Empty for a course with no skills. */
+  skills: SkillLevel[];
+  /** The level the course aims for. */
+  target: number;
 };
 
 export type PutQuizDraftBody = {
@@ -2834,6 +2856,13 @@ export const OPERATIONS = {
     command: false,
     answer: 'json',
   },
+  getSkillMap: {
+    method: 'GET',
+    path: '/v1/courses/{id}/skill-map',
+    query: [],
+    command: false,
+    answer: 'json',
+  },
   putQuizDraft: {
     method: 'PUT',
     path: '/v1/courses/{id}/quizzes/{sceneId}/draft',
@@ -3849,6 +3878,10 @@ export type ListQuizAttemptsInput = {
   id: string;
 };
 
+export type GetSkillMapInput = {
+  id: string;
+};
+
 export type PutQuizDraftInput = {
   id: string;
   /** The page of the quiz. */
@@ -4659,6 +4692,8 @@ export interface RuntimeClient {
   ): Promise<CourseProgress>;
   /** GET /v1/courses/{id}/quizzes: The caller’s attempts at the quizzes of a course. */
   listQuizAttempts(input: ListQuizAttemptsInput, options?: RequestOptions): Promise<QuizAttempts>;
+  /** GET /v1/courses/{id}/skill-map: The caller’s levels on the skills of a course. */
+  getSkillMap(input: GetSkillMapInput, options?: RequestOptions): Promise<SkillMap>;
   /** PUT /v1/courses/{id}/quizzes/{sceneId}/draft: Save the answers given so far, or begin an attempt. */
   putQuizDraft(input: PutQuizDraftInput, options?: RequestOptions): Promise<QuizAttempt>;
   /** PUT /v1/courses/{id}/quizzes/{sceneId}/submission: Hand a quiz in. */

@@ -328,7 +328,8 @@
     "interactiveMoreBelow": "Còn nội dung bên dưới",
     "tabs": {
       "lecture": "Ghi chú",
-      "chat": "Trò chuyện"
+      "chat": "Trò chuyện",
+      "skills": "Kỹ năng"
     },
     "lectureNotes": {
       "empty": "Ghi chú sẽ hiện ở đây sau khi phát bài giảng",
@@ -342,6 +343,26 @@
       "qa": "HỎI ĐÁP",
       "discussion": "THẢO LUẬN",
       "lecture": "GIẢNG"
+    },
+    "skillMap": {
+      "title": "Bản đồ kỹ năng",
+      "summary": "{{done}} / {{total}} kỹ năng đạt mục tiêu",
+      "loading": "Đang tải kỹ năng…",
+      "failed": "Không tải được bản đồ kỹ năng. Sẽ thử lại sau câu trả lời tiếp theo.",
+      "empty": "Khóa học này chưa có bản đồ kỹ năng",
+      "emptyHint": "Các khóa học tạo từ bây giờ sẽ liệt kê kỹ năng ở đây.",
+      "finalCheck": "Làm bài kiểm tra cuối",
+      "finalCheckHint": "Gia sư hỏi mỗi kỹ năng một câu, rồi một câu tổng hợp.",
+      "finalCheckTitle": "Kiểm tra cuối",
+      "levelOf": "{{name}}: cấp {{level}} / 5",
+      "level": {
+        "unaware": "Chưa biết",
+        "heardOf": "Đã nghe qua",
+        "follow": "Theo kịp được",
+        "withHelp": "Làm được khi có hỗ trợ",
+        "alone": "Tự làm được",
+        "teach": "Dạy lại được"
+      }
     }
   },
   "actions": {

@@ -328,7 +328,8 @@
     "interactiveMoreBelow": "Há mais abaixo",
     "tabs": {
       "lecture": "Anotações",
-      "chat": "Conversa"
+      "chat": "Conversa",
+      "skills": "Habilidades"
     },
     "lectureNotes": {
       "empty": "As anotações aparecerão aqui após a reprodução da aula",
@@ -342,6 +343,26 @@
       "qa": "P&R",
       "discussion": "DEB",
       "lecture": "AULA"
+    },
+    "skillMap": {
+      "title": "Seu mapa de habilidades",
+      "summary": "{{done}} de {{total}} habilidades na meta",
+      "loading": "Carregando suas habilidades…",
+      "failed": "Não foi possível carregar seu mapa. Nova tentativa após a próxima resposta.",
+      "empty": "Este curso não tem mapa de habilidades",
+      "emptyHint": "Cursos criados a partir de agora mostram as habilidades aqui.",
+      "finalCheck": "Fazer a prova final",
+      "finalCheckHint": "Seu tutor faz uma pergunta por habilidade e depois uma que as junta.",
+      "finalCheckTitle": "Prova final",
+      "levelOf": "{{name}}: nível {{level}} de 5",
+      "level": {
+        "unaware": "Ainda não visto",
+        "heardOf": "Já ouvi falar",
+        "follow": "Consigo acompanhar",
+        "withHelp": "Consigo com ajuda",
+        "alone": "Consigo sozinho",
+        "teach": "Consigo ensinar"
+      }
     }
   },
   "actions": {

@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/hooks/use-i18n';
 import { useStageStore } from '@/lib/store';
 import { buildLectureNotes } from '@/lib/chat/lecture-notes';
-import { PanelRightClose, BookOpen, MessageSquare } from 'lucide-react';
+import { PanelRightClose, BookOpen, MessageSquare, Target } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   useChatSessions,
@@ -28,6 +28,7 @@ import {
 } from './use-chat-sessions';
 import { SessionList } from './session-list';
 import { LectureNotesView } from './lecture-notes-view';
+import { SkillMapView } from './skill-map-view';
 
 interface ChatAreaProps {
   mobile?: boolean;
@@ -37,6 +38,8 @@ interface ChatAreaProps {
     onHostChange: RefCallback<HTMLDivElement>;
   };
   onTabChange?: (tab: 'lecture' | 'chat') => void;
+  /** Opens the course's final check from the Skills tab. */
+  onFinalCheck?: () => void;
   className?: string;
   width?: number;
   onWidthChange?: (width: number) => void;
@@ -105,6 +108,7 @@ export const ChatArea = forwardRef<ChatAreaRef, ChatAreaProps>(
       mobile = false,
       mobileQuickReply,
       onTabChange,
+      onFinalCheck,
       className,
       width = DEFAULT_WIDTH,
       onWidthChange,
@@ -132,6 +136,7 @@ export const ChatArea = forwardRef<ChatAreaRef, ChatAreaProps>(
   ) => {
     const { t } = useI18n();
     const scenes = useStageStore((s) => s.scenes);
+    const stageId = useStageStore((s) => s.stage?.id);
     const {
       sessions,
       activeSessionId,
@@ -169,7 +174,7 @@ export const ChatArea = forwardRef<ChatAreaRef, ChatAreaProps>(
       shouldHoldAfterReveal,
     });
 
-    const [activeTab, setActiveTab] = useState<'lecture' | 'chat'>('lecture');
+    const [activeTab, setActiveTab] = useState<'lecture' | 'chat' | 'skills'>('lecture');
     const [noteTarget, setNoteTarget] = useState<{ sceneId: string; actionIndex: number } | null>(
       null,
     );
@@ -398,7 +403,10 @@ export const ChatArea = forwardRef<ChatAreaRef, ChatAreaProps>(
         <div className={cn('flex flex-col w-full h-full overflow-hidden', collapsed && 'hidden')}>
           <Tabs
             value={activeTab}
-            onValueChange={(v) => switchToTab(v as 'lecture' | 'chat')}
+            onValueChange={(v) => {
+              if (v === 'skills') setActiveTab('skills');
+              else switchToTab(v as 'lecture' | 'chat');
+            }}
             className="flex flex-col h-full gap-0"
           >
             {/* Tab header row */}
@@ -417,6 +425,10 @@ export const ChatArea = forwardRef<ChatAreaRef, ChatAreaProps>(
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-n-blue" />
                     </span>
                   )}
+                </TabsTrigger>
+                <TabsTrigger value="skills" className="text-[13px] gap-1 flex-1">
+                  <Target className="w-3.5 h-3.5" />
+                  {t('chat.tabs.skills')}
                 </TabsTrigger>
               </TabsList>
 
@@ -441,6 +453,26 @@ export const ChatArea = forwardRef<ChatAreaRef, ChatAreaProps>(
                 canJumpToAction={canJumpToAction}
                 onJumpToAction={onJumpToAction}
               />
+            </TabsContent>
+
+            {/* Skills Tab */}
+            <TabsContent value="skills" className="flex-1 overflow-hidden flex flex-col">
+              {activeTab === 'skills' && (
+                <SkillMapView
+                  mobile={mobile}
+                  stageId={stageId}
+                  refreshKey={`${isStreaming}:${currentSceneId}`}
+                  busy={isStreaming}
+                  onFinalCheck={
+                    onFinalCheck
+                      ? () => {
+                          onFinalCheck();
+                          switchToTab('chat');
+                        }
+                      : undefined
+                  }
+                />
+              )}
             </TabsContent>
 
             {/* Chat Tab */}

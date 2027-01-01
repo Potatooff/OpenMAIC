@@ -38,7 +38,7 @@ export function normalizeBriefSlideTemplates(value: unknown): BriefSlideTemplate
   return { names, default: isTemplate(offered.default) ? offered.default : names[0] };
 }
 
-export const MAX_BRIEF_QUESTIONS = 3;
+export const MAX_BRIEF_QUESTIONS = 5;
 const MAX_OPTIONS = 4;
 const MAX_QUESTION_CHARS = 160;
 const MAX_OPTION_CHARS = 60;

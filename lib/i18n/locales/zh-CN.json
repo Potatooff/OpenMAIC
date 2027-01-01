@@ -328,7 +328,8 @@
     "interactiveMoreBelow": "下方还有内容",
     "tabs": {
       "lecture": "笔记",
-      "chat": "对话"
+      "chat": "对话",
+      "skills": "技能"
     },
     "lectureNotes": {
       "empty": "播放课程后，笔记将在此显示",
@@ -342,6 +343,26 @@
       "qa": "Q&A",
       "discussion": "讨论",
       "lecture": "授课"
+    },
+    "skillMap": {
+      "title": "你的技能图",
+      "summary": "{{total}} 项技能中有 {{done}} 项达标",
+      "loading": "正在加载技能…",
+      "failed": "无法加载技能图，下次作答后会重试。",
+      "empty": "这门课还没有技能图",
+      "emptyHint": "今后生成的课程会在这里列出技能。",
+      "finalCheck": "进行最终检测",
+      "finalCheckHint": "导师会每项技能问一题，最后出一道综合题。",
+      "finalCheckTitle": "最终检测",
+      "levelOf": "{{name}}：第 {{level}} 级，共 5 级",
+      "level": {
+        "unaware": "尚未接触",
+        "heardOf": "听说过",
+        "follow": "能跟上",
+        "withHelp": "有帮助能做",
+        "alone": "能独立完成",
+        "teach": "能教别人"
+      }
     }
   },
   "actions": {

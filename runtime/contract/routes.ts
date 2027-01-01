@@ -112,6 +112,8 @@ import {
   QuizAttempt,
   QuizAttempts,
   QuizResult,
+  SkillLevel,
+  SkillMap,
 } from './schema/quizzes';
 import { Folder, FolderId, FolderList, FolderNameBody } from './schema/folders';
 import {
@@ -224,6 +226,8 @@ export const namedSchemas = {
   QuizResult,
   QuizAttempt,
   QuizAttempts,
+  SkillLevel,
+  SkillMap,
   PutQuizDraftBody,
   PutQuizSubmissionBody,
   PutQuizGradingBody,
@@ -686,6 +690,17 @@ export const operations = {
       'The caller’s own, in any course it may read. Read it again every few seconds while one is `grading`; no notification names it. A grading that was cut off ends as `graded` with `ungraded` questions.',
     params: CourseParams,
     response: { kind: 'json', status: 200, schema: QuizAttempts, description: 'The attempts' },
+    errors: [404, 413],
+  },
+  getSkillMap: {
+    method: 'GET',
+    path: '/v1/courses/{id}/skill-map',
+    tag: 'courses',
+    summary: 'The caller’s levels on the skills of a course',
+    description:
+      'The skills come from the course outline; each level is worked out from what the tutor’s checks, the quizzes and the final check recorded. Read it again after a chat turn or a graded quiz.',
+    params: CourseParams,
+    response: { kind: 'json', status: 200, schema: SkillMap, description: 'The skill map' },
     errors: [404, 413],
   },
   putQuizDraft: {

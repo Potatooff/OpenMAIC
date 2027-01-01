@@ -1,10 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type AgentMessage } from '@earendil-works/pi-agent-core';
-import { estimateTokens } from '@/lib/pi-harness';
 import { Type } from 'typebox';
 import type { FoldedWhiteboardRuntimeState } from '@/lib/whiteboard/runtime/types';
 import type { WhiteboardRuntimeService } from '@/lib/whiteboard/runtime/store';
-import type { StatelessChatRequest } from '@/lib/types/chat';
 
 const mocks = vi.hoisted(() => ({
   fetch: vi.fn(),
@@ -29,7 +27,6 @@ import {
   type WhiteboardPreviewOutcome,
 } from '@/lib/chat/pi/whiteboard-preview';
 import { createChildTailStateTransform } from '@/lib/chat/pi/child-tail-state';
-import { createDirectorTailStateTransform } from '@/lib/chat/pi/director-tail-state';
 
 const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1cAAAAASUVORK5CYII=',
@@ -67,10 +64,6 @@ function state(
     },
   } as FoldedWhiteboardRuntimeState;
 }
-const body = {
-  messages: [],
-  storeState: { scenes: [], whiteboardOpen: false },
-} as unknown as StatelessChatRequest;
 const service = (read: ReturnType<typeof vi.fn>) =>
   ({ read }) as unknown as WhiteboardRuntimeService;
 const tailContent = (messages: AgentMessage[]) => {
@@ -146,49 +139,6 @@ describe('request-scoped optional whiteboard preview', () => {
     expect(mocks.fetch).toHaveBeenCalledTimes(5);
   });
 
-  it.each([503, 200])(
-    'stops after failure (%s), never substituting an older image; a new request retries',
-    async (status) => {
-      const preview = createWhiteboardPreview('owner', 'stage')!;
-      expect(await preview(state(), director)).toBeDefined();
-      mocks.fetch.mockResolvedValueOnce(new Response('not PNG', { status }));
-      expect(await preview(state(1), director)).toBeUndefined();
-      expect(await preview(state(), director)).toBeUndefined();
-      expect(await preview(state(2), director)).toBeUndefined();
-      expect(mocks.fetch).toHaveBeenCalledTimes(2);
-      expect(await createWhiteboardPreview('owner', 'stage')!(state(2), director)).toBeDefined();
-      expect(mocks.fetch).toHaveBeenCalledTimes(3);
-    },
-  );
-
-  it('shares failure across Director and multiple Children without changing readable text to read_failed', async () => {
-    const preview = createWhiteboardPreview('owner', 'stage')!;
-    mocks.fetch.mockResolvedValue(new Response('busy', { status: 429 }));
-    const read = vi.fn().mockResolvedValue(state());
-    const options = { preview, service: service(read), stageId: 'stage', ...child };
-    const director = createDirectorTailStateTransform({
-      ...options,
-      body,
-      getAgentResponses: () => [],
-      compaction: {
-        transformContext: async (m) => m,
-        getTrace: () => ({ triggerCount: 0 }) as never,
-        dispose() {},
-      },
-    });
-    for (const transform of [
-      createChildTailStateTransform(options),
-      director,
-      createChildTailStateTransform(options),
-    ]) {
-      const result = await transform([]);
-      expect(tailText(result)).toContain('"status":"ok"');
-      expect(tailText(result)).not.toContain('read_failed');
-      expect(typeof tailContent(result)).toBe('string');
-    }
-    expect(mocks.fetch).toHaveBeenCalledTimes(1);
-  });
-
   it('sends no cached image after clear or a failed read', async () => {
     const preview = createWhiteboardPreview('owner', 'stage')!;
     const cleared = state(1);
@@ -210,84 +160,6 @@ describe('request-scoped optional whiteboard preview', () => {
     expect(typeof tailContent(afterClear)).toBe('string');
     expect(tailText(await transform([]))).toContain('read_failed');
     expect(mocks.fetch).toHaveBeenCalledTimes(1);
-  });
-
-  it('refetches text and image after compaction and budgets the transient image without storing it', async () => {
-    let triggers = 0;
-    const outcomes: WhiteboardPreviewOutcome[] = [];
-    const preview = createWhiteboardPreview('owner', 'stage', {
-      onOutcome: (outcome) => {
-        outcomes.push(outcome);
-      },
-    })!;
-    const read = vi.fn().mockResolvedValueOnce(state()).mockResolvedValueOnce(state(1));
-    const history: AgentMessage[] = [{ role: 'user', content: 'Question', timestamp: 0 }];
-    const before = structuredClone(history);
-    const transformContext = vi.fn(
-      async (messages: AgentMessage[], _signal?: AbortSignal, tokens?: number) => {
-        expect(messages).toEqual(before);
-        expect(tokens).toBeGreaterThan(1200);
-        triggers++;
-        return messages;
-      },
-    );
-    const director = createDirectorTailStateTransform({
-      preview,
-      service: service(read),
-      stageId: 'stage',
-      body: {
-        ...body,
-        messages: [
-          { id: 'question', role: 'user', parts: [{ type: 'text', text: 'Explain this board.' }] },
-        ],
-      },
-      getAgentResponses: () => [],
-      compaction: {
-        transformContext,
-        getTrace: () => ({ triggerCount: triggers }) as never,
-        dispose() {},
-      },
-    });
-    const stepKey = Object.freeze({ runId: 'director-run', stepSeq: 1 });
-    const result = await director(history, undefined, stepKey);
-    expect(history).toEqual(before);
-    // Both reads belong to one model step; only the refetched one reaches the model.
-    expect(
-      outcomes.map(({ stepKey, afterCompaction, boardLastSeq, status }) => ({
-        stepKey,
-        afterCompaction,
-        boardLastSeq,
-        status,
-      })),
-    ).toEqual([
-      { stepKey, afterCompaction: false, boardLastSeq: 0, status: 'ok' },
-      { stepKey, afterCompaction: true, boardLastSeq: 1, status: 'ok' },
-    ]);
-    expect(tailContent(result)).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          type: 'text',
-          text: expect.stringMatching(
-            /^<latest_user_message>\nExplain this board\.\n<\/latest_user_message>\n\n/,
-          ),
-        }),
-        expect.objectContaining({ type: 'image', mimeType: 'image/png' }),
-      ]),
-    );
-    expect(tailText(result)).toContain('Whiteboard image at lastSeq=1;');
-    expect(tailText(result)).not.toContain('Sequence 0');
-    expect(
-      mocks.fetch.mock.calls.map(
-        ([, init]) => JSON.parse(init.body).scene.content.canvas.elements[0].content,
-      ),
-    ).toEqual(['<p>Sequence 0</p>', '<p>Sequence 1</p>']);
-    expect(
-      estimateTokens({
-        role: 'user',
-        timestamp: 0,
-        content: [{ type: 'image', data: png.toString('base64'), mimeType: 'image/png' }],
-      }),
-    ).toBe(1200);
   });
 
   it('bounds preview work to five seconds and disables later attempts', async () => {
@@ -431,57 +303,6 @@ describe('whiteboard preview outcomes', () => {
     return { agent, steps, toolEvents };
   }
 
-  it('identifies the agent, model step and board version of each preview', async () => {
-    const { preview, outcomes } = observed();
-    const read = vi.fn().mockResolvedValueOnce(state(4)).mockResolvedValueOnce(state(5));
-    const { agent, steps, toolEvents } = await runChild(preview, read);
-
-    expect(agent.state.errorMessage).toBeUndefined();
-    expect(steps).toEqual([
-      { runId: expect.any(String), stepSeq: 1 },
-      { runId: steps[0]?.runId, stepSeq: 2 },
-    ]);
-    // The preview injected before each model call carries that call's step key,
-    // which the step's tool attempts share.
-    expect(outcomes).toEqual([
-      {
-        actor: 'child',
-        agentId: 'agent',
-        messageId: 'message',
-        stepKey: steps[0],
-        afterCompaction: false,
-        boardLastSeq: 4,
-        durationMs: expect.any(Number),
-        status: 'ok',
-      },
-      expect.objectContaining({ stepKey: steps[1], boardLastSeq: 5, status: 'ok' }),
-    ]);
-    expect(toolEvents.map((event) => event.stepKey)).toEqual([steps[0], steps[0]]);
-
-    const stepKey = Object.freeze({ runId: 'director-run', stepSeq: 3 });
-    const director = createDirectorTailStateTransform({
-      preview,
-      service: service(vi.fn().mockResolvedValue(state(6))),
-      stageId: 'stage',
-      body,
-      getAgentResponses: () => [],
-      compaction: {
-        transformContext: async (m) => m,
-        getTrace: () => ({ triggerCount: 0 }) as never,
-        dispose() {},
-      },
-    });
-    await director([], undefined, stepKey);
-    expect(outcomes.at(-1)).toEqual({
-      actor: 'director',
-      stepKey,
-      afterCompaction: false,
-      boardLastSeq: 6,
-      durationMs: expect.any(Number),
-      status: 'ok',
-    });
-  });
-
   it('reports an empty board as skipped, separately from a failed preview', async () => {
     const { preview, outcomes } = observed();
     const cleared = state(3);
@@ -525,66 +346,6 @@ describe('whiteboard preview outcomes', () => {
       expect(mocks.fetch).toHaveBeenCalledTimes(1);
     },
   );
-
-  it('reports a failed board read, so a failed refetch replaces the budget preview', async () => {
-    let triggers = 0;
-    const { preview, outcomes } = observed();
-    const read = vi
-      .fn()
-      .mockResolvedValueOnce(state())
-      .mockRejectedValueOnce(new Error('storage unavailable'));
-    const transform = createDirectorTailStateTransform({
-      preview,
-      service: service(read),
-      stageId: 'stage',
-      body,
-      getAgentResponses: () => [],
-      compaction: {
-        transformContext: async (messages) => {
-          triggers++;
-          return messages;
-        },
-        getTrace: () => ({ triggerCount: triggers }) as never,
-        dispose() {},
-      },
-    });
-    const stepKey = Object.freeze({ runId: 'director-run', stepSeq: 1 });
-    const result = await transform([], undefined, stepKey);
-
-    // The model receives only the read failure, with no image.
-    expect(typeof tailContent(result)).toBe('string');
-    expect(tailText(result)).toContain('read_failed');
-    expect(
-      outcomes.map(({ stepKey, afterCompaction, boardLastSeq, status, ...rest }) => ({
-        stepKey,
-        afterCompaction,
-        boardLastSeq,
-        status,
-        reason: 'reason' in rest ? rest.reason : undefined,
-      })),
-    ).toEqual([
-      { stepKey, afterCompaction: false, boardLastSeq: 0, status: 'ok', reason: undefined },
-      { stepKey, afterCompaction: true, boardLastSeq: null, status: 'miss', reason: 'read_failed' },
-    ]);
-
-    // A Child read failure is reported the same way and does not disable previews.
-    const childRead = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('storage unavailable'))
-      .mockResolvedValueOnce(state(2));
-    const childTransform = createChildTailStateTransform({
-      ...child,
-      preview,
-      service: service(childRead),
-      stageId: 'stage',
-    });
-    expect(tailText(await childTransform([]))).toContain('read_failed');
-    expect(Array.isArray(tailContent(await childTransform([])))).toBe(true);
-    expect(outcomes.slice(2)).toEqual([
-      expect.objectContaining({ actor: 'child', status: 'miss', reason: 'read_failed' }),
-      expect.objectContaining({ actor: 'child', status: 'ok', boardLastSeq: 2 }),
-    ]);
-  });
 
   it('reports nothing for a preview cancelled by its caller', async () => {
     vi.useFakeTimers();
@@ -654,44 +415,6 @@ function boardOf(messages: AgentMessage[]) {
 
 describe('table bounds in the current whiteboard snapshot', () => {
   const header = JSON.stringify({ renderer: '0.1.14', boxes: [[1, 100, 160, 722, 446]] });
-  it('shares the PNG and its measured bounds across Director and Child without changing the frame', async () => {
-    const snapshot = withTable();
-    const original = structuredClone(snapshot);
-    mocks.fetch.mockResolvedValueOnce(new Response(png, { headers: { [boundsHeader]: header } }));
-    const options = {
-      ...child,
-      stageId: 'stage',
-      preview: createWhiteboardPreview('owner', 'stage'),
-      service: service(vi.fn().mockResolvedValue(snapshot)),
-    };
-    const parent = createDirectorTailStateTransform({
-      ...options,
-      body,
-      getAgentResponses: () => [],
-      compaction: {
-        transformContext: async (m) => m,
-        getTrace: () => ({ triggerCount: 0 }) as never,
-        dispose() {},
-      },
-    });
-    const results = await Promise.all([parent([]), createChildTailStateTransform(options)([])]);
-    expect(mocks.fetch).toHaveBeenCalledTimes(1);
-    expect(mocks.fetch.mock.calls[0][1].headers[boundsHeader]).toBe('v1');
-    for (const result of results) {
-      const board = boardOf(result);
-      expect(board.elements[1]).toMatchObject({ id: 't', width: 720, height: 180 });
-      expect(board.tableBounds).toEqual([
-        {
-          id: 't',
-          source: 'preview',
-          renderer: '0.1.14',
-          content: { x: 100, y: 160, width: 722, height: 446 },
-          onPaper: { x: 100, y: 160, width: 722, height: 402.5 },
-        },
-      ]);
-    }
-    expect(snapshot).toEqual(original);
-  });
 
   it.each([
     null,

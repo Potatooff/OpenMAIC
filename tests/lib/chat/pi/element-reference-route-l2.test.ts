@@ -271,7 +271,7 @@ function installAgentShell(
   });
 }
 
-describe('PPT element reference Route → Director → real call_agent L2', () => {
+describe('PPT element reference Route → tutor turn → real call_agent L2', () => {
   const coursewareReferenceFlag = 'NEXT_PUBLIC_COURSEWARE_REFERENCE_ENABLED';
   let originalCoursewareReferenceFlag: string | undefined;
 
@@ -352,7 +352,7 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
       expect(prompts).toContain('"density":1000');
       expect(prompts).toContain('grants no Spotlight or other tool permissions');
       expect(prompts).toContain('ordinary student-facing language');
-      expect(mocks.directorPrompts.join('\n')).toContain('PAGE-REPORTED STATE');
+      expect(mocks.nativeChildPrompts.join('\n')).toContain('PAGE-REPORTED STATE');
     },
     // The first case loads the real route and child graph on a cold CI worker.
     15_000,
@@ -365,7 +365,7 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
     expect(response.status).toBe(200);
     expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBe('1');
     await response.text();
-    for (const prompt of [mocks.directorPrompts.join('\n'), mocks.nativeChildPrompts.join('\n')]) {
+    for (const prompt of [mocks.nativeChildPrompts.join('\n')]) {
       const packet = JSON.parse(
         prompt.match(/<page_reported_state>\n([\s\S]*?)\n<\/page_reported_state>/)![1],
       );
@@ -386,7 +386,7 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
     expect(response.status).toBe(200);
     expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBeNull();
     await response.text();
-    for (const prompt of [mocks.directorPrompts.join('\n'), mocks.nativeChildPrompts.join('\n')]) {
+    for (const prompt of [mocks.nativeChildPrompts.join('\n')]) {
       expect(prompt).toContain('PAGE-REPORTED STATE');
       expect(prompt).toContain('No component is referenced this turn');
       expect(prompt).toContain(
@@ -414,7 +414,7 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
     const response = await POST(makeRequest(body));
     expect(response.status).toBe(200);
     await response.text();
-    const prompts = [mocks.directorPrompts.join('\n'), mocks.nativeChildPrompts.join('\n')];
+    const prompts = [mocks.nativeChildPrompts.join('\n')];
     for (const prompt of prompts) {
       if (unreferenced) {
         expect(prompt).not.toContain('PAGE-REPORTED STATE');
@@ -451,7 +451,7 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
 
       expect(response.status).toBe(200);
       const child = mocks.nativeChildPrompts.join('\n');
-      for (const prompt of [mocks.directorPrompts.join('\n'), child]) {
+      for (const prompt of [mocks.nativeChildPrompts.join('\n'), child]) {
         // Area facts still arrive for a component reference.
         expect(prompt).toContain('"density":1400');
         // Reference identity and state scope are named separately.
@@ -479,7 +479,7 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
       // Auto-sampling must not look like an accepted component reference.
       expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBeNull();
       const child = mocks.nativeChildPrompts.join('\n');
-      for (const prompt of [mocks.directorPrompts.join('\n'), child]) {
+      for (const prompt of [mocks.nativeChildPrompts.join('\n'), child]) {
         expect(prompt).toContain('"density":1400');
         expect(prompt).toContain('No component is referenced this turn');
         expect(prompt).not.toContain('referenced component');
@@ -509,7 +509,7 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
     await response.text();
 
     expect(response.status).toBe(200);
-    for (const prompt of [mocks.directorPrompts.join('\n'), mocks.nativeChildPrompts.join('\n')]) {
+    for (const prompt of [mocks.nativeChildPrompts.join('\n')]) {
       expect(prompt).toContain('"reason":"timeout"');
       // No value may be supplied from defaults, history or general expectation.
       expect(prompt).not.toContain('"density":1400');
@@ -612,7 +612,7 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
       expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBe('1');
       expect(stream).toContain('Mock mixed-scene answer.');
       const child = mocks.nativeChildPrompts.join('\n');
-      for (const prompt of [mocks.directorPrompts.join('\n'), child]) {
+      for (const prompt of [mocks.nativeChildPrompts.join('\n'), child]) {
         expect(prompt).toContain('Evaporation removes heat.');
         expect(prompt).toContain('"density":1400');
         expect(prompt).toContain('come from different Scenes');
@@ -651,7 +651,7 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
       const response = await POST(makeRequest(body));
       expect(response.status).toBe(200);
       await response.text();
-      for (const prompt of [mocks.directorPrompts.join('\n'), mocks.nativeChildPrompts.join('\n')])
+      for (const prompt of [mocks.nativeChildPrompts.join('\n')])
         expect(prompt).not.toContain('PAGE-REPORTED STATE');
     },
   );
@@ -686,7 +686,7 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
     const response = await POST(makeRequest(body));
     expect(response.status).toBe(200);
     await response.text();
-    for (const prompt of [mocks.directorPrompts.join('\n'), mocks.nativeChildPrompts.join('\n')]) {
+    for (const prompt of [mocks.nativeChildPrompts.join('\n')]) {
       expect(prompt).not.toContain('PAGE-REPORTED STATE');
       expect(prompt).not.toContain('page_reported_state');
       expect(prompt).not.toContain('No component is referenced this turn');
@@ -980,7 +980,7 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
       const prompts = mocks.nativeChildPrompts;
       expect(prompts.join('\n')).toContain('Whiteboard-only fact.');
       expect(prompts.join('\n')).toContain('Selected whiteboard element evidence');
-      expect(mocks.directorPrompts.join('\n')).toContain('Selected whiteboard reference');
+      expect(mocks.nativeChildPrompts.join('\n')).toContain('Selected whiteboard reference');
       expect(mocks.persistenceProvider).not.toHaveBeenCalled();
     },
   );
@@ -1028,7 +1028,7 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
 
     expect(response.status).toBe(200);
     expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBe('1');
-    expect(mocks.callAgentExecutions).toBe(1);
+    expect(mocks.nativeChildPrompts).toHaveLength(1);
     expect(mocks.nativeChildPrompts.join('\n')).toContain('Evaporation removes heat.');
     expect(stream).toContain('Native grounded answer.');
     expect(stream).toContain('"type":"done"');
@@ -1043,10 +1043,8 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
 
     expect(response.status).toBe(200);
     expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBe('1');
-    expect(mocks.callAgentExecutions).toBe(2);
-    expect(mocks.nativeChildPrompts).toHaveLength(2);
+    expect(mocks.nativeChildPrompts).toHaveLength(1);
     expect(mocks.nativeChildPrompts[0]).toContain('Evaporation removes heat.');
-    expect(mocks.nativeChildPrompts[1]).toContain('Evaporation removes heat.');
     expect(stream).toContain('Native grounded answer.');
     expect(stream).toContain('"type":"done"');
     expect(stream).not.toContain('"type":"error"');
@@ -1064,11 +1062,10 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
 
       expect(response.status).toBe(200);
       expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBe('1');
-      expect(mocks.callAgentExecutions).toBe(2);
-      expect(mocks.directorPrompts.join('\n')).toContain('Launch angle (degrees)');
-      expect(mocks.directorPrompts.join('\n')).toContain('45');
-      expect(mocks.directorPrompts.join('\n')).not.toContain("value = '70'");
-      expect(childPrompts).toHaveLength(2);
+      expect(mocks.nativeChildPrompts.join('\n')).toContain('Launch angle (degrees)');
+      expect(mocks.nativeChildPrompts.join('\n')).toContain('45');
+      expect(mocks.nativeChildPrompts.join('\n')).not.toContain("value = '70'");
+      expect(childPrompts).toHaveLength(1);
       for (const prompt of childPrompts) {
         expect(prompt).toContain('"selector":"#angle-slider"');
         expect(prompt).toContain('{"name":"value","value":"45"}');
@@ -1108,9 +1105,9 @@ describe('PPT element reference Route → Director → real call_agent L2', () =
     const stream = await response.text();
 
     expect(response.status).toBe(200);
-    expect(mocks.callAgentExecutions).toBe(1);
-    expect(mocks.directorPrompts.join('\n')).toContain('180');
-    expect(mocks.directorPrompts.join('\n')).toContain('88');
+    expect(mocks.nativeChildPrompts).toHaveLength(1);
+    expect(mocks.nativeChildPrompts.join('\n')).toContain('180');
+    expect(mocks.nativeChildPrompts.join('\n')).toContain('88');
     expect(mocks.nativeChildPrompts.join('\n')).toContain('"series":[[180,145,112,88]]');
     expect(stream).toContain('The values decrease from 180 to 88.');
   }, 15_000);

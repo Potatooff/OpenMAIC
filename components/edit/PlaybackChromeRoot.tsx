@@ -90,6 +90,7 @@ import type {
   SessionCleanupPayload,
 } from '@/components/chat/use-chat-sessions';
 import { agentsToParticipants, useAgentRegistry } from '@/lib/orchestration/registry/store';
+import { FINAL_CHECK_PROMPT } from '@/lib/tutor/final-check';
 import type { AgentConfig } from '@/lib/orchestration/registry/types';
 import {
   AlertDialog,
@@ -348,20 +349,18 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
     });
 
     // Pick a student agent for discussion trigger (prioritize student > non-teacher > fallback)
-    const pickStudentAgent = useCallback((): string => {
+    /** Who asks a slide's check: the tutor (the teacher), as every chat turn is the tutor's. */
+    const pickCheckAgent = useCallback((): string => {
       const registry = useAgentRegistry.getState();
       const agents = selectedAgentIds
         .map((id) => registry.getAgent(id))
         .filter((a): a is AgentConfig => a != null);
-      const students = agents.filter((a) => a.role === 'student');
-      if (students.length > 0) {
-        return students[Math.floor(Math.random() * students.length)].id;
-      }
-      const nonTeachers = agents.filter((a) => a.role !== 'teacher');
-      if (nonTeachers.length > 0) {
-        return nonTeachers[Math.floor(Math.random() * nonTeachers.length)].id;
-      }
-      return agents[0]?.id || 'default-1';
+      return (
+        agents.find((a) => a.role === 'teacher')?.id ??
+        agents.find((a) => a.role === 'assistant')?.id ??
+        agents[0]?.id ??
+        'default-1'
+      );
     }, [selectedAgentIds]);
 
     const engineRef = useRef<PlaybackEngine | null>(null);
@@ -943,7 +942,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
             if (!trigger.agentId) {
               // Mutate in-place so engine.currentTrigger also gets the agentId
               // (confirmDiscussion reads agentId from the same object reference)
-              trigger.agentId = pickStudentAgent();
+              trigger.agentId = pickCheckAgent();
             }
             setDiscussionTrigger(trigger);
           },
@@ -1159,6 +1158,20 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
       },
       [],
     );
+
+    /** The Skills tab's final check: the lesson pauses and the tutor checks every skill. */
+    const handleFinalCheck = useCallback(() => {
+      const engine = engineRef.current;
+      if (engine && (engine.getMode() === 'playing' || engine.getMode() === 'live')) {
+        saveSceneResumePosition(currentScene?.id, currentPlaybackActionIndexRef.current);
+        engine.pause();
+        pauseEmbeddedMedia();
+        if (lectureSessionIdRef.current) {
+          chatAreaRef.current?.pauseBuffer(lectureSessionIdRef.current);
+        }
+      }
+      void handleDiscussionSSE(t('chat.skillMap.finalCheckTitle'), FINAL_CHECK_PROMPT);
+    }, [currentScene?.id, handleDiscussionSSE, pauseEmbeddedMedia, saveSceneResumePosition, t]);
 
     // First speech text for idle display (extracted here for playbackView)
     const firstSpeechText = useMemo(
@@ -2471,6 +2484,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
                 : undefined
             }
             onTabChange={mobile ? (panel) => setMobilePanel(panel) : undefined}
+            onFinalCheck={handleFinalCheck}
             ref={chatAreaRef}
             width={chatAreaWidth}
             onWidthChange={setChatAreaWidth}

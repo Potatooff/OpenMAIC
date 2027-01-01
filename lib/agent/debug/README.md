@@ -47,7 +47,6 @@ UPDATE_AGENT_FIXTURES=1 pnpm test:agents  # record the fixtures again
 ```
 
 - `workbench-agent.test.ts`: the workbench tool loop replayed from a recording; drift detection; system prompt and tools on every request at the AI SDK boundary; Pi system messages kept away from OpenMAIC listeners and stored history.
-- `classroom-director.test.ts`: a classroom turn (Director → teacher), replayed per source.
 - `summarizers.test.ts`: the classroom summary and the agent-runtime compaction.
 - `trace-tools.test.ts`: the recorder, file sink, replay, `OPENMAIC_AGENT_REPLAY`, and the viewer.
 

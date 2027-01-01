@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OpenMAIC Runtime",
-    "version": "0.40.0",
+    "version": "0.41.0",
     "description": "The public contract of the OpenMAIC Runtime kernel. Generated from the TypeBox schemas in runtime/contract; do not edit."
   },
   "security": [{ "bearer": [] }],
@@ -5329,6 +5329,48 @@
             "description": "The attempts",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/QuizAttempts" } }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credential",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorBody" } }
+            }
+          },
+          "404": {
+            "description": "Refused",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorBody" } }
+            }
+          },
+          "413": {
+            "description": "Refused",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorBody" } }
+            }
+          }
+        }
+      }
+    },
+    "/v1/courses/{id}/skill-map": {
+      "get": {
+        "operationId": "getSkillMap",
+        "tags": ["courses"],
+        "summary": "The caller’s levels on the skills of a course",
+        "description": "The skills come from the course outline; each level is worked out from what the tutor’s checks, the quizzes and the final check recorded. Read it again after a chat turn or a graded quiz.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "minLength": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The skill map",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SkillMap" } }
             }
           },
           "401": {
@@ -12002,6 +12044,52 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/QuizAttempt" },
             "description": "The latest attempt at each quiz that was begun."
+          }
+        }
+      },
+      "SkillLevel": {
+        "type": "object",
+        "required": ["name", "level", "startLevel", "answers", "sceneIds"],
+        "properties": {
+          "name": { "type": "string", "description": "The skill, as the course outline names it." },
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "0 unaware, 1 heard of it, 2 can follow along, 3 can do with help, 4 can do alone, 5 can teach it. Worked out from the answers, never set."
+          },
+          "startLevel": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Where the questions before the course placed the learner."
+          },
+          "answers": { "type": "integer", "minimum": 0, "description": "Answers recorded for it." },
+          "lastChecked": {
+            "type": "string",
+            "description": "When an answer was last recorded, ISO 8601."
+          },
+          "sceneIds": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The pages that teach or check it."
+          }
+        }
+      },
+      "SkillMap": {
+        "type": "object",
+        "required": ["skills", "target"],
+        "properties": {
+          "skills": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SkillLevel" },
+            "description": "In the order the course teaches them. Empty for a course with no skills."
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "The level the course aims for."
           }
         }
       },

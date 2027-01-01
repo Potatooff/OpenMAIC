@@ -8,7 +8,7 @@ import type { ModelConfigFile } from '@/lib/server/model-config/openmaic-yml';
 
 const mocks = vi.hoisted(() => ({
   getModelCalls: [] as Array<Record<string, unknown>>,
-  runPiDirectorLoop: vi.fn(),
+  runTutorTurn: vi.fn(),
 }));
 
 vi.mock('@/lib/ai/providers', async (importOriginal) => {
@@ -26,8 +26,8 @@ vi.mock('@/lib/logger', () => ({
   createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }),
 }));
 
-vi.mock('@/lib/chat/pi/director-loop', () => ({
-  runPiDirectorLoop: mocks.runPiDirectorLoop,
+vi.mock('@/lib/chat/pi/tutor-turn', () => ({
+  runTutorTurn: mocks.runTutorTurn,
 }));
 
 function makeRequest(model?: string, modelRoutes?: Record<string, unknown>): NextRequest {
@@ -67,8 +67,8 @@ async function post(request: NextRequest) {
 }
 
 function expectRuntimeModel(modelId: string) {
-  expect(mocks.runPiDirectorLoop).toHaveBeenCalledOnce();
-  expect(mocks.runPiDirectorLoop.mock.calls[0][0]).toMatchObject({
+  expect(mocks.runTutorTurn).toHaveBeenCalledOnce();
+  expect(mocks.runTutorTurn.mock.calls[0][0]).toMatchObject({
     languageModel: { modelId },
   });
 }
@@ -77,8 +77,8 @@ describe('POST /api/chat/pi — classroom model precedence', () => {
   beforeEach(async () => {
     vi.resetModules();
     mocks.getModelCalls.length = 0;
-    mocks.runPiDirectorLoop.mockReset();
-    mocks.runPiDirectorLoop.mockResolvedValue(undefined);
+    mocks.runTutorTurn.mockReset();
+    mocks.runTutorTurn.mockResolvedValue(undefined);
     await deployment(null);
   });
 
@@ -125,7 +125,7 @@ describe('POST /api/chat/pi — classroom model precedence', () => {
       providers: { local: { preset: 'openai-compatible', baseUrl: 'https://llm.example.com/v1' } },
       slots: { classroom: 'local:llama3.3' },
     });
-    mocks.runPiDirectorLoop.mockImplementationOnce(({ send }) =>
+    mocks.runTutorTurn.mockImplementationOnce(({ send }) =>
       send({ type: 'text_delta', data: { content: 'Hello' } }),
     );
     const { POST } = await import('@/app/api/chat/pi/route');
@@ -144,7 +144,7 @@ describe('POST /api/chat/pi — classroom model precedence', () => {
     const response = await POST(makeRequest());
     expect(response.status).toBe(401);
     expect(await response.json()).toMatchObject({ errorCode: 'MISSING_API_KEY' });
-    expect(mocks.runPiDirectorLoop).not.toHaveBeenCalled();
+    expect(mocks.runTutorTurn).not.toHaveBeenCalled();
   });
 
   it('rejects a legacy model before resolving a provider', async () => {

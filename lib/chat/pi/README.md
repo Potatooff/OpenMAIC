@@ -1,8 +1,15 @@
 # Native classroom context
 
+Every chat turn is one Socratic tutor turn (`tutor-turn.ts`): the course's
+teacher answers the learner, with the current scene read for it, and asks one
+question. There is no Director any more; where the notes below speak of the
+Director, read the tutor turn, which runs one Child (`tools/call-agent.ts`). The
+tutor records what answers show about the course's skills (`tools/record-check.ts`,
+`lib/tutor/skill-map.ts`).
+
 The Native path uses the existing learner RuntimeStore as the board authority.
 `route.ts` resolves the owner-scoped service and the model's vision capability;
-`director-loop.ts` and `tools/call-agent.ts` attach request transforms through
+`tutor-turn.ts` and `tools/call-agent.ts` attach request transforms through
 the shared agent runtime.
 
 ## Current board state

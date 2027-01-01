@@ -291,9 +291,9 @@ describe('Native Child production consumer', () => {
     const continuation = JSON.stringify(transportMessages(1));
     const nextChild = JSON.stringify(mocks.streamLLM.mock.calls[2]![0]);
     expect(firstRequest).toContain(skill.description);
-    expect(firstRequest).not.toContain('Start with one short, substantive answer');
-    expect(continuation).toContain('Start with one short, substantive answer');
-    expect(nextChild).not.toContain('Start with one short, substantive answer');
+    expect(firstRequest).not.toContain('The reply still ends with one question');
+    expect(continuation).toContain('The reply still ends with one question');
+    expect(nextChild).not.toContain('The reply still ends with one question');
     expect(first.details).toMatchObject({
       availableSkills: [skill.name],
       activatedSkills: [skill.name],

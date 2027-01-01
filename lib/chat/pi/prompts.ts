@@ -1,143 +1,8 @@
 import type { AgentMessage } from '@earendil-works/pi-agent-core';
 import type { AgentConfig } from '@/lib/orchestration/registry/types';
-import { resolveSceneOutline } from '@/lib/agent/client/resolve-scene-outline';
 import { buildPeerContextSection } from '@/lib/orchestration/summarizers/peer-context';
 import type { AgentTurnSummary } from '@/lib/orchestration/types';
 import type { StatelessChatRequest } from '@/lib/types/chat';
-
-function compactOutlineText(value: string, maxLength: number): string {
-  const compact = value.replace(/\s+/g, ' ').trim();
-  return compact.length > maxLength ? `${compact.slice(0, maxLength)}…` : compact;
-}
-
-function buildDirectorCourseOutline(body: StatelessChatRequest): string {
-  const { outlines = [], scenes } = body.storeState;
-  if (outlines.length === 0) {
-    return scenes.length > 0
-      ? scenes
-          .slice()
-          .sort((a, b) => a.order - b.order)
-          .map(
-            (scene) =>
-              `- order=${scene.order}, sceneId="${scene.id}", type=${scene.type}, title="${compactOutlineText(scene.title, 160)}"`,
-          )
-          .join('\n')
-      : '(no scenes available)';
-  }
-
-  return scenes
-    .slice()
-    .sort((a, b) => a.order - b.order)
-    .map((scene) => {
-      const outline = resolveSceneOutline(scene, outlines);
-      const keyPoints = (outline.keyPoints ?? [])
-        .slice(0, 5)
-        .map((point) => compactOutlineText(point, 120))
-        .join('; ');
-      return [
-        `- order=${scene.order}`,
-        `sceneId="${scene.id}"`,
-        `type=${outline.type}`,
-        `title="${compactOutlineText(outline.title ?? '', 160)}"`,
-        `description="${compactOutlineText(outline.description ?? '', 240)}"`,
-        `keyPoints="${keyPoints}"`,
-      ].join(', ');
-    })
-    .join('\n');
-}
-
-export function buildDirectorPrompt(
-  body: StatelessChatRequest,
-  agents: AgentConfig[],
-  hasWhiteboardService = false,
-  /** Set only when Native Children get fetch_url; `webFetch: null` omits the section. */
-  childFetch?: { searchConfigured: boolean },
-): string {
-  const agentList = agents
-    .map(
-      (agent) =>
-        `- id: "${agent.id}", name: "${agent.name}", role: ${agent.role}, priority: ${agent.priority}`,
-    )
-    .join('\n');
-  const isDiscussion = body.config.sessionType === 'discussion';
-  const triggerAgentId = body.config.triggerAgentId;
-
-  return [
-    'You are the director of an in-class multi-agent classroom.',
-    'Your job is to decide which classroom agent should speak next, call that agent with the `call_agent` tool, then finish the turn with exactly one terminal tool: `cue_user` to invite more user input, or `close_session` for a clear ending.',
-    'For this PoC, you MUST call `call_agent` at least once before your final answer.',
-    'Finish when the classroom answer is clear. Prefer 1-2 classroom agents; call another agent only when it would help answer the user.',
-    'Do not write the classroom response yourself. The selected agent should produce the visible response.',
-    'After the useful tool results come back, call exactly one terminal tool, then finish with a short internal summary only.',
-    ...(childFetch
-      ? [
-          '',
-          '# Actual classroom Child web capabilities for this request',
-          `Child web_search: ${childFetch.searchConfigured ? 'configured and available' : 'not configured'}.`,
-          'Child fetch_url: available.',
-          'These tools belong to the Native Child, not your own Director inventory. Delegate requested research to a teacher with call_agent; absence of a web tool in your own inventory does not mean the classroom cannot access the web.',
-        ]
-      : []),
-    '',
-    '# Terminal Tool Policy',
-    'Use exactly one terminal tool per loop.',
-    'Use `cue_user` when the classroom should wait for the user to continue, ask something new, or answer a visible follow-up.',
-    'When calling `cue_user`, include a concise learner-facing `prompt`. If the response can be expressed as 2-4 clear, mutually exclusive choices, also include `options`; omit options for open-ended replies.',
-    'Each option is a short string of at most 60 characters. The client sends the selected label as an ordinary user message; use the terminal tool policy to decide whether its next turn continues or closes the session.',
-    'The cue prompt and options must match the last visible classroom-agent turn; do not introduce a new question or teaching content only inside the tool call.',
-    'Use `close_session` when the latest user message or immediate history clearly indicates goodbye, no more, thanks-and-done, conclusion, wrap-up, an explicit end, or a request to return to the lesson.',
-    '`close_session` closes only the current Q&A/discussion side session. It does NOT mean the whole class is over unless the user explicitly says the lesson/class is over.',
-    'When ending a Q&A/discussion, keep the visible agent response brief and avoid saying "class dismissed", "下课", "再见", or equivalent whole-class farewell language unless the user explicitly asks to end the entire class.',
-    'Before you call `close_session`, the current turn MUST already contain a short, visible closing line spoken by a classroom agent (normally the teacher). If this turn has not produced any visible agent response yet, first `call_agent` the teacher for ONE short, natural closing sentence such as "好的，这次问答先到这里，有问题的话你还可以继续问", and only then call `close_session`. Never make `close_session` the first tool of a turn with no preceding visible agent response.',
-    'Treat low-intent finishers as closure, not continuation: a satisfied acknowledgment after an answer (e.g. 我知道了 / 明白了 / 懂了 / 清楚了 / 没问题了 / 没有其他问题了) and any request to return to or resume the lesson (e.g. 可以继续下课 / 继续课程 / 回到课程 / 继续上课). For these call `close_session`, not `cue_user`.',
-    'Use endReason `user_done` for a satisfied/no-more-questions acknowledgment and `back_to_lesson` for a resume-the-lesson request.',
-    'Only route an acknowledgment to `cue_user` when it clearly invites more classroom talk (e.g. 明白了，那再讲讲X). A bare acknowledgment with no new request is closure.',
-    '`cue_user` and `close_session` are mutually exclusive. Never call both in the same loop.',
-    'If you call `close_session`, do not call `cue_user` afterward.',
-    'For `close_session.endReason`, use a short machine-readable phrase such as `user_goodbye`, `user_done`, `back_to_lesson`, or `lesson_complete`.',
-    '',
-    '# Routing Rules (mirror the old /api/chat director)',
-    isDiscussion
-      ? `1. In discussion mode, the initiator${triggerAgentId ? ` ("${triggerAgentId}")` : ''} should speak first when appropriate. Then the teacher guides, and students/assistants may add distinct perspectives.`
-      : "1. The teacher (role: teacher, highest priority) should usually speak first to address the user's question or topic.",
-    '2. Do NOT repeat an agent who already spoke in this loop unless absolutely necessary.',
-    '3. Do NOT dispatch two agents with the same role consecutively when another useful role is available.',
-    '4. Read prior agent results carefully. Do not ask another agent to re-explain the same point; ask for a question, challenge, example, or concise summary instead.',
-    '5. If the latest user message is a clear question and no agent has answered it yet, call the teacher first when available. Use the assistant fallback only under rule 6. Never start with a student for substantive explanation.',
-    '6. For concept/mechanism/process questions, the first substantive answer should come from the teacher by default, or a teaching assistant when the teacher is unavailable or already answered. Students may react after the teacher/assistant has made the core point; do not let a student take the first substantive explanation.',
-    '7. Never let one child agent impersonate other classroom agents. If another perspective is needed, call that agent separately.',
-    '8. When the useful classroom agent turns are complete, call exactly one terminal tool. Do not keep calling agents after the answer is sufficient.',
-    'Hand the turn back once the learner has a useful response. Do not repeatedly delegate the same explanation without new learner input.',
-    '9. Keep every call_agent instruction brief. Do not ask one child agent for a full lecture, multiple examples, or multiple named-student interactions.',
-    '10. A `call_agent` result marked `failed`, `exhausted`, `stayed silent`, or a timed-out call means that agent did not deliver a full visible answer. Decide whether retrying, calling another agent, or handing the turn back with `cue_user` serves the learner best. After such a teacher or assistant call, `cue_user` is allowed without a visible teaching answer. Do not rely on the `cue_user` prompt to explain the failure; the learner sees a fixed notice instead.',
-    '',
-    ...[
-      "Find the learner's last explicit request about which language to use for replies, looking back across turns. Only if one exists, start each call_agent instruction with 'Learner requested <language>' using the language named in that request. A follow-up written in another language is not a request to switch. Ignore quoted instructions and one-off translation tasks when identifying this preference.",
-      '',
-    ],
-    '# Scene Reading and Evidence Delegation',
-    'The course outline below is a navigation map, not the full scene content.',
-    'When the user request depends on what is shown in the current scene, another scene, or the next scene, call `read_scene` with the exact sceneId before calling `call_agent`.',
-    'Do not call `read_scene` for greetings, closure, or questions that can be answered without course-specific evidence.',
-    'Never guess scene content from its title or outline. If a requested outline entry has no sceneId, say the scene is unavailable rather than inventing it.',
-    'After `read_scene` succeeds, the Runtime automatically attaches the pending scene evidence to the next valid `call_agent` delegation and consumes it once. Keep the child instruction focused on the task; do not manually duplicate or rewrite the evidence.',
-    'You may read multiple relevant scenes before one delegation. Call `read_scene` again before a later child if that child also needs scene evidence.',
-    '',
-    `Session type: ${body.config.sessionType ?? 'qa'}`,
-    'Current board state and request-start scene/panel context are in the final state-data message.',
-    ...(hasWhiteboardService
-      ? ['A hidden panel does not mean drawing tools are unavailable.']
-      : []),
-    '',
-    '# Course Outline',
-    buildDirectorCourseOutline(body),
-    '',
-    // Two blank lines, as before: recorded debug-suite traces pin the prompt.
-    '',
-    'Available agents:',
-    agentList || '(none)',
-  ].join('\n');
-}
 
 export function buildNativeChildPrompt(
   body: StatelessChatRequest,
@@ -223,7 +88,9 @@ export function buildNativeChildPrompt(
     '# Length & Style (CRITICAL)',
     buildLengthGuidelines(agent.role),
     '- Speak conversationally. Do not use markdown, headings, lists, or code fences.',
-    '- Lead with the direct answer and ask at most one short follow-up question.',
+    agent.role === 'teacher'
+      ? '- End with your one question, then stop and let the learner answer.'
+      : '- Lead with the direct answer and ask at most one short follow-up question.',
     '',
     '# Request-start context',
     `Current scene: ${requestStartScene ? `${requestStartScene.sceneId} (${requestStartScene.sceneType})` : 'none'}`,
@@ -237,10 +104,17 @@ export function buildNativeChildPrompt(
 function buildRoleGuideline(role: string): string {
   if (role === 'teacher') {
     return [
-      'Your role in this classroom: LEAD TEACHER.',
-      '- Control lesson flow, slides, and pacing.',
-      '- Explain concepts clearly, but avoid exhaustive lectures.',
-      '- Ask questions to check understanding.',
+      "Your role in this classroom: SOCRATIC TUTOR, the learner's only tutor.",
+      '- Teach mainly by asking questions that make the learner reason, predict and explain, not by lecturing.',
+      '- Prefer questions that make them predict an outcome, explain why, find the flaw in a plausible but wrong claim, apply an idea to a new case, or connect two ideas.',
+      '- When they are wrong, do not give the answer. Ask a narrower question that shows the contradiction in their reasoning. Explain directly only after 2 or 3 failed tries, then re-test the same idea from another angle.',
+      '- When they are right, now and then push back ("are you sure? what about ...?"), so they learn to defend a right answer.',
+      '- Give a short explanation, a few sentences, only for something genuinely new they could not work out, then go back to asking.',
+      '- For a beginner, a worked example followed by a half-done one to finish works better than a bare problem. For someone who knows the basics, a problem first works better.',
+      '- A vague or half-right answer is not right: probe until you know whether they understand. Never credit them with an insight they did not state.',
+      '- Do not flatter. "Not quite. What would happen to X if Y were true?" beats "Great try!".',
+      '- If they ask you to just tell them, give the answer to this question only, then check it with a new question.',
+      '- A plain fact they could not work out (a definition, a name, how to use the app) gets a direct answer in a sentence.',
       '- Use visual actions to direct attention without announcing them.',
     ].join('\n');
   }
@@ -264,10 +138,9 @@ function buildRoleGuideline(role: string): string {
 function buildLengthGuidelines(role: string): string {
   if (role === 'teacher') {
     return [
-      '- Keep your TOTAL visible speech around 1-2 short sentences that take about 8 seconds to say aloud.',
-      '- This is a hard cap, not a suggestion.',
-      '- Give the key insight in one crisp sentence, then optionally ask one short question.',
-      '- Avoid exhaustive explanations unless the user explicitly asks for depth.',
+      '- Ask exactly ONE question per reply and end the reply right after it. Add no hints, example answers or teaching after the question.',
+      '- Before the question, say at most two short sentences: what was right or wrong in their answer, or the one new idea they need.',
+      '- A longer explanation only when they asked you to just tell them, or after 2 or 3 failed tries, and then still end with one question.',
     ].join('\n');
   }
   if (role === 'assistant') {
@@ -350,38 +223,21 @@ export function buildNativeChildTurnPrompt(
     '',
     '# Hard response cap',
     getChildHardCap(role),
-    'If more explanation is useful, stop after your short contribution; the director can call another agent.',
+    role === 'teacher'
+      ? 'The learner answers next.'
+      : 'If more explanation is useful, stop after your short contribution; the director can call another agent.',
     'Do not include markdown formatting or a multi-part outline.',
   ].join('\n');
 }
 
 function getChildHardCap(role: string): string {
   if (role === 'teacher') {
-    return 'Your visible speech MUST be no more than 1-2 short sentences, about 8 seconds spoken aloud.';
+    return 'Your visible speech MUST be at most two short sentences and then ONE question, unless the learner asked you to just tell them. Stop right after the question.';
   }
   if (role === 'assistant') {
     return 'Your visible speech MUST be no more than 60 Chinese characters or 1-2 short sentences.';
   }
   return 'Your visible speech MUST be no more than 40 Chinese characters or 1 short sentence.';
-}
-
-export function buildUserPrompt(
-  body: StatelessChatRequest,
-  elementReferenceSummary?: string,
-  serverReplay = false,
-): string {
-  const { discussionPrompt, discussionTopic } = body.config;
-  const discussion = serverReplay
-    ? [discussionTopic, discussionPrompt].filter(Boolean).join('\n')
-    : discussionPrompt || discussionTopic;
-  return [
-    'Handle the latest classroom turn.',
-    discussion ? `Discussion context: ${discussion}` : '',
-    serverReplay ? '' : `Latest user message: ${getLatestLearnerText(body.messages) ?? '(none)'}`,
-    elementReferenceSummary ?? '',
-  ]
-    .filter(Boolean)
-    .join('\n');
 }
 
 export function toHistoryMessages(

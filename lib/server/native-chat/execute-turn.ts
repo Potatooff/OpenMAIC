@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { abortable } from '@/lib/server/agent-runtime/abortable';
-import { runPiDirectorLoop } from '@/lib/chat/pi/director-loop';
+import { runTutorTurn } from '@/lib/chat/pi/tutor-turn';
 import { WHITEBOARD_ACTIONS } from '@/lib/orchestration/registry/types';
 import type { StatelessChatRequest } from '@/lib/types/chat';
 import { attemptEvent, type TurnEvent } from './events';
 
-type DirectorOptions = Parameters<typeof runPiDirectorLoop>[0];
+type DirectorOptions = Parameters<typeof runTutorTurn>[0];
 
 // Prepared by the server for one already accepted turn. No request or reader lifetime.
 export type PreparedTurn = Pick<
@@ -201,7 +201,7 @@ export async function executeNativeTurn(turn: PreparedTurn, execution: TurnExecu
 
   try {
     await abortable(
-      runPiDirectorLoop({
+      runTutorTurn({
         body,
         confirmedSummary: turn.confirmedSummary,
         currentQuestionId: turn.currentQuestionId,

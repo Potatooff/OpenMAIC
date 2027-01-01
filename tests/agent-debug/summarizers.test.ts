@@ -5,7 +5,7 @@
  */
 import type { AgentMessage } from '@earendil-works/pi-agent-core';
 import { describe, expect, it } from 'vitest';
-import { summarizeRevealed } from '@/lib/chat/pi/director-compaction';
+import { summarizeRevealed } from '@/lib/chat/pi/history-summary';
 import { createAgentCompactionRuntime } from '@/lib/server/agent-runtime/compaction';
 import { assistantMessage, scriptedStreamFn } from '@/lib/agent/debug/replay';
 import { createMemoryTraceSink, traceStreamFn, type ModelCallEvent } from '@/lib/agent/debug/trace';

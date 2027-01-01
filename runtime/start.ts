@@ -29,6 +29,7 @@ import {
   putQuizGrading,
   putQuizSubmission,
 } from '@/runtime/handlers/quizzes';
+import { getSkillMap } from '@/runtime/handlers/skill-map';
 import { createFolder, deleteFolder, listFolders, renameFolder } from '@/runtime/handlers/folders';
 import {
   cancelGeneration,
@@ -190,6 +191,7 @@ const handlers: HandlerTable = {
   getCourseProgress,
   putCourseProgress,
   listQuizAttempts,
+  getSkillMap,
   putQuizDraft,
   putQuizSubmission,
   putQuizGrading,

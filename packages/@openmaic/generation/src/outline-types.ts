@@ -113,6 +113,19 @@ export interface SceneOutline {
    * generator, never page text; content stays in `description` and `keyPoints`.
    */
   design?: string;
+  /**
+   * The one skill this scene teaches (slides, interactive pages, projects), in
+   * a few words. Scenes that teach the same skill use the same name; the
+   * course's skill map is the list of these names.
+   */
+  skill?: string;
+  /** Quiz only: the skills its questions check, by the names the other scenes use. */
+  skills?: string[];
+  /**
+   * The learner's starting level for `skill`, 0 to 3, placed from their
+   * answers to the questions before the course (0 when nothing shows).
+   */
+  learnerLevel?: number;
   teachingObjective?: string;
   estimatedDuration?: number;
   order: number;

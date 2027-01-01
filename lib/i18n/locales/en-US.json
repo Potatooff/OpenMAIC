@@ -328,7 +328,8 @@
     "interactiveMoreBelow": "More below",
     "tabs": {
       "lecture": "Notes",
-      "chat": "Chat"
+      "chat": "Chat",
+      "skills": "Skills"
     },
     "lectureNotes": {
       "empty": "Notes will appear here after lecture playback",
@@ -342,6 +343,26 @@
       "qa": "Q&A",
       "discussion": "DISC",
       "lecture": "LEC"
+    },
+    "skillMap": {
+      "title": "Your skill map",
+      "summary": "{{done}} of {{total}} skills at the goal",
+      "loading": "Loading your skills…",
+      "failed": "Your skill map couldn't be loaded. It will try again after the next answer.",
+      "empty": "No skill map for this course",
+      "emptyHint": "Courses made from now on list their skills here.",
+      "finalCheck": "Take the final check",
+      "finalCheckHint": "Your tutor asks one question per skill, then one that joins them.",
+      "finalCheckTitle": "Final check",
+      "levelOf": "{{name}}: level {{level}} of 5",
+      "level": {
+        "unaware": "Not seen yet",
+        "heardOf": "Heard of it",
+        "follow": "Can follow along",
+        "withHelp": "Can do with help",
+        "alone": "Can do it alone",
+        "teach": "Can teach it"
+      }
     }
   },
   "actions": {

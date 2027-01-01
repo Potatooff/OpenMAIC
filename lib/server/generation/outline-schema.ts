@@ -29,6 +29,8 @@ const MAX_TYPE_CHARS = 64;
 const MAX_ORDER = 10_000;
 const MAX_QUESTION_COUNT = 100;
 const MAX_MEDIA_GENERATIONS = 20;
+const MAX_SKILL_CHARS = 80;
+const MAX_QUIZ_SKILLS = 10;
 
 const QUESTION_TYPES = ['single', 'multiple', 'text'] as const;
 
@@ -159,6 +161,26 @@ function pblConfig(value: unknown): SceneOutline['pblConfig'] {
   }) as SceneOutline['pblConfig'];
 }
 
+/** A skill name as the outline writes it: a few words, or nothing. */
+function skillName(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const name = value.replace(/\s+/g, ' ').trim();
+  return name && name.length <= MAX_SKILL_CHARS ? name : undefined;
+}
+
+function skillNames(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const names = [...new Set(value.map(skillName).filter((name): name is string => !!name))];
+  return names.length ? names.slice(0, MAX_QUIZ_SKILLS) : undefined;
+}
+
+/** A starting level from the questions before a course: a whole number from 0 to 3. */
+function learnerLevel(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 3
+    ? value
+    : undefined;
+}
+
 class OutlineRefused extends Error {}
 
 function sceneOutline(value: unknown, index: number): SceneOutline {
@@ -185,6 +207,9 @@ function sceneOutline(value: unknown, index: number): SceneOutline {
     description: text(raw.description) ?? '',
     keyPoints: texts(raw.keyPoints, { nonEmpty: true }) ?? [],
     teachingObjective: text(raw.teachingObjective),
+    skill: skillName(raw.skill),
+    skills: skillNames(raw.skills),
+    learnerLevel: learnerLevel(raw.learnerLevel),
     estimatedDuration: finite(raw.estimatedDuration),
     order,
     languageNote: text(raw.languageNote),

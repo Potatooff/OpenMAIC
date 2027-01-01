@@ -30,8 +30,8 @@ vi.mock('@/lib/ai/llm', () => ({
     return { text: '{"score":1,"comment":"OK"}' };
   },
 }));
-vi.mock('@/lib/chat/pi/director-loop', () => ({
-  runPiDirectorLoop: async () => {
+vi.mock('@/lib/chat/pi/tutor-turn', () => ({
+  runTutorTurn: async () => {
     mocks.upstream();
   },
 }));

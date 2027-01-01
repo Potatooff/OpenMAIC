@@ -10,7 +10,7 @@ let originalCoursewareReferenceFlag: string | undefined;
 
 const mocks = vi.hoisted(() => ({
   resolveModel: vi.fn(),
-  runPiDirectorLoop: vi.fn(),
+  runTutorTurn: vi.fn(),
 }));
 
 vi.mock('@/lib/server/resolve-model', () => ({
@@ -25,8 +25,8 @@ vi.mock('@/lib/ai/providers', async (importOriginal) => {
   };
 });
 
-vi.mock('@/lib/chat/pi/director-loop', () => ({
-  runPiDirectorLoop: mocks.runPiDirectorLoop,
+vi.mock('@/lib/chat/pi/tutor-turn', () => ({
+  runTutorTurn: mocks.runTutorTurn,
 }));
 
 vi.mock('@/lib/logger', () => ({
@@ -96,7 +96,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
     process.env[COURSEWARE_REFERENCE_FLAG] = 'true';
     vi.resetModules();
     mocks.resolveModel.mockReset();
-    mocks.runPiDirectorLoop.mockReset();
+    mocks.runTutorTurn.mockReset();
     mocks.resolveModel.mockResolvedValue({
       model: { id: 'language-model' },
       apiKey: 'resolved-key',
@@ -104,7 +104,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
       modelInfo: { outputWindow: 4096 },
       thinkingConfig: { enabled: false },
     });
-    mocks.runPiDirectorLoop.mockResolvedValue(undefined);
+    mocks.runTutorTurn.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -122,7 +122,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
     expect(response.status).toBe(200);
     await response.text();
     expect(mocks.resolveModel).toHaveBeenCalledOnce();
-    expect(mocks.runPiDirectorLoop).toHaveBeenCalledOnce();
+    expect(mocks.runTutorTurn).toHaveBeenCalledOnce();
   });
 
   it('returns 400 for a malformed agentIds value before resolving a model', async () => {
@@ -138,7 +138,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
       error: 'config.agentIds must be a non-empty array of unique, non-empty strings',
     });
     expect(mocks.resolveModel).not.toHaveBeenCalled();
-    expect(mocks.runPiDirectorLoop).not.toHaveBeenCalled();
+    expect(mocks.runTutorTurn).not.toHaveBeenCalled();
   });
 
   it('returns 400 when only some requested agent IDs resolve', async () => {
@@ -153,7 +153,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
       errorCode: 'INVALID_REQUEST',
       error: 'Unknown classroom agents in config.agentIds: missing-agent',
     });
-    expect(mocks.runPiDirectorLoop).not.toHaveBeenCalled();
+    expect(mocks.runTutorTurn).not.toHaveBeenCalled();
   });
 
   it('resolves through chat-adapter and passes the resolved thinking config into Pi runtime', async () => {
@@ -167,7 +167,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
         stage: 'chat-adapter',
       }),
     );
-    expect(mocks.runPiDirectorLoop).toHaveBeenCalledWith(
+    expect(mocks.runTutorTurn).toHaveBeenCalledWith(
       expect.objectContaining({
         languageModel: { id: 'language-model' },
         thinkingConfig: { enabled: false },
@@ -183,7 +183,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
     const ordinaryResponse = await POST(makeRequest(makeBody()));
     await ordinaryResponse.text();
     expect(ordinaryResponse.status).toBe(200);
-    expect(mocks.runPiDirectorLoop).toHaveBeenCalledOnce();
+    expect(mocks.runTutorTurn).toHaveBeenCalledOnce();
 
     const referencedBody = makeBody();
     Object.assign(referencedBody, {
@@ -203,7 +203,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
     });
     expect(referencedResponse.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBeNull();
     expect(mocks.resolveModel).toHaveBeenCalledOnce();
-    expect(mocks.runPiDirectorLoop).toHaveBeenCalledOnce();
+    expect(mocks.runTutorTurn).toHaveBeenCalledOnce();
   });
 
   it('validates and resolves an element reference before model resolution, then returns a receipt', async () => {
@@ -232,7 +232,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBe('1');
-    expect(mocks.runPiDirectorLoop).toHaveBeenCalledWith(
+    expect(mocks.runTutorTurn).toHaveBeenCalledWith(
       expect.objectContaining({
         elementReference: expect.objectContaining({
           evidence: expect.objectContaining({
@@ -272,7 +272,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBe('1');
-    expect(mocks.runPiDirectorLoop).toHaveBeenCalledWith(
+    expect(mocks.runTutorTurn).toHaveBeenCalledWith(
       expect.objectContaining({
         elementReference: expect.objectContaining({
           evidence: expect.objectContaining({
@@ -315,7 +315,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBe('1');
-    expect(mocks.runPiDirectorLoop).toHaveBeenCalledWith(
+    expect(mocks.runTutorTurn).toHaveBeenCalledWith(
       expect.objectContaining({
         elementReference: expect.objectContaining({
           evidence: expect.objectContaining({
@@ -372,7 +372,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
       expect(response.status).toBe(200);
       expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBe('1');
       expect(mocks.resolveModel).toHaveBeenCalledOnce();
-      expect(mocks.runPiDirectorLoop).toHaveBeenCalledWith(
+      expect(mocks.runTutorTurn).toHaveBeenCalledWith(
         expect.objectContaining({
           elementReference: expect.objectContaining({
             childEvidence: expect.not.stringContaining('template-secret'),
@@ -409,7 +409,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
     expect(response.status).toBe(400);
     expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBeNull();
     expect(mocks.resolveModel).not.toHaveBeenCalled();
-    expect(mocks.runPiDirectorLoop).not.toHaveBeenCalled();
+    expect(mocks.runTutorTurn).not.toHaveBeenCalled();
   });
 
   it('rejects a target hidden in parse5 raw-text without reparsing it into deep structure', async () => {
@@ -452,7 +452,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
     });
     expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBeNull();
     expect(mocks.resolveModel).not.toHaveBeenCalled();
-    expect(mocks.runPiDirectorLoop).not.toHaveBeenCalled();
+    expect(mocks.runTutorTurn).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -532,7 +532,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
     });
     expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBeNull();
     expect(mocks.resolveModel).not.toHaveBeenCalled();
-    expect(mocks.runPiDirectorLoop).not.toHaveBeenCalled();
+    expect(mocks.runTutorTurn).not.toHaveBeenCalled();
   });
 
   it('rejects malformed or stale element references before resolving a model', async () => {
@@ -552,6 +552,6 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
     expect(response.status).toBe(400);
     expect(response.headers.get('X-OpenMAIC-Element-Reference-Accepted')).toBeNull();
     expect(mocks.resolveModel).not.toHaveBeenCalled();
-    expect(mocks.runPiDirectorLoop).not.toHaveBeenCalled();
+    expect(mocks.runTutorTurn).not.toHaveBeenCalled();
   });
 });
